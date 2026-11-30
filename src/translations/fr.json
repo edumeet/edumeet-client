@@ -739,6 +739,7 @@
   "connectivity.titleCheck": "Vérification de la connexion",
   "connectivity.indicator": "Problème de connexion",
   "connectivity.healthy": "Votre connexion semble bonne. Aucun élément ci-dessous ne signale de problème.",
+  "connectivity.nobodySending": "Personne d'autre n'envoie d'audio ou de vidéo pour le moment, il n'y a donc rien à recevoir.",
   "connectivity.nothingToReceive": "Personne d'autre n'est présent dans la salle, il n'y a donc rien à recevoir.",
   "connectivity.pending": "Connexion en cours d'établissement. Les étapes ci-dessous passent au vert au fur et à mesure.",
   "connectivity.candidates": "Adresses réseau trouvées",

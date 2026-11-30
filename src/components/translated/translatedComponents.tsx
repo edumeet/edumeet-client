@@ -40,6 +40,11 @@ export const connectivityNothingToReceiveLabel = (): string => intl.formatMessag
 	defaultMessage: 'Nobody else is in the room, so there is nothing to receive.'
 });
 
+export const connectivityNobodySendingLabel = (): string => intl.formatMessage({
+	id: 'connectivity.nobodySending',
+	defaultMessage: 'Nobody else is sending audio or video right now, so there is nothing to receive.'
+});
+
 export const connectivityPendingLabel = (): string => intl.formatMessage({
 	id: 'connectivity.pending',
 	defaultMessage: 'Still setting up the connection. The steps below turn green as they complete.'

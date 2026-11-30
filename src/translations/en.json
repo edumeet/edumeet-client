@@ -10,6 +10,7 @@
 	"connectivity.titleCheck": "Connection check",
 	"connectivity.indicator": "Connection problem",
 	"connectivity.healthy": "Your connection looks fine. Nothing below reports a problem.",
+	"connectivity.nobodySending": "Nobody else is sending audio or video right now, so there is nothing to receive.",
 	"connectivity.nothingToReceive": "Nobody else is in the room, so there is nothing to receive.",
 	"connectivity.pending": "Still setting up the connection. The steps below turn green as they complete.",
 	"connectivity.candidates": "Network addresses found",

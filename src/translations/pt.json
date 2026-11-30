@@ -739,6 +739,7 @@
   "connectivity.titleCheck": "Verificação da ligação",
   "connectivity.indicator": "Problema de ligação",
   "connectivity.healthy": "A sua ligação parece estar bem. Nada abaixo indica um problema.",
+  "connectivity.nobodySending": "Mais ninguém está a enviar áudio ou vídeo neste momento, por isso não há nada para receber.",
   "connectivity.nothingToReceive": "Não está mais ninguém na sala, por isso não há nada para receber.",
   "connectivity.pending": "A configurar a ligação. Os passos abaixo ficam verdes à medida que forem concluídos.",
   "connectivity.candidates": "Endereços de rede encontrados",
