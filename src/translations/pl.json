@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Sprawdzanie połączenia",
   "connectivity.indicator": "Problem z połączeniem",
   "connectivity.healthy": "Twoje połączenie wygląda dobrze. Nic poniżej nie zgłasza problemu.",
-  "connectivity.nobodySending": "Nikt inny nie wysyła teraz dźwięku ani obrazu, więc nie ma nic do odebrania.",
+  "connectivity.nothingSent": "W tej chwili nie jest do Ciebie wysyłany dźwięk ani obraz, więc nie ma nic do odebrania.",
   "connectivity.nothingToReceive": "Nikt inny nie jest w pokoju, więc nie ma nic do odebrania.",
   "connectivity.pending": "Trwa jeszcze konfigurowanie połączenia. Poniższe kroki zmienią kolor na zielony po zakończeniu.",
   "connectivity.candidates": "Znaleziono adresy sieciowe",

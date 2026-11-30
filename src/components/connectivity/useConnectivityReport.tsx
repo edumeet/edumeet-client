@@ -1,8 +1,15 @@
 import { useContext, useEffect, useState } from 'react';
+import { createSelector } from 'reselect';
 import { useAppSelector } from '../../store/hooks';
-import { peersArraySelector } from '../../store/selectors';
-import { ServiceContext } from '../../store/store';
-import { ConnectivityReport, buildConnectivityReport } from './connectivityReport';
+import { peersLengthSelector } from '../../store/selectors';
+import { RootState, ServiceContext } from '../../store/store';
+import { ConnectivityReport, buildConnectivityReport, inboundExpectationOf } from './connectivityReport';
+
+const inboundExpectationSelector = createSelector(
+	peersLengthSelector,
+	(state: RootState) => state.consumers,
+	inboundExpectationOf
+);
 
 /**
  * Keeps a live connectivity report from the client monitor.
@@ -13,7 +20,7 @@ import { ConnectivityReport, buildConnectivityReport } from './connectivityRepor
  */
 export const useConnectivityReport = (enabled = true): ConnectivityReport | undefined => {
 	const { mediaService } = useContext(ServiceContext);
-	const peerCount = useAppSelector(peersArraySelector).length;
+	const inbound = useAppSelector(inboundExpectationSelector);
 	const roomState = useAppSelector((state) => state.room.state);
 	const [ report, setReport ] = useState<ConnectivityReport | undefined>();
 
@@ -24,7 +31,7 @@ export const useConnectivityReport = (enabled = true): ConnectivityReport | unde
 
 		if (!monitor || !enabled || roomState !== 'joined') return;
 
-		const refresh = () => setReport(buildConnectivityReport(monitor, { expectInbound: peerCount > 0 }));
+		const refresh = () => setReport(buildConnectivityReport(monitor, { inbound }));
 
 		refresh();
 
@@ -37,7 +44,7 @@ export const useConnectivityReport = (enabled = true): ConnectivityReport | unde
 			monitor.off('issue', refresh);
 			monitor.off('issue-resolved', refresh);
 		};
-	}, [ mediaService, mediaService.monitor, enabled, roomState, peerCount ]);
+	}, [ mediaService, mediaService.monitor, enabled, roomState, inbound ]);
 
 	return report;
 };

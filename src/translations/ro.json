@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Verificarea conexiunii",
   "connectivity.indicator": "Problemă de conexiune",
   "connectivity.healthy": "Conexiunea ta pare în regulă. Niciun element de mai jos nu semnalează o problemă.",
-  "connectivity.nobodySending": "Nimeni altcineva nu trimite audio sau video în acest moment, deci nu este nimic de primit.",
+  "connectivity.nothingSent": "În acest moment nu ți se trimite audio sau video, deci nu este nimic de primit.",
   "connectivity.nothingToReceive": "Nu mai este nimeni altcineva în cameră, deci nu este nimic de primit.",
   "connectivity.pending": "Conexiunea este încă în curs de configurare. Pașii de mai jos devin verzi pe măsură ce se finalizează.",
   "connectivity.candidates": "Adrese de rețea găsite",

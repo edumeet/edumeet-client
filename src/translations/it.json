@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Verifica della connessione",
   "connectivity.indicator": "Problema di connessione",
   "connectivity.healthy": "La tua connessione sembra funzionare bene. Nessuno degli elementi seguenti segnala un problema.",
-  "connectivity.nobodySending": "Nessun altro sta inviando audio o video in questo momento, quindi non c'è nulla da ricevere.",
+  "connectivity.nothingSent": "In questo momento non ti viene inviato né audio né video, quindi non c'è nulla da ricevere.",
   "connectivity.nothingToReceive": "Non c'è nessun altro nella stanza, quindi non c'è nulla da ricevere.",
   "connectivity.pending": "Connessione ancora in fase di configurazione. I passaggi seguenti diventano verdi man mano che si completano.",
   "connectivity.candidates": "Indirizzi di rete trovati",

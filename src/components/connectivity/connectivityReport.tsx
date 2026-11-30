@@ -1,4 +1,5 @@
 import type { ClientMonitor } from '@observertc/client-monitor-js';
+import type { StateConsumer } from '../../store/slices/consumersSlice';
 import { QualityIssue, toQualityIssues } from '../rtpquality/qualityScore';
 
 export type ConnectivityCheckId =
@@ -13,7 +14,7 @@ export type ConnectivityCheckId =
  * `ok` - verified working, `failed` - an active issue says it is broken,
  * `pending` - not established yet but nothing reported it as broken,
  * `skipped` - nothing to verify (inbound media while alone in the room, or
- * while nobody else is sending anything).
+ * while nothing is being sent to this client).
  */
 export type ConnectivityCheckStatus = 'ok' | 'failed' | 'pending' | 'skipped';
 
@@ -28,8 +29,14 @@ export type ConnectivityCheck = {
 	skipReason?: ConnectivitySkipReason;
 };
 
-/** `alone` - nobody else is in the room, `nothingSent` - nobody else is sending. */
-export type ConnectivitySkipReason = 'alone' | 'nothingSent';
+/**
+ * Is any incoming media supposed to arrive right now? `alone` - nobody else is
+ * in the room, `nothingSent` - nothing is being sent to this client: whoever
+ * sends is muted, or this client paused receiving it.
+ */
+export type InboundExpectation = 'alone' | 'nothingSent' | 'due';
+
+export type ConnectivitySkipReason = Exclude<InboundExpectation, 'due'>;
 
 export type ConnectivityReport = {
 	checks: ConnectivityCheck[];
@@ -154,22 +161,26 @@ const anyDtlsConnected = (monitor: ClientMonitor): boolean =>
 	monitor.iceTransports.some((transport) => transport.dtlsState === 'connected');
 
 /**
- * Is any incoming track supposed to carry media right now?
- *
- * A track whose sender is muted, or which this client paused itself, delivers
- * nothing by design. With only such tracks the receiving connection is not
+ * A consumer whose sender is muted, or which this client paused itself, delivers
+ * nothing by design. With only such consumers the receiving connection is not
  * silent, though: the media server keeps sending padding to probe the
  * bandwidth (about 30 kbit/s from mediasoup once a video was received on it).
  * The library's `transport-demux-stalled` detector does not know which tracks
  * are paused and reads that padding as media that cannot be sorted onto its
  * tracks, so the question has to be asked here.
+ *
+ * The monitor's tracks cannot answer it: the library knows an incoming track
+ * only from its first packet on, so a sender that never gets through would look
+ * like nobody sending.
  */
-const anyInboundDue = (monitor: ClientMonitor): boolean =>
-	monitor.tracks.some((track) =>
-		track.direction === 'inbound' &&
-		track.readyState === 'live' &&
-		!track.paused &&
-		!track.remoteOutboundTrackPaused);
+export const inboundExpectationOf = (
+	peerCount: number,
+	consumers: Pick<StateConsumer, 'localPaused' | 'remotePaused'>[],
+): InboundExpectation => {
+	if (peerCount === 0) return 'alone';
+
+	return consumers.some(({ localPaused, remotePaused }) => !localPaused && !remotePaused) ? 'due' : 'nothingSent';
+};
 
 const kbps = (bitrate: number): string => `${Math.round(bitrate / 1000)} kbps`;
 
@@ -177,22 +188,19 @@ const kbps = (bitrate: number): string => `${Math.round(bitrate / 1000)} kbps`;
  * Turns the monitor's current state into a per-step pass/fail report, so the
  * user can see *where* connecting broke rather than only that it did.
  *
- * `expectInbound` is false when nobody else is in the room: there is then no
- * incoming media to wait for, and the inbound check would otherwise sit red for
- * something that is not a fault. The same holds while others are in the room
- * but none of them is sending (everyone muted, cameras off), which the monitor
- * knows by itself.
+ * Unless `inbound` is `due` there is no incoming media to wait for, and the
+ * inbound check would otherwise sit red for something that is not a fault.
  */
 export const buildConnectivityReport = (
 	monitor: ClientMonitor,
-	{ expectInbound }: { expectInbound: boolean },
+	{ inbound }: { inbound: InboundExpectation },
 ): ConnectivityReport => {
 	const candidates = candidateSummary(monitor);
 	const iceConnected = anyIceConnected(monitor);
 	const sending = monitor.sendingAudioBitrate + monitor.sendingVideoBitrate;
 	const receiving = monitor.receivingAudioBitrate + monitor.receivingVideoBitrate;
-	// Media that does arrive settles it, whatever the tracks say about themselves.
-	const inboundDue = expectInbound && (receiving > 0 || anyInboundDue(monitor));
+	// Media that does arrive settles it, whatever the consumers say about themselves.
+	const skipReason = inbound === 'due' || (inbound === 'nothingSent' && receiving > 0) ? undefined : inbound;
 
 	const statusOf = (issues: QualityIssue[], passed: boolean): ConnectivityCheckStatus => {
 		if (issues.length > 0) return 'failed';
@@ -221,9 +229,7 @@ export const buildConnectivityReport = (
 			case 'outbound':
 				return { id, issues, status: statusOf(issues, sending > 0), detail: sending > 0 ? kbps(sending) : undefined };
 			default:
-				if (!inboundDue) {
-					return { id, issues: [], status: 'skipped', skipReason: expectInbound ? 'nothingSent' : 'alone' };
-				}
+				if (skipReason) return { id, issues: [], status: 'skipped', skipReason };
 
 				return { id, issues, status: statusOf(issues, receiving > 0), detail: receiving > 0 ? kbps(receiving) : undefined };
 		}

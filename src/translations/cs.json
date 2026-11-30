@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Kontrola připojení",
   "connectivity.indicator": "Problém s připojením",
   "connectivity.healthy": "Vaše připojení vypadá dobře. Nic níže nehlásí problém.",
-  "connectivity.nobodySending": "Nikdo jiný právě neposílá zvuk ani video, takže není co přijímat.",
+  "connectivity.nothingSent": "Právě vám není posílán žádný zvuk ani video, takže není co přijímat.",
   "connectivity.nothingToReceive": "V místnosti není nikdo jiný, takže není co přijímat.",
   "connectivity.pending": "Připojení se stále nastavuje. Kroky níže zezelenají, jakmile budou dokončeny.",
   "connectivity.candidates": "Nalezeny síťové adresy",

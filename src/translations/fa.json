@@ -10,7 +10,7 @@
 	"connectivity.titleCheck": "بررسی اتصال",
 	"connectivity.indicator": "مشکل اتصال",
 	"connectivity.healthy": "اتصال شما بدون مشکل به نظر می‌رسد. هیچ‌یک از موارد زیر مشکلی را نشان نمی‌دهد.",
-	"connectivity.nobodySending": "در حال حاضر شخص دیگری صدا یا تصویر ارسال نمی‌کند؛ بنابراین رسانه‌ای برای دریافت وجود ندارد.",
+	"connectivity.nothingSent": null,
 	"connectivity.nothingToReceive": "شخص دیگری در اتاق نیست؛ بنابراین رسانه‌ای برای دریافت وجود ندارد.",
 	"connectivity.pending": "اتصال هنوز در حال برقراری است. با تکمیل هر مرحله، نشانگر آن سبز می‌شود.",
 	"connectivity.candidates": "آدرس‌های شبکه شناسایی شدند",

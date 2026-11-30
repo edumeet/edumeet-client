@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Verbindungsprüfung",
   "connectivity.indicator": "Verbindungsproblem",
   "connectivity.healthy": "Ihre Verbindung sieht gut aus. Nichts unten meldet ein Problem.",
-  "connectivity.nobodySending": "Niemand sonst sendet gerade Audio oder Video, daher gibt es nichts zu empfangen.",
+  "connectivity.nothingSent": "Derzeit wird Ihnen weder Audio noch Video gesendet, daher gibt es nichts zu empfangen.",
   "connectivity.nothingToReceive": "Niemand sonst ist im Raum, daher gibt es nichts zu empfangen.",
   "connectivity.pending": "Die Verbindung wird noch aufgebaut. Die Schritte unten werden grün, sobald sie abgeschlossen sind.",
   "connectivity.candidates": "Netzwerkadressen gefunden",

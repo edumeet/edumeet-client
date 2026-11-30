@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Tilkoblingssjekk",
   "connectivity.indicator": "Tilkoblingsproblem",
   "connectivity.healthy": "Tilkoblingen din ser bra ut. Ingenting nedenfor rapporterer et problem.",
-  "connectivity.nobodySending": "Ingen andre sender lyd eller video akkurat nå, så det er ingenting å motta.",
+  "connectivity.nothingSent": "Det sendes ingen lyd eller video til deg akkurat nå, så det er ingenting å motta.",
   "connectivity.nothingToReceive": "Ingen andre er i rommet, så det er ingenting å motta.",
   "connectivity.pending": "Tilkoblingen blir fortsatt satt opp. Trinnene nedenfor blir grønne etter hvert som de fullføres.",
   "connectivity.candidates": "Nettverksadresser funnet",

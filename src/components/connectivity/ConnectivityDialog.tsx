@@ -8,7 +8,7 @@ import {
 	closeLabel,
 	connectivityCheckTitleLabel,
 	connectivityHealthyLabel,
-	connectivityNobodySendingLabel,
+	connectivityNothingSentLabel,
 	connectivityNothingToReceiveLabel,
 	connectivityPendingLabel,
 	connectivityProblemTitleLabel,
@@ -94,7 +94,7 @@ const ConnectivityDialog = (): React.JSX.Element => {
 								<Typography variant='body2'>{ labels.checks[check.id] }</Typography>
 								{ check.status === 'skipped'
 									? <Detail variant='caption'>
-										{ check.skipReason === 'nothingSent' ? connectivityNobodySendingLabel() : connectivityNothingToReceiveLabel() }
+										{ check.skipReason === 'nothingSent' ? connectivityNothingSentLabel() : connectivityNothingToReceiveLabel() }
 									</Detail>
 									: check.detail && <Detail variant='caption'>{ check.detail }</Detail> }
 								{ check.issues.map((issue) => (

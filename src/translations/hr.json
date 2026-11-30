@@ -739,7 +739,7 @@
   "connectivity.titleCheck": "Provjera veze",
   "connectivity.indicator": "Problem s vezom",
   "connectivity.healthy": "Vaša veza izgleda dobro. Ništa u nastavku ne prijavljuje problem.",
-  "connectivity.nobodySending": "Nitko drugi trenutačno ne šalje zvuk ni video, pa nema ništa za primanje.",
+  "connectivity.nothingSent": "Trenutačno vam se ne šalje ni zvuk ni video, pa nema ništa za primanje.",
   "connectivity.nothingToReceive": "Nema nikoga drugog u sobi, pa nema ništa za primanje.",
   "connectivity.pending": "Veza se još uspostavlja. Koraci u nastavku postaju zeleni kako se dovršavaju.",
   "connectivity.candidates": "Pronađene mrežne adrese",
