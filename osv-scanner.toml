@@ -36,3 +36,11 @@ id = "GHSA-3g3m-2fjr-6pw4"
 # node-gyp > make-fetch-happen > cacache.
 ignoreUntil = 2027-02-18
 reason = "glob fix needs major 14, not yet accepted by node-gyp's cacache; only used at install time to build utp-native, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+# glob ignore patterns without the brace limit. Fixed only in glob 14, a new
+# major. The patterns come from our own tools. Reached only via
+# node-gyp > make-fetch-happen > cacache.
+ignoreUntil = 2027-02-18
+reason = "glob fix needs major 14, not yet accepted by node-gyp's cacache; only used at install time to build utp-native, never shipped in the browser bundle."
