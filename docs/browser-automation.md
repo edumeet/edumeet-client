@@ -30,6 +30,8 @@ The page marks each control that a program can use with a `data-edumeet-control`
 | `leave-cancel` | Button that closes the leave dialog and stays in the meeting | Leave dialog |
 | `chat-input` | Text input for a chat message | Chat |
 | `chat-send` | Button that sends the chat message | Chat |
+| `fullscreen` | Button that shows a video of another participant in full screen, or leaves it | On the video |
+| `new-window` | Button that opens a video of another participant in its own window | On the video |
 
 A control can be on the page more than once, or not at all. For example, `chat` is not there when
 the chat is disabled in the room. `meeting-token` is there only when the room asks for a token.
@@ -51,12 +53,12 @@ after the join.
 
 ## State
 
-The buttons `mic`, `webcam`, `screenshare`, `raisehand`, `participants` and `chat` also have
-`data-edumeet-on`:
+The buttons `mic`, `webcam`, `screenshare`, `raisehand`, `participants`, `chat`, `fullscreen` and
+`new-window` also have `data-edumeet-on`:
 
 | Value | Meaning |
 | --- | --- |
-| `true` | The microphone or the camera sends, the screen is shared, the hand is raised, or the list or the chat is open. |
+| `true` | The microphone or the camera sends, the screen is shared, the hand is raised, the list or the chat is open, or the video is in full screen or in its own window. |
 | `false` | It is not. |
 
 These buttons toggle. Read `data-edumeet-on` before you click, and click only when the state must
@@ -82,6 +84,11 @@ Each video element of a participant has `data-edumeet-video` with the source of 
 | `extravideo` | Additional video |
 
 The video of the camera preview in the join dialog has no `data-edumeet-video`.
+
+A video of another participant also has `data-edumeet-video-id`, a value of its own for each
+video. The `fullscreen` and `new-window` buttons of that video have the same value, so that a
+program can tell which button belongs to which video. A video in its own window has it too.
+A video of the person on the page has no `data-edumeet-video-id`.
 
 ## State of the page
 

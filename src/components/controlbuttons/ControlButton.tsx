@@ -18,6 +18,7 @@ export interface ControlButtonProps {
 	children?: ReactNode;
 	control?: AutomationControl;
 	count?: number;
+	videoId?: string;
 }
 
 const ControlButton = ({
@@ -34,7 +35,8 @@ const ControlButton = ({
 	onClick,
 	children,
 	control,
-	count
+	count,
+	videoId
 }: ControlButtonProps): React.JSX.Element => {
 	const Button = ((type === 'fab') ? Fab : IconButton) as React.ElementType;
 
@@ -49,6 +51,7 @@ const ControlButton = ({
 					data-edumeet-control={control}
 					data-edumeet-on={control ? String(Boolean(on)) : undefined}
 					data-edumeet-count={count}
+					data-edumeet-video-id={videoId}
 					disabled={disabled}
 					color={disabled ? disabledColor : on ? onColor : offColor}
 					size={size}

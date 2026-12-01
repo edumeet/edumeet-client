@@ -309,6 +309,7 @@ export type ProducerSource = 'mic' | 'webcam' | 'screen' | 'screenaudio' | 'extr
 export type AutomationControl =
 	'name' | 'meeting-token' | 'meeting-closed' | 'join' |
 	'mic' | 'webcam' | 'screenshare' | 'raisehand' | 'reactions' | 'participants' | 'chat' |
+	'fullscreen' | 'new-window' |
 	'leave' | 'leave-confirm' | 'leave-cancel' |
 	'chat-input' | 'chat-send';
 

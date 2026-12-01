@@ -21,6 +21,18 @@ describe('ControlButton', () => {
 		expect(html).toContain('data-edumeet-on="false"');
 	});
 
+	it('carries the id of its video', () => {
+		const html = renderToStaticMarkup(createElement(ControlButton, { control: 'new-window', videoId: 'consumer-1' }));
+
+		expect(html).toContain('data-edumeet-video-id="consumer-1"');
+	});
+
+	it('carries no video id without one', () => {
+		const html = renderToStaticMarkup(createElement(ControlButton, { control: 'fullscreen' }));
+
+		expect(html).not.toContain('data-edumeet-video-id');
+	});
+
 	it('carries a count', () => {
 		const html = renderToStaticMarkup(createElement(ControlButton, { control: 'participants', count: 3 }));
 
@@ -75,6 +87,8 @@ const owners: Record<AutomationControl, string[]> = {
 	'leave': [ 'components/textbuttons/LeaveButton.tsx' ],
 	'leave-confirm': [ 'components/textbuttons/LeaveButton.tsx' ],
 	'leave-cancel': [ 'components/textbuttons/LeaveButton.tsx' ],
+	'fullscreen': [ 'components/controlbuttons/FullscreenVideoButton.tsx' ],
+	'new-window': [ 'components/controlbuttons/WindowedVideoButton.tsx' ],
 	'chat-input': [ 'components/chat/ChatInput.tsx' ],
 	'chat-send': [ 'components/chat/ChatInput.tsx' ],
 };
@@ -107,5 +121,12 @@ describe('the documented controls', () => {
 		const source = readFileSync(new URL('components/videoview/VideoView.tsx', src), 'utf8');
 
 		expect(source).toContain('data-edumeet-video={consumer?.source ?? source}');
+		expect(source).toContain('data-edumeet-video-id={consumer?.id}');
+	});
+
+	it.each([ 'FullscreenVideoButton', 'WindowedVideoButton' ])('%s names the video it belongs to', (name) => {
+		const source = readFileSync(new URL(`components/controlbuttons/${name}.tsx`, src), 'utf8');
+
+		expect(source).toContain('videoId={consumerId}');
 	});
 });

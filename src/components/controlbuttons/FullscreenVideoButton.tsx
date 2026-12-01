@@ -31,7 +31,9 @@ const FullscreenVideoButton = ({
 					dispatch(roomSessionsActions.setFullscreenConsumer({ sessionId, consumerId }));
 				}
 			}}
-			on={consumerId !== fullscreenConsumer?.id}
+			on={consumerId === fullscreenConsumer?.id}
+			control='fullscreen'
+			videoId={consumerId}
 			{ ...props }
 		>
 			{ consumerId !== fullscreenConsumer?.id ? <FullscreenIcon /> : <FullscreenExitIcon /> }

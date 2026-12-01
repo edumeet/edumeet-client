@@ -206,6 +206,7 @@ const VideoView = ({
 			muted
 			controls={false}
 			data-edumeet-video={consumer?.source ?? source}
+			data-edumeet-video-id={consumer?.id}
 			mirrored={mirrored ? 1 : 0}
 			contain={contain ? 1 : 0}
 			roundedcorners={roundedCorners ? 1 : 0}

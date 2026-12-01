@@ -29,8 +29,9 @@ const WindowedVideoButton = ({
 					dispatch(roomSessionsActions.addWindowedConsumer({ sessionId, consumerId }));
 				}
 			}}
-			on={!isWindowed}
-			disabled={isWindowed}
+			on={isWindowed}
+			control='new-window'
+			videoId={consumerId}
 			{ ...props }
 		>
 			<NewWindowIcon />
