@@ -10,34 +10,6 @@ id = "CVE-2024-29415"
 # Re-check if bittorrent-tracker ever drops the ip dependency.
 reason = "ip@2.0.1 has no patched version upstream (node-ip unmaintained); the affected isPublic path lives in bittorrent-tracker's UDP tracker server, which the browser field excludes from our bundle."
 
-# glob and minimatch below never reach the browser bundle. The only path from a
-# runtime dependency is webtorrent > utp-native > node-gyp, which runs at
-# install time to build utp-native's native addon (a Node module the browser
-# build does not use).
-
-[[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-# minimatch DoS. Fixed only in minimatch 11. eslint and typescript-eslint use
-# minimatch 11 now; the 10.x left comes from glob 13 (latest 13.0.7 still asks
-# for ^10.2.2), reached only via node-gyp > make-fetch-happen > cacache.
-ignoreUntil = 2027-02-18
-reason = "minimatch fix needs major 11, not yet accepted by glob 13 in node-gyp's cacache; only used at install time to build native addons, never shipped in the browser bundle."
-
-[[IgnoredVulns]]
-id = "GHSA-qxr8-q827-836c"
-# glob ignore patterns without the brace limit. Fixed only in glob 14, a new
-# major. The patterns come from our own tools. Reached only via
-# node-gyp > make-fetch-happen > cacache.
-ignoreUntil = 2027-02-18
-reason = "glob fix needs major 14, not yet accepted by node-gyp's cacache; only used at install time to build utp-native, never shipped in the browser bundle."
-
-[[IgnoredVulns]]
-id = "GHSA-c859-jr93-m5j4"
-# minimatch.escape() output matches more or less than the literal input. Fixed
-# only in minimatch 11.0.8. Same glob 13 > minimatch 10 path as GHSA-g3hv above.
-ignoreUntil = 2027-03-02
-reason = "minimatch fix needs major 11, not yet accepted by glob 13 in node-gyp's cacache; only used at install time to build native addons, never shipped in the browser bundle."
-
 # node-tar advisories fixed only in tar 8. tar 8 is a new API (no callbacks or
 # Node streams), and node-gyp, even its latest 13.1.0, asks for tar ^7.5.7.
 # tar is in the lockfile only through node-gyp, which Yarn adds to every package
