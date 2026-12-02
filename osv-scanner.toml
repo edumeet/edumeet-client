@@ -10,25 +10,18 @@ id = "CVE-2024-29415"
 # Re-check if bittorrent-tracker ever drops the ip dependency.
 reason = "ip@2.0.1 has no patched version upstream (node-ip unmaintained); the affected isPublic path lives in bittorrent-tracker's UDP tracker server, which the browser field excludes from our bundle."
 
-# glob, minimatch and picomatch below never reach the browser bundle. The only
-# path from a runtime dependency is webtorrent > utp-native > node-gyp, which
-# runs at install time to build utp-native's native addon (a Node module the
-# browser build does not use). The rest come from build, test and lint tooling
-# (vite, vitest, rollup, eslint, typescript-eslint), which only matches
-# patterns from our own config and source tree.
-
-[[IgnoredVulns]]
-id = "GHSA-fc5q-39xc-vjpf"
-# picomatch ReDoS. No patched version exists (last_affected 4.0.7, the latest).
-ignoreUntil = 2027-02-18
-reason = "picomatch has no fixed release; only reached via build/install tooling (vite, vitest, rollup, node-gyp) matching our own patterns, never shipped in the browser bundle."
+# glob and minimatch below never reach the browser bundle. The only path from a
+# runtime dependency is webtorrent > utp-native > node-gyp, which runs at
+# install time to build utp-native's native addon (a Node module the browser
+# build does not use).
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
-# minimatch DoS. Fixed only in minimatch 11, a new major that eslint,
-# typescript-eslint and glob do not accept yet.
+# minimatch DoS. Fixed only in minimatch 11. eslint and typescript-eslint use
+# minimatch 11 now; the 10.x left comes from glob 13 (latest 13.0.7 still asks
+# for ^10.2.2), reached only via node-gyp > make-fetch-happen > cacache.
 ignoreUntil = 2027-02-18
-reason = "minimatch fix needs major 11, not yet accepted by eslint/typescript-eslint/glob; only reached via lint and install tooling, never shipped in the browser bundle."
+reason = "minimatch fix needs major 11, not yet accepted by glob 13 in node-gyp's cacache; only used at install time to build native addons, never shipped in the browser bundle."
 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
@@ -44,3 +37,104 @@ id = "GHSA-qxr8-q827-836c"
 # node-gyp > make-fetch-happen > cacache.
 ignoreUntil = 2027-02-18
 reason = "glob fix needs major 14, not yet accepted by node-gyp's cacache; only used at install time to build utp-native, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+# minimatch.escape() output matches more or less than the literal input. Fixed
+# only in minimatch 11.0.8. Same glob 13 > minimatch 10 path as GHSA-g3hv above.
+ignoreUntil = 2027-03-02
+reason = "minimatch fix needs major 11, not yet accepted by glob 13 in node-gyp's cacache; only used at install time to build native addons, never shipped in the browser bundle."
+
+# node-tar advisories fixed only in tar 8. tar 8 is a new API (no callbacks or
+# Node streams), and node-gyp, even its latest 13.1.0, asks for tar ^7.5.7.
+# tar is in the lockfile only through node-gyp, which Yarn adds to every package
+# with a binding.gyp. node-gyp uses tar in one place: lib/install.js unpacks the
+# Node.js headers tarball, downloaded over HTTPS from nodejs.org (or a local
+# file passed with --tarball). That runs only at install time, when a native
+# addon is built from source in the builder stage; the image ships only the
+# browser build. Re-check when node-gyp moves to tar 8.
+
+[[IgnoredVulns]]
+id = "GHSA-25mm-r35j-6hgm"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-3wwj-8j6r-q339"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-4pf9-5fpx-xmr6"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-6wwr-g865-f46r"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-72fp-85cc-g945"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-7c32-79xj-j3jp"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-98v3-7xjr-fg83"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-ffhw-4r4q-5cwv"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-gvrf-jx37-rjv5"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-hqgx-p3r3-2cfg"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-jmj2-9c5q-vw73"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-mhqm-9wj8-w7r4"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-mpg7-vg3p-wc3m"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-p96f-8xj2-g85p"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-qv2w-fc3h-pm27"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-rgjp-p5j7-w36x"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-wpwg-r92p-fjjh"
+ignoreUntil = 2027-03-02
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
