@@ -34,7 +34,7 @@ form, or this check reports it every week.
 Run it from the repository root, with Node, corepack and Docker:
   python3 .github/osv-recheck.py
 Keep this file the same in edumeet-client, edumeet-room-server,
-edumeet-media-node and edumeet-management-server.
+edumeet-media-node, edumeet-management-server and edumeet-common.
 """
 
 import json
