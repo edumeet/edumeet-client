@@ -1,0 +1,35 @@
+name: OSV recheck
+
+# Would an update of yarn.lock within our ranges let an OSV ignore, an
+# advisory or a single-range resolution go? See .github/osv-recheck.py.
+# Weekly, an hour after the OSV scan, and on pull requests that change the
+# ignore file or the check itself.
+
+on:
+  schedule:
+    - cron: '36 10 * * 4'
+  workflow_dispatch:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'osv-scanner.toml'
+      - '.github/osv-recheck.py'
+      - '.github/workflows/osv-recheck.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24.x
+    - run: corepack enable
+      env:
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+    - run: python3 .github/osv-recheck.py
