@@ -322,8 +322,9 @@ var config = {
 	 * When set, the client collects WebRTC stats and detects congestion for the
 	 * quality window and badges. With samplingPeriodInMs above 0 it also sends
 	 * samples to the media node over a dedicated SCTP data channel
-	 * (label: 'observertc-samples'), which writes them to disk or S3 depending
-	 * on its --clientSamplesOutputDirectory / --s3Bucket flags.
+	 * (label: 'observertc-samples'). The media node stores them only with
+	 * --samplesStorePath, and uploads them with --samplesUploadUri (S3 or HTTP);
+	 * see docs/sample-storage.md in edumeet-media-node.
 	 *
 	 * Set to `undefined` to disable monitoring entirely. Omitting the key keeps
 	 * the defaults documented below.
@@ -354,8 +355,8 @@ var config = {
 		 *
 		 * > 0: a sample is created and sent every N ms. Must be a positive
 		 *      multiple of collectingPeriodInMs. The media node only persists
-		 *      them when it runs with --s3 or --clientSamplesOutputDirectory;
-		 *      otherwise they arrive and are discarded.
+		 *      them when it runs with --samplesStorePath; otherwise they arrive
+		 *      and are discarded.
 		 *
 		 * Default: 0 (collect locally, send nothing)
 		 */
