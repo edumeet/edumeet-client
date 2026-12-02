@@ -121,5 +121,8 @@
 		"vite-tsconfig-paths": "^6.1.1",
 		"vitest": "^5.0.3"
 	},
+	"resolutions": {
+		"ws@npm:~8.21.0": "npm:^8.23.1"
+	},
 	"packageManager": "yarn@4.13.0"
 }
