@@ -161,41 +161,13 @@ const CurrentRoomModal = () => {
 					setMaxActiveVideos(0);
 				}
 
-				if (tlocked === true) {
-					setLocked(true);
-				} else {
-					setLocked(false);
-				}
-				if (tchatEnabled === true) {
-					setChatEnabled(true);
-				} else {
-					setChatEnabled(false);
-				}
-				if (traiseHandEnabled === true) {
-					setRaiseHandEnabled(true);
-				} else {
-					setRaiseHandEnabled(false);
-				}
-				if (treactionsEnabled === true) {
-					setReactionsEnabled(true);
-				} else {
-					setReactionsEnabled(false);
-				}
-				if (tfilesharingEnabled === true) {
-					setFilesharingEnabled(true);
-				} else {
-					setFilesharingEnabled(false);
-				}
-				if (tlocalRecordingEnabled === true) {
-					setLocalRecordingEnabled(true);
-				} else {
-					setLocalRecordingEnabled(false);
-				}
-				if (tbreakoutsEnabled === true) {
-					setBreakoutsEnabled(true);
-				} else {
-					setBreakoutsEnabled(false);
-				}
+				setLocked(Boolean(tlocked));
+				setChatEnabled(Boolean(tchatEnabled));
+				setRaiseHandEnabled(Boolean(traiseHandEnabled));
+				setReactionsEnabled(Boolean(treactionsEnabled));
+				setFilesharingEnabled(Boolean(tfilesharingEnabled));
+				setLocalRecordingEnabled(Boolean(tlocalRecordingEnabled));
+				setBreakoutsEnabled(Boolean(tbreakoutsEnabled));
 				setMeetingsOnly(Boolean(tmeetingsOnly));
 
 				setOpen(true);
