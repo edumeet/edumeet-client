@@ -1,6 +1,6 @@
 import { SyntheticEvent, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line camelcase
-import { MaterialReactTable, type MRT_ColumnDef } from 'material-react-table';
+import { MaterialReactTable, type MRT_ColumnDef, type MRT_FilterFn } from 'material-react-table';
 import { useMRTLocalization } from '../../../utils/mrtLocalization';
 import { Button, Dialog, DialogTitle, DialogContent, DialogContentText, TextField, DialogActions, FormControlLabel, Checkbox, Autocomplete, Tooltip } from '@mui/material';
 import React from 'react';
@@ -15,6 +15,9 @@ import { addNewLabel, applyLabel, breakoutsEnabledLabel, cancelLabel, chatEnable
 export interface RoomProp {
 	roomId: number;
 }
+
+// eslint-disable-next-line camelcase
+const yesNoFilter: MRT_FilterFn<Room> = (row, id, filterValue) => String(Boolean(row.getValue(id))) === filterValue;
 
 const RoomTable = () => {
 	const dispatch = useAppDispatch();
@@ -134,42 +137,48 @@ const RoomTable = () => {
 				accessorKey: 'locked',
 				header: roomLockedLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
 				accessorKey: 'chatEnabled',
 				header: chatEnabledLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
 				accessorKey: 'raiseHandEnabled',
 				header: raiseHandEnabledLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
 				accessorKey: 'reactionsEnabled',
 				header: reactionsEnabledLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
 				accessorKey: 'filesharingEnabled',
 				header: filesharingEnabledLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
 				accessorKey: 'localRecordingEnabled',
 				header: localRecordingEnabledLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 				
 			},
@@ -189,14 +198,16 @@ const RoomTable = () => {
 				accessorKey: 'breakoutsEnabled',
 				header: breakoutsEnabledLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
 				accessorKey: 'endToEndEncryption',
 				header: endToEndEncryptionLabel(),
 				Cell: ({ cell }) =>
-					(cell.getValue() === true ? yesLabel() : noLabel()),
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 			{
@@ -204,6 +215,7 @@ const RoomTable = () => {
 				header: meetingsOnlyLabel(),
 				Cell: ({ cell }) =>
 					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
 
@@ -724,46 +736,14 @@ const RoomTable = () => {
 						setMaxActiveVideos(0);
 					}
 
-					if (tlocked === true) {
-						setLocked(true);
-					} else {
-						setLocked(false);
-					}
-					if (tchatEnabled === true) {
-						setChatEnabled(true);
-					} else {
-						setChatEnabled(false);
-					}
-					if (traiseHandEnabled === true) {
-						setRaiseHandEnabled(true);
-					} else {
-						setRaiseHandEnabled(false);
-					}
-					if (treactionsEnabled === true) {
-						setReactionsEnabled(true);
-					} else {
-						setReactionsEnabled(false);
-					}
-					if (tfilesharingEnabled === true) {
-						setFilesharingEnabled(true);
-					} else {
-						setFilesharingEnabled(false);
-					}
-					if (tlocalRecordingEnabled === true) {
-						setLocalRecordingEnabled(true);
-					} else {
-						setLocalRecordingEnabled(false);
-					}
-					if (tbreakoutsEnabled === true) {
-						setBreakoutsEnabled(true);
-					} else {
-						setBreakoutsEnabled(false);
-					}
-					if (tendToEndEncryption === true) {
-						setEndToEndEncryption(true);
-					} else {
-						setEndToEndEncryption(false);
-					}
+					setLocked(Boolean(tlocked));
+					setChatEnabled(Boolean(tchatEnabled));
+					setRaiseHandEnabled(Boolean(traiseHandEnabled));
+					setReactionsEnabled(Boolean(treactionsEnabled));
+					setFilesharingEnabled(Boolean(tfilesharingEnabled));
+					setLocalRecordingEnabled(Boolean(tlocalRecordingEnabled));
+					setBreakoutsEnabled(Boolean(tbreakoutsEnabled));
+					setEndToEndEncryption(Boolean(tendToEndEncryption));
 					setMeetingsOnly(Boolean(tmeetingsOnly));
 
 					handleClickOpenNoreset();
