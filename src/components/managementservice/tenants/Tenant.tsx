@@ -6,6 +6,7 @@ import { useMRTLocalization } from '../../../utils/mrtLocalization';
 import { BotPolicy, botPolicies, Tenant, TenantOptionTypes } from '../../../utils/types';
 import { MAX_BOT_JOBS_PER_ROOM, parseMaxBotJobs } from '../../../utils/botJobs';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { regionsForSave } from '../../../utils/tenantRegions';
 import { createData, deleteData, getData, patchData } from '../../../store/actions/managementActions';
 import TenantFQDNTable from './TenatnFQDN';
 import TenantOAuthTable from './TenantOAuth';
@@ -132,22 +133,25 @@ const TenantTable = () => {
 	};
 
 	const maxBotJobsValue = parseMaxBotJobs(maxBotJobs);
-	const canApply = name.trim() !== '' && (!limitRegions || allowedMediaNodeRegions.length > 0) && maxBotJobsValue !== undefined;
+	// The media node regions are the operator's: only a super admin sets them, and the
+	// management server refuses a change by anyone else. Tenant admins see them read-only.
+	const canEditRegions = superAdmin;
+	const canApply = name.trim() !== '' && (!canEditRegions || !limitRegions || allowedMediaNodeRegions.length > 0) && maxBotJobsValue !== undefined;
 
 	const addTenant = async () => {
 		if (!canApply) return;
 
-		const regionsPayload = limitRegions ? allowedMediaNodeRegions : [];
+		const regionsPayload = regionsForSave(canEditRegions, limitRegions, allowedMediaNodeRegions);
 
 		// add new data / mod data / error
 		if (id === 0) {
-			dispatch(createData({ name, description, hideUserDetails, allowedMediaNodeRegions: regionsPayload, botPolicy, maxBotJobsPerRoom: maxBotJobsValue, locale: locale || null }, 'tenants')).then(() => {
+			dispatch(createData({ name, description, hideUserDetails, ...regionsPayload, botPolicy, maxBotJobsPerRoom: maxBotJobsValue, locale: locale || null }, 'tenants')).then(() => {
 				fetchProduct();
 				setOpen(false);
 			});
 
 		} else {
-			dispatch(patchData(id, { name: name, description: description, hideUserDetails: hideUserDetails, allowedMediaNodeRegions: regionsPayload, botPolicy, maxBotJobsPerRoom: maxBotJobsValue, locale: locale || null }, 'tenants')).then(() => {
+			dispatch(patchData(id, { name: name, description: description, hideUserDetails: hideUserDetails, ...regionsPayload, botPolicy, maxBotJobsPerRoom: maxBotJobsValue, locale: locale || null }, 'tenants')).then(() => {
 				fetchProduct();
 				setOpen(false);
 			});
@@ -201,6 +205,7 @@ const TenantTable = () => {
 							control={
 								<Checkbox
 									checked={limitRegions}
+									disabled={!canEditRegions}
 									onChange={(_, checked) => {
 										setLimitRegions(checked);
 										if (!checked) setAllowedMediaNodeRegions([]);
@@ -213,6 +218,7 @@ const TenantTable = () => {
 							<Box sx={{ ml: 4, mt: 1 }}>
 								<Autocomplete
 									multiple
+									disabled={!canEditRegions}
 									options={knownRegions}
 									value={allowedMediaNodeRegions}
 									onChange={(_, value) => setAllowedMediaNodeRegions(value)}
@@ -227,9 +233,9 @@ const TenantTable = () => {
 											{...params}
 											margin="dense"
 											label={allowedMediaNodeRegionsLabel()}
-											error={limitRegions && allowedMediaNodeRegions.length === 0}
+											error={canEditRegions && limitRegions && allowedMediaNodeRegions.length === 0}
 											helperText={
-												limitRegions && allowedMediaNodeRegions.length === 0
+												canEditRegions && limitRegions && allowedMediaNodeRegions.length === 0
 													? selectAtLeastOneRegionLabel()
 													: ' '
 											}
