@@ -191,17 +191,16 @@ const TenantBotCredentialTable = (props: TenantProp) => {
 		// An empty key keeps the stored one, and an empty address clears the provider.
 		const provider = apiUrl.trim() === '' ? { apiUrl: '' } : { jobTypes, apiUrl: apiUrl.trim(), ...(apiSecret ? { apiSecret } : {}) };
 
-		if (id === 0) {
-			dispatch(createData({ tenantId, label, tokenHash, allowedIps: ranges, enabled, ...(apiUrl.trim() === '' ? {} : provider) }, 'tenantBotCredentials')).then(() => {
-				fetchCredentials();
-				setOpen(false);
-			});
-		} else {
-			dispatch(patchData(id, { label, allowedIps: ranges, enabled, ...provider }, 'tenantBotCredentials')).then(() => {
-				fetchCredentials();
-				setOpen(false);
-			});
-		}
+		const saved = id === 0
+			? await dispatch(createData({ tenantId, label, tokenHash, allowedIps: ranges, enabled, ...(apiUrl.trim() === '' ? {} : provider) }, 'tenantBotCredentials'))
+			: await dispatch(patchData(id, { label, allowedIps: ranges, enabled, ...provider }, 'tenantBotCredentials'));
+
+		// A refused save has shown its error: the dialog stays open with what was typed, and
+		// a new token is kept until it is stored.
+		if (!saved) return;
+
+		fetchCredentials();
+		setOpen(false);
 	};
 
 	return <>

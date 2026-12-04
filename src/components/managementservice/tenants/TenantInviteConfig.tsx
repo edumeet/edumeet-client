@@ -167,10 +167,15 @@ const TenantInviteConfigPanel = (props: TenantInviteConfigProps) => {
 				return;
 			}
 			payload.tenantId = tenantId;
-			await dispatch(createData(payload, 'tenantInviteConfigs'));
-		} else {
-			await dispatch(patchData(existingId, payload, 'tenantInviteConfigs'));
 		}
+
+		const saved = existingId === null
+			? await dispatch(createData(payload, 'tenantInviteConfigs'))
+			: await dispatch(patchData(existingId, payload, 'tenantInviteConfigs'));
+
+		// A refused save has shown its error: the dialog stays open with what was typed.
+		if (!saved) return;
+
 		await fetchConfig();
 		setOpen(false);
 	};
