@@ -137,8 +137,16 @@ const PIECES = [ Uint8Array.of(1, 2, 3, 4), Uint8Array.of(5, 6, 7, 8) ];
 
 const openStore = (folder: FileSystemDirectoryHandle) => new (folderChunkStore(FSAChunkStore, folder))(4, { name: TORRENT, length: 8 });
 
+const openFolder = async (tab: Tab, id: string) => {
+	const { folder, leftoversRemoved } = await openTabFolder(tab.storage, tab.locks, id);
+
+	await leftoversRemoved;
+
+	return folder;
+};
+
 const joinWithFile = async (tab: Tab, id: string) => {
-	const folder = await openTabFolder(tab.storage, tab.locks, id);
+	const folder = await openFolder(tab, id);
 	const store = openStore(folder);
 
 	await Promise.all(PIECES.map((piece, index) => store.put(index, piece)));
@@ -166,7 +174,7 @@ describe('file sharing storage of a tab', () => {
 		const profile = browserProfile();
 		const laptopTab1 = await joinWithFile(profile.tab(), 'tab1');
 		const laptopTab2 = profile.tab();
-		const tab2Store = openStore(await openTabFolder(laptopTab2.storage, laptopTab2.locks, 'tab2'));
+		const tab2Store = openStore(await openFolder(laptopTab2, 'tab2'));
 
 		expect(await tab2Store.get(0)).toBeInstanceOf(Error);
 
@@ -194,7 +202,7 @@ describe('file sharing storage of a tab', () => {
 		before.close();
 
 		const after = profile.tab();
-		const store = openStore(await openTabFolder(after.storage, after.locks, 'after'));
+		const store = openStore(await openFolder(after, 'after'));
 
 		expect(profile.folderNames()).toEqual([ 'filesharing-after' ]);
 		expect(await store.get(0)).toBeInstanceOf(Error);
@@ -210,7 +218,7 @@ describe('file sharing storage of a tab', () => {
 
 		const next = profile.tab();
 
-		await openTabFolder(next.storage, next.locks, 'next');
+		await openFolder(next, 'next');
 
 		expect(profile.folderNames()).toEqual([ 'filesharing-next', 'filesharing-running' ]);
 		expect(await readAll(running.store)).toEqual(PIECES);
@@ -227,9 +235,7 @@ describe('file sharing storage of a tab', () => {
 		await addFolder(profile.root, 'Photos - 1a2b3c4d', [], [ '0' ]);
 		await profile.root.getFileHandle('F2.bin - 1a2b3c4d', { create: true });
 
-		const tab = profile.tab();
-
-		await openTabFolder(tab.storage, tab.locks, 'tab');
+		await openFolder(profile.tab(), 'tab');
 
 		expect(profile.folderNames()).toEqual([
 			'F2.bin - 1a2b3c4d', 'Photos - 1a2b3c4d', 'Trip - 2024abcd', 'filesharing-tab', 'images', 'recordings'
@@ -242,9 +248,31 @@ describe('file sharing storage of a tab', () => {
 		const unlistable = { ...profile.root, entries: () => { throw new DOMException('not allowed', 'SecurityError'); } };
 		const storage: StorageAccess = { getDirectory: async () => unlistable as unknown as FileSystemDirectoryHandle };
 
-		const folder = await openTabFolder(storage, tab.locks, 'tab');
+		const { folder, leftoversRemoved } = await openTabFolder(storage, tab.locks, 'tab');
+
+		await leftoversRemoved;
+		expect(folder.name).toBe('filesharing-tab');
+	});
+
+	it('gives the tab its folder before the leftovers are removed', async () => {
+		const profile = browserProfile();
+		const tab = profile.tab();
+		let removing = 0;
+		const removeEntry = () => {
+			removing++;
+
+			return new Promise(() => {});
+		};
+		const slow = { ...profile.root, removeEntry };
+		const storage: StorageAccess = { getDirectory: async () => slow as unknown as FileSystemDirectoryHandle };
+
+		await addFolder(profile.root, 'F1.bin - 1a2b3c4d', [ '0' ]);
+
+		const { folder } = await openTabFolder(storage, tab.locks, 'tab');
 
 		expect(folder.name).toBe('filesharing-tab');
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(removing).toBe(1);
 	});
 
 	it('uses a folder of its own and removes nothing without Web Locks', async () => {
@@ -255,7 +283,9 @@ describe('file sharing storage of a tab', () => {
 		crashed.close();
 		await addFolder(profile.root, 'F1.bin - 1a2b3c4d', [ '0' ]);
 
-		await openTabFolder(profile.tab().storage, undefined, 'nolocks');
+		const { leftoversRemoved } = await openTabFolder(profile.tab().storage, undefined, 'nolocks');
+
+		await leftoversRemoved;
 
 		expect(profile.folderNames()).toEqual([ 'F1.bin - 1a2b3c4d', 'filesharing-crashed', 'filesharing-nolocks' ]);
 	});

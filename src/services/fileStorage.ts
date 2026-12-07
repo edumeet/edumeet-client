@@ -58,22 +58,30 @@ const removeLeftovers = async (root: Folder, locks: LockAccess): Promise<void> =
 	}
 };
 
+export interface TabFolder {
+	folder: FileSystemDirectoryHandle;
+	// Removing many old pieces takes seconds, so sharing and downloading do not wait for it.
+	leftoversRemoved: Promise<void>;
+}
+
 export const openTabFolder = async (
 	storage: StorageAccess = navigator.storage,
 	locks: LockAccess | undefined = navigator.locks,
 	id: string = crypto.randomUUID()
-): Promise<FileSystemDirectoryHandle> => {
+): Promise<TabFolder> => {
 	const root = await storage.getDirectory() as Folder;
+	let leftoversRemoved = Promise.resolve();
 
 	if (locks) {
 		await holdLock(locks, `${LOCK_PREFIX}${id}`);
-		await removeLeftovers(root, locks).catch((error) => logger.debug('openTabFolder() leftovers not removed [error:%o]', error));
+		leftoversRemoved = removeLeftovers(root, locks)
+			.catch((error) => logger.debug('openTabFolder() leftovers not removed [error:%o]', error));
 	}
 
-	return root.getDirectoryHandle(`${FOLDER_PREFIX}${id}`, { create: true });
+	return { folder: await root.getDirectoryHandle(`${FOLDER_PREFIX}${id}`, { create: true }), leftoversRemoved };
 };
 
-// Without `files` the store keeps a torrent in <folder>/<torrent name>/<piece index>, as
+// Without `files` the store keeps a torrent in <folder>/<torrent name> - <8 hex>/<piece index>, as
 // WebTorrent's default store does in the OPFS root. The store module is passed in: it changes
 // globals when it loads, so it loads with WebTorrent, not with the app.
 export const folderChunkStore = (Store: typeof FSAChunkStore, folder: FileSystemDirectoryHandle) =>

@@ -1,4 +1,5 @@
 import type WebTorrent from 'webtorrent';
+import type FSAChunkStore from 'fsa-chunk-store';
 import { Logger } from '../utils/Logger';
 import { folderChunkStore, openTabFolder } from './fileStorage';
 
@@ -20,6 +21,7 @@ export class FileService {
 	private activeClient?: WebTorrent.Instance;
 	private legacyClients: WebTorrent.Instance[] = [];
 	private TorrentCtor?: WebTorrentConstructor;
+	private StoreCtor?: typeof FSAChunkStore;
 	private watchedLegacyClients = new WeakSet<WebTorrent.Instance>();
 	private legacyCleanupTimer?: number;
 	private tabFolder?: Promise<FileSystemDirectoryHandle | undefined>;
@@ -32,12 +34,20 @@ export class FileService {
 	private async getCtor(): Promise<WebTorrentConstructor> {
 		if (this.TorrentCtor) return this.TorrentCtor;
 
-		const mod = await import('webtorrent');
+		const [ mod, store ] = await Promise.all([
+			import('webtorrent'),
+			import('fsa-chunk-store').catch((error) => {
+				logger.warn('getCtor() WebTorrent keeps its default store [error:%o]', error);
+
+				return undefined;
+			}),
+		]);
 
 		const Ctor =
 			(mod as unknown as { default?: WebTorrentConstructor }).default
 			|| (mod as unknown as WebTorrentConstructor);
 
+		this.StoreCtor = store?.default;
 		this.TorrentCtor = Ctor;
 
 		return Ctor;
@@ -66,7 +76,7 @@ export class FileService {
 	}
 
 	public prepareStorage(): Promise<FileSystemDirectoryHandle | undefined> {
-		this.tabFolder ??= openTabFolder().catch((error) => {
+		this.tabFolder ??= openTabFolder().then(({ folder }) => folder, (error) => {
 			logger.warn('prepareStorage() WebTorrent keeps its default store [error:%o]', error);
 
 			return undefined;
@@ -77,10 +87,11 @@ export class FileService {
 
 	private async getStoreOptions(): Promise<StoreOptions> {
 		if (!this.storeOptions) {
+			await this.getCtor();
 			const folder = await this.prepareStorage();
 
-			this.storeOptions = folder ? {
-				store: folderChunkStore((await import('fsa-chunk-store')).default, folder) as unknown as StoreOptions['store'],
+			this.storeOptions = folder && this.StoreCtor ? {
+				store: folderChunkStore(this.StoreCtor, folder) as unknown as StoreOptions['store'],
 				destroyStoreOnDestroy: true,
 			} : { destroyStoreOnDestroy: true };
 		}
