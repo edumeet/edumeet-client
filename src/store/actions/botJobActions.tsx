@@ -3,6 +3,7 @@ import { Logger } from '../../utils/Logger';
 import { BotJobType, asBotJobType, asBotStatus } from '../../utils/botJobs';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { botJobLimitLabel, botJobStartFailedLabel, botJobStopFailedLabel } from '../../components/translated/translatedComponents';
+import { botHeartbeatWanted } from '../../utils/botHeartbeat';
 
 const logger = new Logger('BotJobActions');
 
@@ -82,4 +83,18 @@ export const sendBotStatus = (status: unknown, reason?: unknown, type?: unknown)
 	});
 
 	return true;
+};
+
+// Who a bot page hears speak, each time that changes; without a peer, nobody. The room
+// server passes it on for a transcription, with the name and the time.
+export const sendBotSpeaker = (peerId?: string): AppThunk<void> => (
+	_dispatch,
+	getState,
+	{ signalingService }
+): void => {
+	const { room, me } = getState();
+
+	if (!botHeartbeatWanted({ headless: room.headless, botId: me.botId, state: room.state, entered: room.entered })) return;
+
+	signalingService.notify('botSpeaker', peerId ? { peerId } : {});
 };

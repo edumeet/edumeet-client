@@ -8,6 +8,7 @@ import {
 	videoPermissionSelector,
 } from '../selectors';
 import { pauseMic, resumeMic, stopWebcam, updateMic, updateWebcam } from './mediaActions';
+import { sendBotSpeaker } from './botJobActions';
 import { uiActions } from '../slices/uiSlice';
 import { lock, unlock, updateLoginState } from './permissionsActions';
 import { setRaisedHand } from './meActions';
@@ -88,9 +89,13 @@ export const startListeners = (): AppThunk<Promise<void>> => async (
 		if ((consumer.appData.volumeWatcher as VolumeWatcher).lastScaledVolume > 0.5) { // > 5% volume
 			const peerId = consumer.appData.peerId as string;
 
-			if (peerId && peerId !== lastActiveSpeakerId) dispatch(roomSessionsActions.setActiveSpeakerId({ sessionId: mySessionId, peerId, isMe: false }));
+			if (peerId && peerId !== lastActiveSpeakerId) {
+				dispatch(roomSessionsActions.setActiveSpeakerId({ sessionId: mySessionId, peerId, isMe: false }));
+				dispatch(sendBotSpeaker(peerId));
+			}
 		} else if (lastActiveSpeakerId) {
 			dispatch(roomSessionsActions.setActiveSpeakerId({ sessionId: mySessionId, isMe: false }));
+			dispatch(sendBotSpeaker());
 		}
 	}, 500);
 
