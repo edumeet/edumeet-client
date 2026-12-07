@@ -1,5 +1,7 @@
 import type WebTorrent from 'webtorrent';
+import type FSAChunkStore from 'fsa-chunk-store';
 import { Logger } from '../utils/Logger';
+import { folderChunkStore, openTabFolder } from './fileStorage';
 
 const logger = new Logger('FileService');
 
@@ -13,12 +15,17 @@ export type LocalWebTorrent = WebTorrent.Torrent & {
 
 type WebTorrentConstructor = typeof WebTorrent;
 
+type StoreOptions = Pick<WebTorrent.TorrentOptions, 'store' | 'destroyStoreOnDestroy'>;
+
 export class FileService {
 	private activeClient?: WebTorrent.Instance;
 	private legacyClients: WebTorrent.Instance[] = [];
 	private TorrentCtor?: WebTorrentConstructor;
+	private StoreCtor?: typeof FSAChunkStore;
 	private watchedLegacyClients = new WeakSet<WebTorrent.Instance>();
 	private legacyCleanupTimer?: number;
+	private tabFolder?: Promise<FileSystemDirectoryHandle | undefined>;
+	private storeOptions?: StoreOptions;
 
 	public tracker?: string;
 	public maxFileSize: number = 100_000_000;
@@ -27,12 +34,20 @@ export class FileService {
 	private async getCtor(): Promise<WebTorrentConstructor> {
 		if (this.TorrentCtor) return this.TorrentCtor;
 
-		const mod = await import('webtorrent');
+		const [ mod, store ] = await Promise.all([
+			import('webtorrent'),
+			import('fsa-chunk-store').catch((error) => {
+				logger.warn('getCtor() WebTorrent keeps its default store [error:%o]', error);
+
+				return undefined;
+			}),
+		]);
 
 		const Ctor =
 			(mod as unknown as { default?: WebTorrentConstructor }).default
 			|| (mod as unknown as WebTorrentConstructor);
 
+		this.StoreCtor = store?.default;
 		this.TorrentCtor = Ctor;
 
 		return Ctor;
@@ -58,6 +73,30 @@ export class FileService {
 		logger.debug('init()');
 
 		this.activeClient = await this.createClient(this.iceServers);
+	}
+
+	public prepareStorage(): Promise<FileSystemDirectoryHandle | undefined> {
+		this.tabFolder ??= openTabFolder().then(({ folder }) => folder, (error) => {
+			logger.warn('prepareStorage() WebTorrent keeps its default store [error:%o]', error);
+
+			return undefined;
+		});
+
+		return this.tabFolder;
+	}
+
+	private async getStoreOptions(): Promise<StoreOptions> {
+		if (!this.storeOptions) {
+			await this.getCtor();
+			const folder = await this.prepareStorage();
+
+			this.storeOptions = folder && this.StoreCtor ? {
+				store: folderChunkStore(this.StoreCtor, folder) as unknown as StoreOptions['store'],
+				destroyStoreOnDestroy: true,
+			} : { destroyStoreOnDestroy: true };
+		}
+
+		return this.storeOptions;
 	}
 
 	private getAllClients(): WebTorrent.Instance[] {
@@ -143,10 +182,12 @@ export class FileService {
 	public async sendFiles(files: FileList): Promise<string> {
 		await this.init();
 
+		const storeOptions = await this.getStoreOptions();
+
 		return new Promise((resolve) => {
 			this.activeClient?.seed(
 				files,
-				this.tracker ? { announceList: [ [ this.tracker ] ], private: true } : undefined,
+				{ ...storeOptions, ...(this.tracker ? { announceList: [ [ this.tracker ] ], private: true } : {}) },
 				(newTorrent) => resolve(newTorrent.magnetURI)
 			);
 		});
@@ -160,8 +201,10 @@ export class FileService {
 		if (existingTorrent)
 			return existingTorrent as LocalWebTorrent;
 
+		const storeOptions = await this.getStoreOptions();
+
 		return new Promise((resolve) => {
-			this.activeClient?.add(magnetURI, (torrent) => {
+			this.activeClient?.add(magnetURI, storeOptions, (torrent) => {
 				resolve(torrent as LocalWebTorrent);
 			});
 		});
@@ -193,7 +236,7 @@ export class FileService {
 			const torrents = client.torrents ? [ ...client.torrents ] : [];
 
 			for (const torrent of torrents) {
-				client.remove(torrent);
+				client.remove(torrent, { destroyStore: true }).catch(() => {});
 			}
 		}
 

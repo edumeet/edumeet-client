@@ -35,6 +35,7 @@
 		"dompurify": "^3.4.18",
 		"fabric": "^7.4.0",
 		"file-saver": "^2.0.5",
+		"fsa-chunk-store": "^1.3.0",
 		"fscreen": "^1.2.0",
 		"hark": "^1.2.3",
 		"jwt-decode": "^4.0.0",

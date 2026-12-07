@@ -15,6 +15,7 @@ import { FilesharingFile } from '../../utils/types';
 import { roomSessionsActions } from '../../store/slices/roomSessionsSlice';
 import { LocalTorrentFile, LocalWebTorrent } from '../../services/fileService';
 import { clearFile } from '../../store/actions/filesharingActions';
+import { watchTorrent } from './watchTorrent';
 
 interface ListFilerProps {
 	file: FilesharingFile;
@@ -62,21 +63,12 @@ const ListFile = ({
 	}, []);
 
 	useEffect(() => {
-		if (torrent) {
-			torrent.on('download', () => {
-				setProgress(torrent.downloaded / torrent.length || 0);
-				if (torrent.downloaded === torrent.length)
-					setDone(true);
-			});
-			torrent.on('done', () => setDone(true));
+		if (!torrent) return;
 
-			return () => {
-				if (torrent) {
-					torrent.removeAllListeners('download');
-					torrent.removeAllListeners('done');
-				}
-			};
-		}
+		return watchTorrent(torrent, (state) => {
+			setProgress(state.progress);
+			if (state.done) setDone(true);
+		});
 	}, [ torrent ]);
 
 	const startTorrent = async (): Promise<void> => {
