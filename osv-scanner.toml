@@ -50,6 +50,11 @@ ignoreUntil = 2027-03-02
 reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
 
 [[IgnoredVulns]]
+id = "GHSA-9239-v992-p74f"
+ignoreUntil = 2027-03-07
+reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
+
+[[IgnoredVulns]]
 id = "GHSA-98v3-7xjr-fg83"
 ignoreUntil = 2027-03-02
 reason = "tar fix needs major 8, not yet accepted by node-gyp; only used at install time to unpack the Node.js headers from nodejs.org, never shipped in the browser bundle."
