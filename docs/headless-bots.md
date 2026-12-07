@@ -75,7 +75,10 @@ the next participant arrives.
 A page that runs jobs carries `botId` in its URL. Once the room-server has taken its join, it
 reports itself as running every 20 seconds (`src/utils/botHeartbeat.ts`) and gets
 `window.edumeetBot.status(state, reason, type)` (`src/utils/botStatusHook.ts`); the provider's own
-`running` takes the heartbeat over for good. Refused with `roomNotOpen`, such a page tries again
+`running` takes the heartbeat over for good. It also tells the room-server who it hears speak each
+time the loudest participant changes, or that nobody speaks (`botSpeaker`, sent from the speaker
+check in `src/store/actions/startActions.tsx`); the room-server passes this on only for a
+transcription. Refused with `roomNotOpen`, such a page tries again
 quietly every 3 seconds for 30 seconds, writing nothing to the status attributes until it gives up,
 because after a room-server restart the recorder may be back before the first participant is. What
 a bot can do with these is in [BOTS.md](https://github.com/edumeet/edumeet/blob/main/BOTS.md).

@@ -10,12 +10,12 @@ vi.mock('../../components/translated/translatedComponents', () => ({
 	botJobStopFailedLabel: () => 'The bot could not be stopped',
 }));
 
-import { sendBotStatus, startBotJob, stopBotJob } from './botJobActions';
+import { sendBotSpeaker, sendBotStatus, startBotJob, stopBotJob } from './botJobActions';
 import { notificationsActions } from '../slices/notificationsSlice';
 
 const jobId = '5b2f1c1e-0000-4000-8000-000000000000';
 
-type Thunk = ReturnType<typeof sendBotStatus> | ReturnType<typeof startBotJob>;
+type Thunk = ReturnType<typeof sendBotStatus> | ReturnType<typeof startBotJob> | ReturnType<typeof sendBotSpeaker>;
 
 const run = (thunk: Thunk, state: Record<string, unknown>, signalingService: Record<string, unknown>) => {
 	const dispatch = vi.fn();
@@ -157,5 +157,27 @@ describe('starting and stopping a job from the room', () => {
 		await result;
 
 		expect(dispatch).not.toHaveBeenCalled();
+	});
+});
+
+describe('who a bot page hears speak', () => {
+	it('names the peer, and nobody with silence', () => {
+		const notify = vi.fn();
+
+		run(sendBotSpeaker('p-anna'), botPage(), { notify });
+		run(sendBotSpeaker(), botPage(), { notify });
+
+		expect(notify.mock.calls).toEqual([ [ 'botSpeaker', { peerId: 'p-anna' } ], [ 'botSpeaker', {} ] ]);
+	});
+
+	it('only from the page of a bot that runs jobs, once the room server took its join', () => {
+		const notify = vi.fn();
+
+		run(sendBotSpeaker('p-anna'), botPage({ room: { entered: false } }), { notify });
+		run(sendBotSpeaker('p-anna'), botPage({ room: { state: 'lobby' } }), { notify });
+		run(sendBotSpeaker('p-anna'), botPage({ room: { headless: false } }), { notify });
+		run(sendBotSpeaker('p-anna'), botPage({ me: { botId: undefined } }), { notify });
+
+		expect(notify).not.toHaveBeenCalled();
 	});
 });
