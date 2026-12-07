@@ -89,6 +89,9 @@ const enterRoom = (fromPrecall: boolean): AppThunk<Promise<void>> => async (
 	fileService.tracker = tracker;
 	if (maxFileSize)
 		fileService.maxFileSize = maxFileSize;
+	// Removes what closed tabs left at every join, not only when someone shares a file.
+	if (tracker)
+		void fileService.prepareStorage();
 
 	// this does nothing
 	// fileService.iceServers = mediaService.iceServers;

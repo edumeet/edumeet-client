@@ -5,6 +5,7 @@ import { roomSessionsActions } from '../slices/roomSessionsSlice';
 import { Logger } from '../../utils/Logger';
 import { uiActions } from '../slices/uiSlice';
 import { filesLengthSelector } from '../selectors';
+import { roomActions } from '../slices/roomSlice';
 
 const logger = new Logger('FilesharingMiddleware');
 
@@ -63,6 +64,11 @@ const createFilesharingMiddleware = ({
 					}
 				});
 			}
+
+			// The page usually navigates away at once: what is left then goes at the next join in
+			// this browser.
+			if (roomActions.setState.match(action) && action.payload === 'left')
+				fileService.removeFiles();
 
 			if (
 				roomSessionsActions.addFile.match(action) &&
