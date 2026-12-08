@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Innlogging for et romsystem er ikke tilgjengelig her.",
   "sipSignIn.notFound": "Denne samtalen fra romsystemet ble ikke funnet eller er allerede avsluttet.",
   "sipSignIn.loggedInAs": "Logget inn som {name}.",
-  "sipSignIn.continue": "Fortsett"
+  "sipSignIn.continue": "Fortsett",
+  "sipSignIn.handingOver": "Romsystemet logges inn..."
 }

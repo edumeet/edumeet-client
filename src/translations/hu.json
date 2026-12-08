@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "A termi rendszer bejelentkezése itt nem érhető el.",
   "sipSignIn.notFound": "Ez a termi rendszer hívás nem található, vagy már véget ért.",
   "sipSignIn.loggedInAs": "Bejelentkezve: {name}.",
-  "sipSignIn.continue": "Tovább"
+  "sipSignIn.continue": "Tovább",
+  "sipSignIn.handingOver": "A termi rendszer bejelentkezése..."
 }

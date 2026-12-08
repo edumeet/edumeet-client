@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Salon sistemi için oturum açma burada kullanılamıyor.",
   "sipSignIn.notFound": "Bu salon sistemi araması bulunamadı veya zaten sona erdi.",
   "sipSignIn.loggedInAs": "{name} olarak oturum açıldı.",
-  "sipSignIn.continue": "Devam"
+  "sipSignIn.continue": "Devam",
+  "sipSignIn.handingOver": "Salon sistemi oturum açıyor..."
 }

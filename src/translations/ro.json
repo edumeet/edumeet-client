@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Autentificarea pentru un sistem din sală nu este disponibilă aici.",
   "sipSignIn.notFound": "Acest apel al sistemului din sală nu a fost găsit sau s-a încheiat deja.",
   "sipSignIn.loggedInAs": "Autentificat ca {name}.",
-  "sipSignIn.continue": "Continuă"
+  "sipSignIn.continue": "Continuă",
+  "sipSignIn.handingOver": "Se autentifică sistemul din sală..."
 }

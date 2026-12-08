@@ -2900,3 +2900,8 @@ export const sipSignInContinueLabel = (): string => intl.formatMessage({
 	id: 'sipSignIn.continue',
 	defaultMessage: 'Continue'
 });
+
+export const sipSignInHandingOverLabel = (): string => intl.formatMessage({
+	id: 'sipSignIn.handingOver',
+	defaultMessage: 'Signing in the room system...'
+});

@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Вход для системы зала здесь недоступен.",
   "sipSignIn.notFound": "Этот звонок системы зала не найден или уже завершён.",
   "sipSignIn.loggedInAs": "Вы вошли как {name}.",
-  "sipSignIn.continue": "Продолжить"
+  "sipSignIn.continue": "Продолжить",
+  "sipSignIn.handingOver": "Вход системы зала..."
 }

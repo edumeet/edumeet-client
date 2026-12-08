@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "La connexion pour un système de salle n'est pas disponible ici.",
   "sipSignIn.notFound": "Cet appel du système de salle est introuvable ou déjà terminé.",
   "sipSignIn.loggedInAs": "Connecté en tant que {name}.",
-  "sipSignIn.continue": "Continuer"
+  "sipSignIn.continue": "Continuer",
+  "sipSignIn.handingOver": "Connexion du système de salle..."
 }

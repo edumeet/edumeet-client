@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Logowanie systemu w sali nie jest tu dostępne.",
   "sipSignIn.notFound": "Nie znaleziono tego połączenia systemu w sali albo już się zakończyło.",
   "sipSignIn.loggedInAs": "Zalogowano jako {name}.",
-  "sipSignIn.continue": "Dalej"
+  "sipSignIn.continue": "Dalej",
+  "sipSignIn.handingOver": "Logowanie systemu w sali..."
 }
