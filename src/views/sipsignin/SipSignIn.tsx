@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, CircularProgress, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import { RawStyledDialog } from '../../components/genericdialog/GenericDialog';
 import {
@@ -35,6 +35,8 @@ const SipSignIn = (): React.JSX.Element => {
 
 	// undefined while it is asked for, null when the SIP gateway does not know the call
 	const [ call, setCall ] = useState<RoomSystemCall | null | undefined>(undefined);
+	// A person who logs in here has seen which room system and room it is for: the login is the confirmation.
+	const loginStarted = useRef(false);
 
 	useEffect(() => {
 		if (!available || !gatewayUrl || !gwId) return;
@@ -48,7 +50,9 @@ const SipSignIn = (): React.JSX.Element => {
 			if (!message) return;
 			if (message.idToken) localStorage.setItem('oidcIdToken', message.idToken);
 
-			await dispatch(signInWithToken(message.token));
+			const signedIn = await dispatch(signInWithToken(message.token));
+
+			if (signedIn && loginStarted.current) handOverSignIn(gatewayUrl, gwId, message.token);
 		};
 
 		window.addEventListener('message', listener);
@@ -89,7 +93,10 @@ const SipSignIn = (): React.JSX.Element => {
 					<Button href={remoteAddress(gatewayUrl, gwId)}>{cancelLabel()}</Button>
 					{ loggedIn && token ?
 						<Button variant='contained' onClick={() => handOverSignIn(gatewayUrl, gwId, token)}>{sipSignInContinueLabel()}</Button> :
-						<Button variant='contained' onClick={() => dispatch(login())}>{loginLabel()}</Button>
+						<Button variant='contained' onClick={() => {
+							loginStarted.current = true;
+							dispatch(login());
+						}}>{loginLabel()}</Button>
 					}
 				</DialogActions>
 			}
