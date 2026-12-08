@@ -20,7 +20,7 @@ type ApiInput = Parameters<ReturnType<typeof createSignalingMiddleware>>[0];
 // eslint-disable-next-line no-unused-vars
 type Listener = (...args: unknown[]) => void;
 
-const setup = () => {
+const setup = (auth: Record<string, string | undefined> = {}, botToken: string | null = 'secret') => {
 	const listeners = new Map<string, Listener[]>();
 	const emit = (event: string) => (listeners.get(event) ?? []).forEach((listener) => listener());
 	const signalingService = {
@@ -32,7 +32,7 @@ const setup = () => {
 	};
 	const dispatch = vi.fn();
 	const middleware = createSignalingMiddleware({ signalingService, mediaService: {} } as unknown as MiddlewareInput);
-	const invoke = middleware({ dispatch, getState: () => ({ signaling: { url: 'wss://x', state: 'connected' }, me: { botToken: 'secret' } }) } as unknown as ApiInput)(vi.fn());
+	const invoke = middleware({ dispatch, getState: () => ({ signaling: { url: 'wss://x', state: 'connected', auth }, me: { botToken: botToken ?? undefined } }) } as unknown as ApiInput)(vi.fn());
 
 	return { invoke, emit, dispatch, signalingService, listeners, calls: () => dispatch.mock.calls.map(([ action ]) => action) };
 };
@@ -58,6 +58,26 @@ describe('signalingMiddleware', () => {
 		expect(create.mock.calls[0][0].getUrl()).toBe('wss://x');
 		expect(create.mock.calls[0][0].getAuth()).toEqual({ botToken: 'secret' });
 		expect(signalingService.addConnection).toHaveBeenCalledTimes(1);
+	});
+
+	it('hands the reconnect key, the sign-in token and the meeting token to the handshake, each only when there is one', async () => {
+		const auth: Record<string, string | undefined> = { reconnectKey: 'rk', token: 'jwt', meetingToken: 'ABCDEFGHJKLM' };
+		const { invoke } = setup(auth, null);
+
+		invoke(signalingActions.connect());
+		await vi.advanceTimersByTimeAsync(0);
+
+		const { getAuth, getUrl } = create.mock.calls[0][0];
+
+		expect(getAuth()).toEqual({ reconnectKey: 'rk', token: 'jwt', meetingToken: 'ABCDEFGHJKLM' });
+		expect(getUrl()).toBe('wss://x');
+
+		// read again for every (re)connect: a refreshed token, a sign-out
+		auth.token = 'jwt2';
+		expect(getAuth()).toEqual({ reconnectKey: 'rk', token: 'jwt2', meetingToken: 'ABCDEFGHJKLM' });
+		auth.token = undefined;
+		auth.meetingToken = undefined;
+		expect(getAuth()).toEqual({ reconnectKey: 'rk' });
 	});
 
 	it('leaves the room when the connection closes', async () => {

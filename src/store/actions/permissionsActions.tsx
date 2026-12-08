@@ -427,32 +427,8 @@ export const updateLoginState = (
 	// The room server keeps the identity the peer joined with; the next join uses the new state.
 	if (keepRoomIdentity) return;
 
-	const currentUrl = getState().signaling.url;
-
-	let nextUrl: string | undefined = currentUrl;
-
-	try {
-		if (currentUrl) {
-			const currentUrlObject = new URL(currentUrl);
-
-			if (token) {
-				currentUrlObject.searchParams.set('token', token);
-			} else {
-				currentUrlObject.searchParams.delete('token');
-			}
-
-			nextUrl = currentUrlObject.toString();
-		}
-	} catch (error) {
-		logger.warn('updateLoginState() failed to parse URL [error: %o]', error);
-	}
-
-	if (nextUrl && nextUrl !== currentUrl) {
-		dispatch(signalingActions.setUrl(nextUrl));
-		logger.debug('updateLoginState() updated signaling URL [old: %s], [new: %s]', currentUrl, nextUrl);
-	} else {
-		logger.debug('updateLoginState() signaling URL stays the same');
-	}
+	// What a reconnect presents to the room server.
+	if (getState().signaling.auth.token !== token) dispatch(signalingActions.setToken(token));
 
 	if (getState().signaling.state === 'connected') {
 		await signalingService.sendRequest('updateToken', { token })

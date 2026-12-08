@@ -100,13 +100,15 @@ describe('login', () => {
 	});
 });
 
-const SIGNALING_URL = 'wss://rooms.acme.edu:443/?peerId=p&roomId=r&token=old-token';
+const SIGNALING_URL = 'wss://rooms.acme.edu:443/?peerId=p&roomId=r';
+// What a reconnect presents to the room server while the peer is in a room.
+const ROOM_AUTH = { reconnectKey: 'rk', token: 'old-token', meetingToken: 'ABCDEFGHJKLM' };
 
 interface World {
 	state: {
 		permissions: { token?: string };
 		room: { state: string };
-		signaling: { url?: string; state: string };
+		signaling: { url?: string; state: string; auth: { reconnectKey?: string; token?: string; meetingToken?: string } };
 	};
 	sendRequest: ReturnType<typeof vi.fn>;
 	create: ReturnType<typeof vi.fn>;
@@ -129,7 +131,8 @@ const makeWorld = (roomState = 'new'): World => {
 			room: { state: roomState },
 			signaling: {
 				url: roomState === 'new' ? undefined : SIGNALING_URL,
-				state: roomState === 'new' ? 'new' : 'connected'
+				state: roomState === 'new' ? 'new' : 'connected',
+				auth: roomState === 'new' ? {} : { ...ROOM_AUTH }
 			}
 		},
 		sendRequest: vi.fn().mockResolvedValue(undefined),
@@ -152,6 +155,7 @@ const makeWorld = (roomState = 'new'): World => {
 
 		if (type === 'permissions/setToken') world.state.permissions.token = payload as string | undefined;
 		if (type === 'signaling/setUrl') world.state.signaling.url = payload as string;
+		if (type === 'signaling/setToken') world.state.signaling.auth = { ...world.state.signaling.auth, token: payload as string | undefined };
 
 		return action;
 	});
@@ -198,6 +202,7 @@ describe('refreshToken', () => {
 			expect(notifications(world.dispatch)).toEqual([ 'session ended' ]);
 			expect(world.sendRequest).not.toHaveBeenCalled();
 			expect(world.state.signaling.url).toBe(SIGNALING_URL);
+			expect(world.state.signaling.auth).toEqual(ROOM_AUTH);
 		});
 	}
 
@@ -210,7 +215,8 @@ describe('refreshToken', () => {
 		await flush();
 
 		expect(world.sendRequest).toHaveBeenCalledWith('updateToken', { token: newToken });
-		expect(new URL(world.state.signaling.url ?? '').searchParams.get('token')).toBe(newToken);
+		expect(world.state.signaling.auth).toEqual({ ...ROOM_AUTH, token: newToken });
+		expect(world.state.signaling.url).toBe(SIGNALING_URL);
 	});
 
 	it('ignores a refusal that arrives after the user signed in again', async () => {
@@ -291,7 +297,8 @@ describe('updateLoginState', () => {
 
 		expect(world.state.permissions.token).toBeUndefined();
 		expect(world.sendRequest).toHaveBeenCalledWith('updateToken', { token: undefined });
-		expect(new URL(world.state.signaling.url ?? '').searchParams.get('token')).toBeNull();
+		expect(world.state.signaling.auth).toEqual({ ...ROOM_AUTH, token: undefined });
+		expect(world.state.signaling.url).toBe(SIGNALING_URL);
 	});
 
 	it('leaves the room untouched when asked to keep the room identity', async () => {
@@ -302,5 +309,6 @@ describe('updateLoginState', () => {
 		expect(world.state.permissions.token).toBeUndefined();
 		expect(world.sendRequest).not.toHaveBeenCalled();
 		expect(world.state.signaling.url).toBe(SIGNALING_URL);
+		expect(world.state.signaling.auth).toEqual(ROOM_AUTH);
 	});
 });

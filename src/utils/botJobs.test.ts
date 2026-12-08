@@ -46,8 +46,8 @@ describe('the bot id of a bot page', () => {
 	});
 
 	it('goes to the room server only from a headless page', () => {
-		expect(getSignalingUrl('p', 'r', 'k', undefined, undefined, true, undefined, undefined, botId)).toContain(`&botId=${botId}`);
-		expect(getSignalingUrl('p', 'r', 'k', undefined, undefined, false, undefined, undefined, botId)).not.toContain('botId');
+		expect(getSignalingUrl('p', 'r', true, undefined, undefined, botId)).toContain(`&botId=${botId}`);
+		expect(getSignalingUrl('p', 'r', false, undefined, undefined, botId)).not.toContain('botId');
 	});
 });
 
