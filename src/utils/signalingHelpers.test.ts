@@ -7,37 +7,37 @@ vi.stubGlobal('window', { location: { hostname: 'meet.example.edu' } });
 import { getSignalingUrl } from './signalingHelpers';
 
 describe('getSignalingUrl', () => {
-	it('carries the meeting token so reconnects present it again', () => {
-		const url = new URL(getSignalingUrl('p1', 'board', 'rk', undefined, 'ABCDEFGHJKLM'));
+	it('names the room server, the peer, the room and the host name of the page', () => {
+		const url = new URL(getSignalingUrl('p1', 'board'));
 
-		expect(url.searchParams.get('meetingToken')).toBe('ABCDEFGHJKLM');
-		expect(url.searchParams.get('roomId')).toBe('board');
-		expect(url.searchParams.get('token')).toBeNull();
+		expect(url.protocol).toBe('wss:');
+		expect(url.hostname).toBe('rooms.example.edu');
+		expect(Object.fromEntries(url.searchParams)).toEqual({ peerId: 'p1', roomId: 'board', tenantFqdn: 'meet.example.edu' });
 	});
 
-	it('encodes the meeting token', () => {
-		const url = new URL(getSignalingUrl('p1', 'board', 'rk', 'jwt', 'a&b'));
+	it('has no reconnect key and no token: a proxy logs the address', () => {
+		for (const url of [ getSignalingUrl('p1', 'board'), getSignalingUrl('p1', 'board', true, 'recorder', 'sess-1', 'bot-1') ]) {
+			const { searchParams } = new URL(url);
 
-		expect(url.searchParams.get('meetingToken')).toBe('a&b');
-		expect(url.searchParams.get('token')).toBe('jwt');
-	});
-
-	it('leaves the meeting token out when there is none', () => {
-		expect(getSignalingUrl('p1', 'board', 'rk', 'jwt')).not.toContain('meetingToken');
+			expect(searchParams.has('reconnectKey')).toBe(false);
+			expect(searchParams.has('token')).toBe(false);
+			expect(searchParams.has('meetingToken')).toBe(false);
+			expect(searchParams.has('botToken')).toBe(false);
+		}
 	});
 
 	it('tells the server about a headless page, and only then', () => {
-		expect(new URL(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, true)).searchParams.get('headless')).toBe('1');
-		expect(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, false)).not.toContain('headless');
-		expect(getSignalingUrl('p1', 'board', 'rk', undefined)).not.toContain('headless');
+		expect(new URL(getSignalingUrl('p1', 'board', true)).searchParams.get('headless')).toBe('1');
+		expect(getSignalingUrl('p1', 'board', false)).not.toContain('headless');
+		expect(getSignalingUrl('p1', 'board')).not.toContain('headless');
 	});
 	it('carries the bot type for a headless page only', () => {
-		expect(new URL(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, true, 'recorder')).searchParams.get('botType')).toBe('recorder');
-		expect(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, false, 'recorder')).not.toContain('botType');
-		expect(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, true)).not.toContain('botType');
+		expect(new URL(getSignalingUrl('p1', 'board', true, 'recorder')).searchParams.get('botType')).toBe('recorder');
+		expect(getSignalingUrl('p1', 'board', false, 'recorder')).not.toContain('botType');
+		expect(getSignalingUrl('p1', 'board', true)).not.toContain('botType');
 	});
 	it('carries the breakout session for a headless page only', () => {
-		expect(new URL(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, true, 'recorder', 'sess-1')).searchParams.get('session')).toBe('sess-1');
-		expect(getSignalingUrl('p1', 'board', 'rk', undefined, undefined, false, undefined, 'sess-1')).not.toContain('session');
+		expect(new URL(getSignalingUrl('p1', 'board', true, 'recorder', 'sess-1')).searchParams.get('session')).toBe('sess-1');
+		expect(getSignalingUrl('p1', 'board', false, undefined, 'sess-1')).not.toContain('session');
 	});
 });

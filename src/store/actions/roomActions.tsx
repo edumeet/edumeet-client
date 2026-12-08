@@ -36,9 +36,10 @@ export const connect = (roomId: string): AppThunk<Promise<void>> => async (
 		const meetingToken = state.me.meetingToken;
 		const encodedRoomId = encodeURIComponent(roomId);
 
-		const url = getSignalingUrl(peerId, encodedRoomId, reconnectKey, token, meetingToken, state.room.headless, state.me.botType, state.me.botSession, state.me.botId);
+		const url = getSignalingUrl(peerId, encodedRoomId, state.room.headless, state.me.botType, state.me.botSession, state.me.botId);
 
 		dispatch(signalingActions.setUrl(url));
+		dispatch(signalingActions.setAuth({ reconnectKey, token, meetingToken }));
 		dispatch(signalingActions.connect());
 	} catch (error) {
 		logger.error('connect() [error:"%o"]', error);

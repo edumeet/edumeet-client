@@ -47,8 +47,15 @@ const createSignalingMiddleware = ({
 				getUrl: () => getState().signaling.url,
 				getAuth: (): Record<string, string> => {
 					const { botToken } = getState().me;
+					const { reconnectKey, token, meetingToken } = getState().signaling.auth;
+					const auth: Record<string, string> = {};
 
-					return botToken ? { botToken } : {};
+					if (reconnectKey) auth.reconnectKey = reconnectKey;
+					if (token) auth.token = token;
+					if (meetingToken) auth.meetingToken = meetingToken;
+					if (botToken) auth.botToken = botToken;
+
+					return auth;
 				},
 			});
 
