@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Вхід для системи зали тут недоступний.",
   "sipSignIn.notFound": "Цей виклик системи зали не знайдено або він уже завершився.",
   "sipSignIn.loggedInAs": "Ви ввійшли як {name}.",
-  "sipSignIn.continue": "Продовжити"
+  "sipSignIn.continue": "Продовжити",
+  "sipSignIn.handingOver": "Вхід системи зали..."
 }

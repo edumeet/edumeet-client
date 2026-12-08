@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "El inicio de sesión para un sistema de sala no está disponible aquí.",
   "sipSignIn.notFound": "No se encontró esta llamada del sistema de sala o ya ha terminado.",
   "sipSignIn.loggedInAs": "Sesión iniciada como {name}.",
-  "sipSignIn.continue": "Continuar"
+  "sipSignIn.continue": "Continuar",
+  "sipSignIn.handingOver": "Iniciando sesión en el sistema de sala..."
 }

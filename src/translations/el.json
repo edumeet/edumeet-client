@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Η σύνδεση για σύστημα αίθουσας δεν είναι διαθέσιμη εδώ.",
   "sipSignIn.notFound": "Αυτή η κλήση του συστήματος της αίθουσας δεν βρέθηκε ή έχει ήδη τελειώσει.",
   "sipSignIn.loggedInAs": "Συνδεθήκατε ως {name}.",
-  "sipSignIn.continue": "Συνέχεια"
+  "sipSignIn.continue": "Συνέχεια",
+  "sipSignIn.handingOver": "Σύνδεση του συστήματος της αίθουσας..."
 }

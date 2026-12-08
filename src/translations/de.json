@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Die Anmeldung für ein Raumsystem ist hier nicht verfügbar.",
   "sipSignIn.notFound": "Dieser Anruf des Raumsystems wurde nicht gefunden oder ist bereits beendet.",
   "sipSignIn.loggedInAs": "Angemeldet als {name}.",
-  "sipSignIn.continue": "Weiter"
+  "sipSignIn.continue": "Weiter",
+  "sipSignIn.handingOver": "Das Raumsystem wird angemeldet..."
 }

@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Login for et lokalesystem er ikke tilgængeligt her.",
   "sipSignIn.notFound": "Dette opkald fra lokalesystemet blev ikke fundet eller er allerede afsluttet.",
   "sipSignIn.loggedInAs": "Logget ind som {name}.",
-  "sipSignIn.continue": "Fortsæt"
+  "sipSignIn.continue": "Fortsæt",
+  "sipSignIn.handingOver": "Lokalesystemet logges ind..."
 }

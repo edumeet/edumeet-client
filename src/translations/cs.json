@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": "Přihlášení pro systém sálu zde není k dispozici.",
   "sipSignIn.notFound": "Tento hovor systému sálu nebyl nalezen nebo již skončil.",
   "sipSignIn.loggedInAs": "Přihlášeno jako {name}.",
-  "sipSignIn.continue": "Pokračovat"
+  "sipSignIn.continue": "Pokračovat",
+  "sipSignIn.handingOver": "Přihlašování systému sálu..."
 }

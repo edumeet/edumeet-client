@@ -817,5 +817,6 @@
   "sipSignIn.notAvailable": null,
   "sipSignIn.notFound": null,
   "sipSignIn.loggedInAs": null,
-  "sipSignIn.continue": null
+  "sipSignIn.continue": null,
+  "sipSignIn.handingOver": null
 }

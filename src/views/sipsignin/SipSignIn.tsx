@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, CircularProgress, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import { RawStyledDialog } from '../../components/genericdialog/GenericDialog';
 import {
@@ -6,6 +6,7 @@ import {
 	loginLabel,
 	sipSignInContinueLabel,
 	sipSignInExplanationLabel,
+	sipSignInHandingOverLabel,
 	sipSignInLoggedInAsLabel,
 	sipSignInNotAvailableLabel,
 	sipSignInNotFoundLabel,
@@ -35,8 +36,19 @@ const SipSignIn = (): React.JSX.Element => {
 
 	// undefined while it is asked for, null when the SIP gateway does not know the call
 	const [ call, setCall ] = useState<RoomSystemCall | null | undefined>(undefined);
-	// A person who logs in here has seen which room system and room it is for: the login is the confirmation.
-	const loginStarted = useRef(false);
+	// From the login (only this page's own login tab can send one) until the browser leaves for the SIP gateway.
+	const [ handingOver, setHandingOver ] = useState(false);
+
+	useEffect(() => {
+		// Back from the remote control, the browser may show this page as it was left.
+		const restored = (event: PageTransitionEvent): void => {
+			if (event.persisted) setHandingOver(false);
+		};
+
+		window.addEventListener('pageshow', restored);
+
+		return () => window.removeEventListener('pageshow', restored);
+	}, []);
 
 	useEffect(() => {
 		if (!available || !gatewayUrl || !gwId) return;
@@ -50,9 +62,10 @@ const SipSignIn = (): React.JSX.Element => {
 			if (!message) return;
 			if (message.idToken) localStorage.setItem('oidcIdToken', message.idToken);
 
-			const signedIn = await dispatch(signInWithToken(message.token));
+			setHandingOver(true);
 
-			if (signedIn && loginStarted.current) handOverSignIn(gatewayUrl, gwId, message.token);
+			if (await dispatch(signInWithToken(message.token))) handOverSignIn(gatewayUrl, gwId, message.token);
+			else setHandingOver(false);
 		};
 
 		window.addEventListener('message', listener);
@@ -81,22 +94,27 @@ const SipSignIn = (): React.JSX.Element => {
 				{ available && call === undefined && <CircularProgress /> }
 				{ available && call === null && <Typography>{sipSignInNotFoundLabel()}</Typography> }
 				{ ready && <Typography>{sipSignInExplanationLabel(call.name, call.room)}</Typography> }
-				{ ready && loggedIn && username && <Typography sx={{ mt: 2 }}>{sipSignInLoggedInAsLabel(username)}</Typography> }
+				{ ready && handingOver &&
+					<Typography sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+						<CircularProgress size={20} />{sipSignInHandingOverLabel()}
+					</Typography>
+				}
+				{ ready && !handingOver && loggedIn && username && <Typography sx={{ mt: 2 }}>{sipSignInLoggedInAsLabel(username)}</Typography> }
 			</DialogContent>
 			{ (!available || call === null) &&
 				<DialogActions>
 					<Button onClick={() => window.history.back()}>{cancelLabel()}</Button>
 				</DialogActions>
 			}
-			{ ready &&
+			{ ready && !handingOver &&
 				<DialogActions>
 					<Button href={remoteAddress(gatewayUrl, gwId)}>{cancelLabel()}</Button>
 					{ loggedIn && token ?
-						<Button variant='contained' onClick={() => handOverSignIn(gatewayUrl, gwId, token)}>{sipSignInContinueLabel()}</Button> :
 						<Button variant='contained' onClick={() => {
-							loginStarted.current = true;
-							dispatch(login());
-						}}>{loginLabel()}</Button>
+							setHandingOver(true);
+							handOverSignIn(gatewayUrl, gwId, token);
+						}}>{sipSignInContinueLabel()}</Button> :
+						<Button variant='contained' onClick={() => dispatch(login())}>{loginLabel()}</Button>
 					}
 				</DialogActions>
 			}

@@ -817,5 +817,6 @@
 	"sipSignIn.notAvailable": "Logging in for a room system is not available here.",
 	"sipSignIn.notFound": "This room system call was not found or has already ended.",
 	"sipSignIn.loggedInAs": "Logged in as {name}.",
-	"sipSignIn.continue": "Continue"
+	"sipSignIn.continue": "Continue",
+	"sipSignIn.handingOver": "Signing in the room system..."
 }
