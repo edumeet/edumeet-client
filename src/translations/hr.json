@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Dolazni video više ne teče glatko, trza se ili se zamrznuo.",
   "quality.explanation.video-recovery-failed": "Video se zaustavio, a ponovljeni zahtjevi za novom ključnom sličicom nisu ga oporavili.",
   "quality.explanation.capture-source-lost": "Kamera ili zaslon koji se snima su nestali.",
-  "quality.explanation.capture-track-muted": "Sustav je utišao snimljeni zapis."
+  "quality.explanation.capture-track-muted": "Sustav je utišao snimljeni zapis.",
+  "sipSignIn.title": "Prijava za sustav dvorane",
+  "sipSignIn.explanation": "Sustav dvorane {name} u sobi {room} bit će na sastanku s vašim ovlastima do kraja poziva.",
+  "sipSignIn.notAvailable": "Prijava za sustav dvorane ovdje nije dostupna.",
+  "sipSignIn.notFound": "Ovaj poziv sustava dvorane nije pronađen ili je već završio.",
+  "sipSignIn.loggedInAs": "Prijavljeni ste kao {name}.",
+  "sipSignIn.continue": "Nastavi"
 }

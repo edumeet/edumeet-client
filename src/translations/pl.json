@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Wideo przychodzące nie płynie już płynnie, zacina się lub zamiera.",
   "quality.explanation.video-recovery-failed": "Wideo się zatrzymało, a powtarzane żądania nowej klatki kluczowej nie przywróciły go.",
   "quality.explanation.capture-source-lost": "Kamera lub przechwytywany ekran przestały być dostępne.",
-  "quality.explanation.capture-track-muted": "Przechwytywana ścieżka została wyciszona przez system."
+  "quality.explanation.capture-track-muted": "Przechwytywana ścieżka została wyciszona przez system.",
+  "sipSignIn.title": "Logowanie systemu w sali",
+  "sipSignIn.explanation": "System w sali {name} w pokoju {room} będzie na spotkaniu z Twoimi uprawnieniami do końca połączenia.",
+  "sipSignIn.notAvailable": "Logowanie systemu w sali nie jest tu dostępne.",
+  "sipSignIn.notFound": "Nie znaleziono tego połączenia systemu w sali albo już się zakończyło.",
+  "sipSignIn.loggedInAs": "Zalogowano jako {name}.",
+  "sipSignIn.continue": "Dalej"
 }

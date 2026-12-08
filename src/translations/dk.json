@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Indgående video flyder ikke længere jævnt, den hakker eller er frosset.",
   "quality.explanation.video-recovery-failed": "Videoen gik i stå, og gentagne forespørgsler om et nyt nøglebillede har ikke genoprettet den.",
   "quality.explanation.capture-source-lost": "Kameraet eller skærmen, der optages, er forsvundet.",
-  "quality.explanation.capture-track-muted": "Det optagede spor er blevet slået fra af systemet."
+  "quality.explanation.capture-track-muted": "Det optagede spor er blevet slået fra af systemet.",
+  "sipSignIn.title": "Log ind for lokalesystemet",
+  "sipSignIn.explanation": "Lokalesystemet {name} i rummet {room} deltager i mødet med dine rettigheder, indtil opkaldet slutter.",
+  "sipSignIn.notAvailable": "Login for et lokalesystem er ikke tilgængeligt her.",
+  "sipSignIn.notFound": "Dette opkald fra lokalesystemet blev ikke fundet eller er allerede afsluttet.",
+  "sipSignIn.loggedInAs": "Logget ind som {name}.",
+  "sipSignIn.continue": "Fortsæt"
 }

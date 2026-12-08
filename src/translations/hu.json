@@ -811,5 +811,11 @@
   "room.meetingTokenRequired": "Ez a szoba csak ütemezett megbeszéléseket fogad. Adja meg a meghívóban kapott megbeszélés-tokent.",
   "room.meetingTokenInvalid": "Ez a megbeszélés-token nem érvényes ehhez a szobához. Ellenőrizze a meghívó linkjét vagy a tokent.",
   "room.meetingTokenEarly": "Ez a megbeszélés még nem kezdődött el. Kezdete: {start}.",
-  "room.meetingTokenOver": "Ez a megbeszélés véget ért. Vége: {end}."
+  "room.meetingTokenOver": "Ez a megbeszélés véget ért. Vége: {end}.",
+  "sipSignIn.title": "Bejelentkezés a termi rendszerhez",
+  "sipSignIn.explanation": "A(z) {name} termi rendszer a(z) {room} szobában az Ön jogaival vesz részt a megbeszélésen a hívás végéig.",
+  "sipSignIn.notAvailable": "A termi rendszer bejelentkezése itt nem érhető el.",
+  "sipSignIn.notFound": "Ez a termi rendszer hívás nem található, vagy már véget ért.",
+  "sipSignIn.loggedInAs": "Bejelentkezve: {name}.",
+  "sipSignIn.continue": "Tovább"
 }

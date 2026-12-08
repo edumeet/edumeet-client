@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Il video in entrata non fluisce più in modo regolare: è a scatti o bloccato.",
   "quality.explanation.video-recovery-failed": "Il video si è bloccato e le richieste ripetute di un nuovo keyframe non lo hanno ripristinato.",
   "quality.explanation.capture-source-lost": "La fotocamera o lo schermo in fase di acquisizione non è più disponibile.",
-  "quality.explanation.capture-track-muted": "La traccia acquisita è stata disattivata dal sistema."
+  "quality.explanation.capture-track-muted": "La traccia acquisita è stata disattivata dal sistema.",
+  "sipSignIn.title": "Accedi per il sistema della sala",
+  "sipSignIn.explanation": "Il sistema della sala {name} nella stanza {room} sarà nella riunione con i tuoi permessi fino alla fine della chiamata.",
+  "sipSignIn.notAvailable": "L'accesso per un sistema della sala non è disponibile qui.",
+  "sipSignIn.notFound": "Questa chiamata del sistema della sala non è stata trovata o è già terminata.",
+  "sipSignIn.loggedInAs": "Accesso effettuato come {name}.",
+  "sipSignIn.continue": "Continua"
 }

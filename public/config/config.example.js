@@ -23,6 +23,13 @@ var config = {
 	managementUrl: undefined,
 
 	/**
+	 * Optional: address of the SIP gateway for room systems, with https://.
+	 * When set, /sip-signin lets a person sign in on their phone and give their
+	 * rights to a room system in a call. Needs loginEnabled and managementUrl.
+	 */
+	sipGatewayUrl: undefined,
+
+	/**
 	 * Room-server websocket port used in development builds.
 	 */
 	developmentPort: 8443,

@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": null,
   "quality.explanation.video-recovery-failed": null,
   "quality.explanation.capture-source-lost": null,
-  "quality.explanation.capture-track-muted": null
+  "quality.explanation.capture-track-muted": null,
+  "sipSignIn.title": null,
+  "sipSignIn.explanation": null,
+  "sipSignIn.notAvailable": null,
+  "sipSignIn.notFound": null,
+  "sipSignIn.loggedInAs": null,
+  "sipSignIn.continue": null
 }

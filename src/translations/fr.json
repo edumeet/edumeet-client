@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "La vidéo entrante ne circule plus normalement : elle est saccadée ou figée.",
   "quality.explanation.video-recovery-failed": "La vidéo s'est figée et des demandes répétées d'image clé n'ont pas permis de la rétablir.",
   "quality.explanation.capture-source-lost": "La caméra ou l'écran capturé n'est plus disponible.",
-  "quality.explanation.capture-track-muted": "La piste capturée a été mise en sourdine par le système."
+  "quality.explanation.capture-track-muted": "La piste capturée a été mise en sourdine par le système.",
+  "sipSignIn.title": "Se connecter pour le système de salle",
+  "sipSignIn.explanation": "Le système de salle {name} dans la salle {room} participera à la réunion avec vos droits jusqu'à la fin de l'appel.",
+  "sipSignIn.notAvailable": "La connexion pour un système de salle n'est pas disponible ici.",
+  "sipSignIn.notFound": "Cet appel du système de salle est introuvable ou déjà terminé.",
+  "sipSignIn.loggedInAs": "Connecté en tant que {name}.",
+  "sipSignIn.continue": "Continuer"
 }

@@ -16,6 +16,7 @@ export const defaultEdumeetConfig: EdumeetConfig = {
 	loginImageURL: '',
 	p2penabled: false,
 	loginEnabled: false,
+	sipGatewayUrl: undefined,
 	developmentPort: 8443,
 	productionPort: 443,
 	serverHostname: undefined,
@@ -159,6 +160,7 @@ export interface EdumeetConfig {
 	loginImageURL?: string;
 	p2penabled: boolean;
 	loginEnabled: boolean;
+	sipGatewayUrl?: string;
 	developmentPort: number;
 	productionPort: number;
 	serverHostname?: string;

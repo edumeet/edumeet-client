@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Eingehendes Video läuft nicht mehr gleichmäßig, es ruckelt oder friert ein.",
   "quality.explanation.video-recovery-failed": "Das Video ist stehengeblieben, und wiederholte Anfragen nach einem neuen Keyframe haben es nicht wiederhergestellt.",
   "quality.explanation.capture-source-lost": "Die aufgenommene Kamera oder der aufgenommene Bildschirm ist nicht mehr verfügbar.",
-  "quality.explanation.capture-track-muted": "Der aufgenommene Track wurde vom System stummgeschaltet."
+  "quality.explanation.capture-track-muted": "Der aufgenommene Track wurde vom System stummgeschaltet.",
+  "sipSignIn.title": "Für das Raumsystem anmelden",
+  "sipSignIn.explanation": "Das Raumsystem {name} im Raum {room} ist bis zum Ende des Anrufs mit Ihren Rechten im Meeting.",
+  "sipSignIn.notAvailable": "Die Anmeldung für ein Raumsystem ist hier nicht verfügbar.",
+  "sipSignIn.notFound": "Dieser Anruf des Raumsystems wurde nicht gefunden oder ist bereits beendet.",
+  "sipSignIn.loggedInAs": "Angemeldet als {name}.",
+  "sipSignIn.continue": "Weiter"
 }

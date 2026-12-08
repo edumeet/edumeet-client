@@ -17,6 +17,7 @@ import { useAppDispatch, useAppSelector } from './store/hooks';
 import { rtlCache } from './utils/rtl';
 import { setLocale } from './store/actions/localeActions';
 import { listenForLocaleRequests } from './utils/localeRequest';
+import { createAutomationApi } from './utils/automationApi';
 import { CssBaseline } from '@mui/material';
 import { Logger } from './utils/Logger';
 import { SnackbarProvider } from 'notistack';
@@ -25,6 +26,7 @@ import Management from './views/management/Management';
 const ErrorBoundary = lazy(() => import('./views/errorboundary/ErrorBoundary'));
 const App = lazy(() => import('./App'));
 const LandingPage = lazy(() => import('./views/landingpage/LandingPage'));
+const SipSignIn = lazy(() => import('./views/sipsignin/SipSignIn'));
 const UnsupportedBrowser = lazy(() => import('./views/unsupported/UnsupportedBrowser'));
 
 if (import.meta.env.VITE_APP_DEBUG === '*' || !import.meta.env.PROD) {
@@ -76,6 +78,8 @@ logger.debug('Starting app [baseUrl:%s]', basename);
 // Set the page title dynamically from config
 document.title = edumeetConfig.title || 'edumeet';
 
+window.edumeetAutomation = createAutomationApi(store);
+
 const router = createBrowserRouter(
 	createRoutesFromElements(
 		<>
@@ -86,6 +90,7 @@ const router = createBrowserRouter(
 				</SnackbarProvider>
 			</Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
 			
+			<Route path='/sip-signin' element={<Suspense><SipSignIn /></Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
 			<Route path='/:id' element={<Suspense><App /></Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
 		</>
 	), { basename }

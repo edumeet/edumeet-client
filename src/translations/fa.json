@@ -811,5 +811,11 @@
 	"room.moderator": null,
 	"room.meetingTokenInvalid": "توکن جلسه برای این اتاق معتبر نیست. لینک دعوت‌نامه یا توکن را بررسی کنید.",
 	"room.meetingTokenEarly": null,
-	"room.meetingTokenOver": null
+	"room.meetingTokenOver": null,
+	"sipSignIn.title": null,
+	"sipSignIn.explanation": null,
+	"sipSignIn.notAvailable": null,
+	"sipSignIn.notFound": null,
+	"sipSignIn.loggedInAs": null,
+	"sipSignIn.continue": null
 }
