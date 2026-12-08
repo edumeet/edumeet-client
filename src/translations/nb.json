@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Innkommende video flyter ikke lenger jevnt. Den hakker eller har frosset.",
   "quality.explanation.video-recovery-failed": "Videoen stanset, og gjentatte forespørsler om et nytt nøkkelbilde har ikke gjenopprettet den.",
   "quality.explanation.capture-source-lost": "Kameraet eller skjermen som fanges opp, er borte.",
-  "quality.explanation.capture-track-muted": "Sporet som fanges opp, er blitt dempet av systemet."
+  "quality.explanation.capture-track-muted": "Sporet som fanges opp, er blitt dempet av systemet.",
+  "sipSignIn.title": "Logg inn for romsystemet",
+  "sipSignIn.explanation": "Romsystemet {name} i rommet {room} er med i møtet med dine rettigheter til samtalen avsluttes.",
+  "sipSignIn.notAvailable": "Innlogging for et romsystem er ikke tilgjengelig her.",
+  "sipSignIn.notFound": "Denne samtalen fra romsystemet ble ikke funnet eller er allerede avsluttet.",
+  "sipSignIn.loggedInAs": "Logget inn som {name}.",
+  "sipSignIn.continue": "Fortsett"
 }

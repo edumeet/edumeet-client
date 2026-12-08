@@ -2870,3 +2870,33 @@ export const peerIsModeratorLabel = (displayName: string): string => intl.format
 	id: 'room.peerIsModerator',
 	defaultMessage: '{displayName} is now the moderator'
 }, { displayName });
+
+export const sipSignInTitleLabel = (): string => intl.formatMessage({
+	id: 'sipSignIn.title',
+	defaultMessage: 'Log in for the room system'
+});
+
+export const sipSignInExplanationLabel = (name: string, room: string): string => intl.formatMessage({
+	id: 'sipSignIn.explanation',
+	defaultMessage: 'The room system {name} in the room {room} will be in the meeting with your rights until the call ends.'
+}, { name, room });
+
+export const sipSignInNotAvailableLabel = (): string => intl.formatMessage({
+	id: 'sipSignIn.notAvailable',
+	defaultMessage: 'Logging in for a room system is not available here.'
+});
+
+export const sipSignInNotFoundLabel = (): string => intl.formatMessage({
+	id: 'sipSignIn.notFound',
+	defaultMessage: 'This room system call was not found or has already ended.'
+});
+
+export const sipSignInLoggedInAsLabel = (name: string): string => intl.formatMessage({
+	id: 'sipSignIn.loggedInAs',
+	defaultMessage: 'Logged in as {name}.'
+}, { name });
+
+export const sipSignInContinueLabel = (): string => intl.formatMessage({
+	id: 'sipSignIn.continue',
+	defaultMessage: 'Continue'
+});

@@ -811,5 +811,11 @@
 	"room.meetingTokenRequired": "This room only admits scheduled meetings. Enter the meeting token from your invitation.",
 	"room.meetingTokenInvalid": "This meeting token is not valid for this room. Check the invitation link or the token.",
 	"room.meetingTokenEarly": "This meeting has not started yet. It starts at {start}.",
-	"room.meetingTokenOver": "This meeting is over. It ended at {end}."
+	"room.meetingTokenOver": "This meeting is over. It ended at {end}.",
+	"sipSignIn.title": "Log in for the room system",
+	"sipSignIn.explanation": "The room system {name} in the room {room} will be in the meeting with your rights until the call ends.",
+	"sipSignIn.notAvailable": "Logging in for a room system is not available here.",
+	"sipSignIn.notFound": "This room system call was not found or has already ended.",
+	"sipSignIn.loggedInAs": "Logged in as {name}.",
+	"sipSignIn.continue": "Continue"
 }

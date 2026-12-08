@@ -110,6 +110,28 @@ The page ignores unsupported languages. Rapid requests are processed one at a
 time, with the last requested language taking precedence. Once loaded, the
 language is shown in the `<html>` element's `lang` attribute.
 
+## Sign-in and moderation
+
+The page has a `window.edumeetAutomation` object. A script that drives the page, for example the
+browser of a SIP room system, uses it to sign in and to do the moderator actions without the dialogs.
+
+| Function | What it does |
+| --- | --- |
+| `state()` | Returns `roomState`, the sign-in state (`signIn.available`, `signIn.signedIn`, and `signIn.gateway`, the origin of the SIP gateway from `sipGatewayUrl`, or `null`) and the moderator state: `moderator.canPromote`, `canLock`, `canModerate`, `locked`, and `lobby`, the people in the lobby (`id`, and `name`, which is `null` until the page knows it). `lobby` is empty when the participant may not admit people. |
+| `signIn(token)` | Signs in with a token of the management server, as the sign-in of the page does. The rights change at once. |
+| `signOut()` | Signs out on this page only. It opens no sign-out page. |
+| `admit(peerId)` | Admits one person from the lobby. |
+| `admitAll()` | Admits everyone in the lobby. |
+| `lock()`, `unlock()` | Locks or unlocks the room. As with the button, unlocking admits everyone in the lobby. |
+| `closeMeeting()` | Closes the meeting for everyone. |
+| `muteAll()`, `stopAllVideo()`, `stopAllScreenshare()` | The moderator actions of the participant list. |
+
+All functions except `state()` return a promise of `true` when the page sent the action to the room
+server, as the button does; `state()` then shows the result. They return `false` when the participant
+may not do it or is not in the meeting, and `signIn` also when sign-in is off or the management server
+refuses the token. `signIn.available` is `true` only when the page also has a SIP gateway in
+`sipGatewayUrl`.
+
 ## Text inputs
 
 To enter text in `name`, `meeting-token` or `chat-input`, set the value as a user does. Use the

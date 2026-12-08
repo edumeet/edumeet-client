@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Gelen video artık düzgün akmıyor, takılıyor veya donmuş durumda.",
   "quality.explanation.video-recovery-failed": "Video durdu ve yeni bir keyframe için yapılan tekrarlanan istekler onu kurtaramadı.",
   "quality.explanation.capture-source-lost": "Yakalanan kamera veya ekran kayboldu.",
-  "quality.explanation.capture-track-muted": "Yakalanan akış sistem tarafından susturuldu."
+  "quality.explanation.capture-track-muted": "Yakalanan akış sistem tarafından susturuldu.",
+  "sipSignIn.title": "Salon sistemi için oturum aç",
+  "sipSignIn.explanation": "{name} salon sistemi, {room} odasında arama bitene kadar sizin yetkilerinizle toplantıda olacak.",
+  "sipSignIn.notAvailable": "Salon sistemi için oturum açma burada kullanılamıyor.",
+  "sipSignIn.notFound": "Bu salon sistemi araması bulunamadı veya zaten sona erdi.",
+  "sipSignIn.loggedInAs": "{name} olarak oturum açıldı.",
+  "sipSignIn.continue": "Devam"
 }

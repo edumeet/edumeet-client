@@ -2,7 +2,7 @@ import { permissionsActions } from '../slices/permissionsSlice';
 import { AppThunk } from '../store';
 import { roomActions } from '../slices/roomSlice';
 import { lobbyPeersActions } from '../slices/lobbyPeersSlice';
-import { getTenantFromFqdn } from './managementActions';
+import { getTenantFromFqdn, getUserData } from './managementActions';
 import { Logger } from '../../utils/Logger';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { managamentActions } from '../slices/managementSlice';
@@ -199,6 +199,50 @@ export const checkJWT = (): AppThunk<Promise<void>> => async (
 	}
 
 	dispatch(updateLoginState(token));
+};
+
+// A token from outside the sign-in tab: a room system's browser gets the sign-in of the person with its remote control.
+export const signInWithToken = (token: string): AppThunk<Promise<boolean>> => async (
+	dispatch,
+	_getState,
+	{ managementService }
+): Promise<boolean> => {
+	logger.debug('signInWithToken()');
+
+	const management = await managementService;
+
+	try {
+		await management.authenticate({ accessToken: token, strategy: 'jwt' });
+	} catch (error) {
+		logger.error('signInWithToken() - the management service refused the token [error: %o]', error);
+
+		await management.authentication.removeAccessToken();
+
+		return false;
+	}
+
+	dispatch(updateLoginState(token));
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const userData: any = await dispatch(getUserData());
+	const name = userData?.user?.name || userData?.user?.email || '';
+
+	if (name) dispatch(managamentActions.setUsername(name));
+
+	return true;
+};
+
+// No sign-out tab: a room system's browser has nobody to close it.
+export const signOutHere = (): AppThunk<Promise<void>> => async (
+	dispatch,
+	_getState,
+	{ managementService }
+): Promise<void> => {
+	logger.debug('signOutHere()');
+
+	await (await managementService).authentication.removeAccessToken();
+
+	dispatch(updateLoginState());
 };
 
 export const logout = (): AppThunk<Promise<void>> => async (

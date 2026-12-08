@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Příchozí video už neplyne plynule, trhá se nebo zamrzá.",
   "quality.explanation.video-recovery-failed": "Video se zaseklo a opakované žádosti o nový klíčový snímek ho neobnovily.",
   "quality.explanation.capture-source-lost": "Snímaná kamera nebo obrazovka zmizela.",
-  "quality.explanation.capture-track-muted": "Snímaná stopa byla systémem ztlumena."
+  "quality.explanation.capture-track-muted": "Snímaná stopa byla systémem ztlumena.",
+  "sipSignIn.title": "Přihlášení pro systém sálu",
+  "sipSignIn.explanation": "Systém sálu {name} v místnosti {room} bude na schůzce s vašimi oprávněními až do konce hovoru.",
+  "sipSignIn.notAvailable": "Přihlášení pro systém sálu zde není k dispozici.",
+  "sipSignIn.notFound": "Tento hovor systému sálu nebyl nalezen nebo již skončil.",
+  "sipSignIn.loggedInAs": "Přihlášeno jako {name}.",
+  "sipSignIn.continue": "Pokračovat"
 }

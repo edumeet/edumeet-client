@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Вхідне відео більше не передається плавно, воно смикається або завмирає.",
   "quality.explanation.video-recovery-failed": "Відео зупинилося, і повторні запити на новий ключовий кадр не відновили його.",
   "quality.explanation.capture-source-lost": "Камера або екран, що захоплювалися, стали недоступні.",
-  "quality.explanation.capture-track-muted": "Захоплювана доріжка була вимкнена системою."
+  "quality.explanation.capture-track-muted": "Захоплювана доріжка була вимкнена системою.",
+  "sipSignIn.title": "Вхід для системи зали",
+  "sipSignIn.explanation": "Система зали {name} у кімнаті {room} буде на зустрічі з вашими правами до кінця виклику.",
+  "sipSignIn.notAvailable": "Вхід для системи зали тут недоступний.",
+  "sipSignIn.notFound": "Цей виклик системи зали не знайдено або він уже завершився.",
+  "sipSignIn.loggedInAs": "Ви ввійшли як {name}.",
+  "sipSignIn.continue": "Продовжити"
 }

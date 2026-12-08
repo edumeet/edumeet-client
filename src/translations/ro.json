@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Videoclipul primit nu mai curge normal: este sacadat sau înghețat.",
   "quality.explanation.video-recovery-failed": "Videoclipul s-a blocat, iar solicitările repetate ale unui cadru cheie nou nu l-au putut recupera.",
   "quality.explanation.capture-source-lost": "Camera sau ecranul capturat nu mai este disponibil.",
-  "quality.explanation.capture-track-muted": "Pista capturată a fost dezactivată de sistem."
+  "quality.explanation.capture-track-muted": "Pista capturată a fost dezactivată de sistem.",
+  "sipSignIn.title": "Autentificare pentru sistemul din sală",
+  "sipSignIn.explanation": "Sistemul din sală {name} din camera {room} va fi în întâlnire cu drepturile tale până la sfârșitul apelului.",
+  "sipSignIn.notAvailable": "Autentificarea pentru un sistem din sală nu este disponibilă aici.",
+  "sipSignIn.notFound": "Acest apel al sistemului din sală nu a fost găsit sau s-a încheiat deja.",
+  "sipSignIn.loggedInAs": "Autentificat ca {name}.",
+  "sipSignIn.continue": "Continuă"
 }

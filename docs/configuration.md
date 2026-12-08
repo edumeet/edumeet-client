@@ -66,6 +66,7 @@ overriding either map.
 | :--- | :---------- | :----- | :------------ |
 | loginEnabled | If login is enabled. | `boolean` | `false` |
 | managementUrl | URL to management service (optional). | `string` | *(unset)* |
+| sipGatewayUrl | Address of the SIP gateway for room systems, with `https://` (optional). When set, the page `/sip-signin` lets a person sign in on their phone and give their rights to a room system in a call. Needs `loginEnabled` and `managementUrl`. The client pages must not send `Referrer-Policy: no-referrer` or `same-origin`: the browser then hides their origin from the SIP gateway, which refuses the sign-in. | `string` | *(unset)* |
 | loginImageURL | Image shown on the login button; blank uses the default icon. | `string` | `''` |
 | developmentPort | Development room-server websocket port. | `number` | `8443` |
 | productionPort | Production room-server websocket port. | `number` | `443` |

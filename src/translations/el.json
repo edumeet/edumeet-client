@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Το εισερχόμενο βίντεο δεν ρέει πλέον ομαλά, κολλάει ή έχει παγώσει.",
   "quality.explanation.video-recovery-failed": "Το βίντεο σταμάτησε και τα επαναλαμβανόμενα αιτήματα για νέο keyframe δεν το αποκατέστησαν.",
   "quality.explanation.capture-source-lost": "Η κάμερα ή η οθόνη που καταγράφεται έχει χαθεί.",
-  "quality.explanation.capture-track-muted": "Το κανάλι καταγραφής έχει σιγαστεί από το σύστημα."
+  "quality.explanation.capture-track-muted": "Το κανάλι καταγραφής έχει σιγαστεί από το σύστημα.",
+  "sipSignIn.title": "Σύνδεση για το σύστημα της αίθουσας",
+  "sipSignIn.explanation": "Το σύστημα της αίθουσας {name} στο δωμάτιο {room} θα είναι στη σύσκεψη με τα δικαιώματά σας μέχρι το τέλος της κλήσης.",
+  "sipSignIn.notAvailable": "Η σύνδεση για σύστημα αίθουσας δεν είναι διαθέσιμη εδώ.",
+  "sipSignIn.notFound": "Αυτή η κλήση του συστήματος της αίθουσας δεν βρέθηκε ή έχει ήδη τελειώσει.",
+  "sipSignIn.loggedInAs": "Συνδεθήκατε ως {name}.",
+  "sipSignIn.continue": "Συνέχεια"
 }

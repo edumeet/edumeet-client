@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "Входящее видео больше не передаётся плавно, оно подёргивается или замирает.",
   "quality.explanation.video-recovery-failed": "Видео зависло, и повторные запросы нового ключевого кадра не восстановили его.",
   "quality.explanation.capture-source-lost": "Камера или экран, которые захватывались, стали недоступны.",
-  "quality.explanation.capture-track-muted": "Захватываемая дорожка была отключена системой."
+  "quality.explanation.capture-track-muted": "Захватываемая дорожка была отключена системой.",
+  "sipSignIn.title": "Вход для системы зала",
+  "sipSignIn.explanation": "Система зала {name} в комнате {room} будет на встрече с вашими правами до конца звонка.",
+  "sipSignIn.notAvailable": "Вход для системы зала здесь недоступен.",
+  "sipSignIn.notFound": "Этот звонок системы зала не найден или уже завершён.",
+  "sipSignIn.loggedInAs": "Вы вошли как {name}.",
+  "sipSignIn.continue": "Продолжить"
 }

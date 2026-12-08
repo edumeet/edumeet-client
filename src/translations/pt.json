@@ -811,5 +811,11 @@
   "quality.explanation.video-flow-disrupted": "O vídeo recebido já não flui com regularidade: está intermitente ou congelado.",
   "quality.explanation.video-recovery-failed": "O vídeo bloqueou e os pedidos repetidos de um novo keyframe não conseguiram recuperá-lo.",
   "quality.explanation.capture-source-lost": "A câmara ou o ecrã que estava a ser capturado deixou de estar disponível.",
-  "quality.explanation.capture-track-muted": "A faixa capturada foi silenciada pelo sistema."
+  "quality.explanation.capture-track-muted": "A faixa capturada foi silenciada pelo sistema.",
+  "sipSignIn.title": "Iniciar sessão para o sistema da sala",
+  "sipSignIn.explanation": "O sistema da sala {name} na sala {room} estará na reunião com as suas permissões até ao fim da chamada.",
+  "sipSignIn.notAvailable": "O início de sessão para um sistema de sala não está disponível aqui.",
+  "sipSignIn.notFound": "Esta chamada do sistema da sala não foi encontrada ou já terminou.",
+  "sipSignIn.loggedInAs": "Sessão iniciada como {name}.",
+  "sipSignIn.continue": "Continuar"
 }
