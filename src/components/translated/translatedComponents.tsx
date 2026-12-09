@@ -947,6 +947,16 @@ export const noAudioInputDevicesLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Unable to select audio input device'
 });
 
+export const androidAudioInputHintLabel = (): string => intl.formatMessage({
+	id: 'settings.audioInputAndroidHint',
+	defaultMessage: 'On Android, this also selects the speaker.'
+});
+
+export const iosAudioOutputHintLabel = (): string => intl.formatMessage({
+	id: 'settings.audioOutputIosHint',
+	defaultMessage: 'To change the speaker, use Control Center.'
+});
+
 export const noAudioOutputDevicesLabel = (): string => intl.formatMessage({
 	id: 'settings.cantSelectAudioOutput',
 	defaultMessage: 'Unable to select audio output device'
