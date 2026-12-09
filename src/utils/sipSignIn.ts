@@ -21,6 +21,24 @@ export const gatewayIdFrom = (search: string): string | undefined => {
 export const remoteAddress = (gatewayUrl: string, gwId: string): string =>
 	`${gatewayUrl}/interact?gwId=${encodeURIComponent(gwId)}`;
 
+// Opened from the remote control page of the SIP gateway: browsers send that page's origin as the referrer.
+export const openedFromGateway = (gatewayUrl: string | undefined, referrer: string): boolean => {
+	try {
+		return Boolean(gatewayUrl && referrer) && new URL(referrer).origin === new URL(gatewayUrl as string).origin;
+	} catch {
+		return false;
+	}
+};
+
+// In another site's frame, a page can be clicked without being seen.
+export const insideFrame = (win: Window = window): boolean => {
+	try {
+		return win.top !== win.self;
+	} catch {
+		return true;
+	}
+};
+
 // Which call the sign-in is for, as the SIP gateway knows it; undefined when it does not know the call.
 export const readRoomSystemCall = async (
 	gatewayUrl: string,

@@ -18,7 +18,15 @@ import { getUserData } from '../../store/actions/managementActions';
 import { managamentActions } from '../../store/slices/managementSlice';
 import { acceptLoginMessage } from '../../utils/loginMessage';
 import edumeetConfig from '../../utils/edumeetConfig';
-import { RoomSystemCall, gatewayAddress, gatewayIdFrom, handOverSignIn, readRoomSystemCall, remoteAddress } from '../../utils/sipSignIn';
+import {
+	RoomSystemCall,
+	gatewayAddress,
+	gatewayIdFrom,
+	handOverSignIn,
+	openedFromGateway,
+	readRoomSystemCall,
+	remoteAddress
+} from '../../utils/sipSignIn';
 
 // Opened from the remote control of a SIP room system: the person signs in on this eduMEET with
 // their phone, and after they confirm, the sign-in goes to the room system's browser.
@@ -38,6 +46,9 @@ const SipSignIn = (): React.JSX.Element => {
 	const [ call, setCall ] = useState<RoomSystemCall | null | undefined>(undefined);
 	// From the login (only this page's own login tab can send one) until the browser leaves for the SIP gateway.
 	const [ handingOver, setHandingOver ] = useState(false);
+	// Opened from the remote control, the login is the confirmation. Opened from anywhere else (a link, another
+	// site), the person confirms with Continue after the login.
+	const [ fromRemote ] = useState(() => openedFromGateway(gatewayUrl, document.referrer));
 
 	useEffect(() => {
 		// Back from the remote control, the browser may show this page as it was left.
@@ -62,16 +73,16 @@ const SipSignIn = (): React.JSX.Element => {
 			if (!message) return;
 			if (message.idToken) localStorage.setItem('oidcIdToken', message.idToken);
 
-			setHandingOver(true);
+			if (fromRemote) setHandingOver(true);
 
-			if (await dispatch(signInWithToken(message.token))) handOverSignIn(gatewayUrl, gwId, message.token);
+			if (await dispatch(signInWithToken(message.token)) && fromRemote) handOverSignIn(gatewayUrl, gwId, message.token);
 			else setHandingOver(false);
 		};
 
 		window.addEventListener('message', listener);
 
 		return () => window.removeEventListener('message', listener);
-	}, [ available, gatewayUrl, gwId, dispatch ]);
+	}, [ available, gatewayUrl, gwId, fromRemote, dispatch ]);
 
 	useEffect(() => {
 		if (!loggedIn || username) return;
