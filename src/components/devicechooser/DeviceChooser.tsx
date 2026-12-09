@@ -2,6 +2,7 @@ import {
 	Button,
 	ButtonProps,
 	FormControl,
+	FormHelperText,
 	InputLabel,
 	MenuItem,
 	Select,
@@ -21,6 +22,7 @@ interface DeviceChooserProps {
 	disabled: boolean;
 	devices: MediaDevice[];
 	extraButtons?: ReactElement;
+	helperText?: string;
 }
 
 export const ChooserDiv = styled('div')(({ theme }) => ({
@@ -51,7 +53,8 @@ const DeviceChooser = ({
 	noDevicesLabel,
 	disabled,
 	devices,
-	extraButtons
+	extraButtons,
+	helperText
 }: DeviceChooserProps): React.JSX.Element => {
 	const label = devices.length ? devicesLabel : noDevicesLabel;
 	const labelId = `device-select-label-${useId()}`;
@@ -86,6 +89,7 @@ const DeviceChooser = ({
 					);
 				})}
 			</Select>
+			{ helperText && <FormHelperText>{ helperText }</FormHelperText> }
 		</FormControl>
 	);
 };

@@ -6,7 +6,9 @@ import {
 	useDeviceSelector
 } from '../../store/hooks';
 import {
+	androidAudioInputHintLabel,
 	audioInputDeviceLabel,
+	iosAudioOutputHintLabel,
 	noAudioInputDevicesLabel,
 	selectAudioInputDeviceLabel
 } from '../translated/translatedComponents';
@@ -17,6 +19,15 @@ interface AudioInputChooserProps {
 	withConfirm?: boolean;
 }
 
+const audioDeviceHint = (os: string): string | undefined => {
+	if (os === 'android') return androidAudioInputHintLabel();
+
+	// Safari on iPad identifies as macOS by default; the touch points tell it apart from a Mac.
+	if (os === 'ios' || (os === 'macos' && navigator.maxTouchPoints > 1)) return iosAudioOutputHintLabel();
+
+	return undefined;
+};
+
 const AudioInputChooser = ({
 	withConfirm
 }: AudioInputChooserProps): React.JSX.Element => {
@@ -26,6 +37,7 @@ const AudioInputChooser = ({
 	const audioInProgress = useAppSelector((state) => state.me.audioInProgress);
 	const audioDevice = useAppSelector((state) => state.settings.selectedAudioDevice);
 	const previewMicTrackId = useAppSelector((state) => state.me.previewMicTrackId);
+	const os = useAppSelector((state) => state.me.browser.os);
 	const [ selectedAudioDevice, setSelectedAudioDevice ] = useState(audioDevice);
 
 	const handleDeviceChange = (deviceId: string): void => {
@@ -63,6 +75,7 @@ const AudioInputChooser = ({
 						noDevicesLabel={noAudioInputDevicesLabel()}
 						disabled={audioDevices.length < 2 || audioInProgress}
 						devices={audioDevices}
+						helperText={audioDeviceHint(os)}
 						extraButtons={<>{ withConfirm && (selectedAudioDevice !== audioDevice) && (
 							<ApplyButton
 								onClick={handleConfirm}
