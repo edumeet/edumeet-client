@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "No se encontró esta llamada del sistema de sala o ya ha terminado.",
   "sipSignIn.loggedInAs": "Sesión iniciada como {name}.",
   "sipSignIn.continue": "Continuar",
-  "sipSignIn.handingOver": "Iniciando sesión en el sistema de sala..."
+  "sipSignIn.handingOver": "Iniciando sesión en el sistema de sala...",
+  "sipSignOut.title": "Cerrando sesión...",
+  "sipSignOut.done": "Ha cerrado la sesión. Puede cerrar esta pestaña."
 }

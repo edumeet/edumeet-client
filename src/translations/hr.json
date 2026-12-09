@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Ovaj poziv sustava dvorane nije pronađen ili je već završio.",
   "sipSignIn.loggedInAs": "Prijavljeni ste kao {name}.",
   "sipSignIn.continue": "Nastavi",
-  "sipSignIn.handingOver": "Prijava sustava dvorane..."
+  "sipSignIn.handingOver": "Prijava sustava dvorane...",
+  "sipSignOut.title": "Odjava...",
+  "sipSignOut.done": "Odjavljeni ste. Možete zatvoriti ovu karticu."
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../utils/edumeetConfig', () => ({ default: { theme: {} } }));
 vi.mock('../store', () => ({}));
@@ -10,7 +10,7 @@ vi.mock('../../components/translated/translatedComponents', () => ({
 	sessionEndedLabel: () => 'session ended'
 }));
 
-import { signInWithToken, signOutHere } from './permissionsActions';
+import { logout, logoutInThisTab, signInWithToken, signOutHere } from './permissionsActions';
 
 const management = (authenticate: () => Promise<unknown>) => ({
 	authenticate: vi.fn(authenticate),
@@ -63,5 +63,69 @@ describe('signOutHere', () => {
 		expect(dispatch.mock.calls.some(([ action ]: [ unknown ]) => typeof action === 'function')).toBe(true);
 		expect(open).not.toHaveBeenCalled();
 		vi.unstubAllGlobals();
+	});
+});
+
+describe('logout and logoutInThisTab', () => {
+	const signOut = (thunk: unknown, idToken: string | null) => {
+		const storage = new Map<string, string>(idToken ? [ [ 'oidcIdToken', idToken ] ] : []);
+		const win = { location: { hostname: 'meet.example.eu', replace: vi.fn() }, open: vi.fn() };
+
+		vi.stubGlobal('localStorage', {
+			getItem: (k: string) => storage.get(k) ?? null,
+			removeItem: (k: string) => storage.delete(k)
+		});
+		vi.stubGlobal('window', win);
+
+		const service = management(async () => undefined);
+		const state = { signaling: { auth: {}, state: 'closed' } };
+		const extra = {
+			managementService: Promise.resolve(service),
+			config: { managementUrl: 'https://admin.example.eu' },
+			signalingService: { sendRequest: vi.fn() }
+		};
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const dispatch: any = vi.fn((action: unknown) => {
+			if (typeof action === 'function') return action(dispatch, () => state, extra);
+
+			return action === 'getTenantFromFqdn' ? Promise.resolve(7) : action;
+		});
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const done = (thunk as any)(dispatch, () => state, extra);
+
+		return { done, service, storage, win };
+	};
+	const endSession = 'https://admin.example.eu/auth/logout?tenantId=7&id_token_hint=id-token';
+
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('logout ends the session at the identity provider in a tab of its own, as before', async () => {
+		const { done, service, storage, win } = signOut(logout(), 'id-token');
+
+		await done;
+
+		expect(service.authentication.removeAccessToken).toHaveBeenCalled();
+		expect(storage.has('oidcIdToken')).toBe(false);
+		expect(win.open).toHaveBeenCalledWith(endSession, 'logoutWindow');
+		expect(win.location.replace).not.toHaveBeenCalled();
+	});
+
+	it('logoutInThisTab ends the session at the identity provider in this tab', async () => {
+		const { done, service, storage, win } = signOut(logoutInThisTab(), 'id-token');
+
+		expect(await done).toBe(true);
+		expect(service.authentication.removeAccessToken).toHaveBeenCalled();
+		expect(storage.has('oidcIdToken')).toBe(false);
+		expect(win.location.replace).toHaveBeenCalledWith(endSession);
+		expect(win.open).not.toHaveBeenCalled();
+	});
+
+	it('logoutInThisTab signs out here and stays when there is no session at the identity provider', async () => {
+		const { done, service, win } = signOut(logoutInThisTab(), null);
+
+		expect(await done).toBe(false);
+		expect(service.authentication.removeAccessToken).toHaveBeenCalled();
+		expect(win.location.replace).not.toHaveBeenCalled();
+		expect(win.open).not.toHaveBeenCalled();
 	});
 });

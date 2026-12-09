@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Nie znaleziono tego połączenia systemu w sali albo już się zakończyło.",
   "sipSignIn.loggedInAs": "Zalogowano jako {name}.",
   "sipSignIn.continue": "Dalej",
-  "sipSignIn.handingOver": "Logowanie systemu w sali..."
+  "sipSignIn.handingOver": "Logowanie systemu w sali...",
+  "sipSignOut.title": "Wylogowywanie...",
+  "sipSignOut.done": "Wylogowano. Możesz zamknąć tę kartę."
 }

@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Questa chiamata del sistema della sala non è stata trovata o è già terminata.",
   "sipSignIn.loggedInAs": "Accesso effettuato come {name}.",
   "sipSignIn.continue": "Continua",
-  "sipSignIn.handingOver": "Accesso del sistema della sala in corso..."
+  "sipSignIn.handingOver": "Accesso del sistema della sala in corso...",
+  "sipSignOut.title": "Disconnessione...",
+  "sipSignOut.done": "Sei disconnesso. Puoi chiudere questa scheda."
 }

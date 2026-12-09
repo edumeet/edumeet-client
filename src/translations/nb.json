@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Denne samtalen fra romsystemet ble ikke funnet eller er allerede avsluttet.",
   "sipSignIn.loggedInAs": "Logget inn som {name}.",
   "sipSignIn.continue": "Fortsett",
-  "sipSignIn.handingOver": "Romsystemet logges inn..."
+  "sipSignIn.handingOver": "Romsystemet logges inn...",
+  "sipSignOut.title": "Logger ut...",
+  "sipSignOut.done": "Du er logget ut. Du kan lukke denne fanen."
 }

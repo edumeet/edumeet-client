@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Dette opkald fra lokalesystemet blev ikke fundet eller er allerede afsluttet.",
   "sipSignIn.loggedInAs": "Logget ind som {name}.",
   "sipSignIn.continue": "Fortsæt",
-  "sipSignIn.handingOver": "Lokalesystemet logges ind..."
+  "sipSignIn.handingOver": "Lokalesystemet logges ind...",
+  "sipSignOut.title": "Logger ud...",
+  "sipSignOut.done": "Du er logget ud. Du kan lukke denne fane."
 }

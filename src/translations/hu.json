@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Ez a termi rendszer hívás nem található, vagy már véget ért.",
   "sipSignIn.loggedInAs": "Bejelentkezve: {name}.",
   "sipSignIn.continue": "Tovább",
-  "sipSignIn.handingOver": "A termi rendszer bejelentkezése..."
+  "sipSignIn.handingOver": "A termi rendszer bejelentkezése...",
+  "sipSignOut.title": "Kijelentkezés...",
+  "sipSignOut.done": "Kijelentkezett. Bezárhatja ezt a lapot."
 }

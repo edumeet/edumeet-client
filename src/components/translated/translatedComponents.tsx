@@ -2915,3 +2915,13 @@ export const sipSignInHandingOverLabel = (): string => intl.formatMessage({
 	id: 'sipSignIn.handingOver',
 	defaultMessage: 'Signing in the room system...'
 });
+
+export const sipSignOutTitleLabel = (): string => intl.formatMessage({
+	id: 'sipSignOut.title',
+	defaultMessage: 'Logging out...'
+});
+
+export const sipSignOutDoneLabel = (): string => intl.formatMessage({
+	id: 'sipSignOut.done',
+	defaultMessage: 'You are logged out. You can close this tab.'
+});

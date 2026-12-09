@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Этот звонок системы зала не найден или уже завершён.",
   "sipSignIn.loggedInAs": "Вы вошли как {name}.",
   "sipSignIn.continue": "Продолжить",
-  "sipSignIn.handingOver": "Вход системы зала..."
+  "sipSignIn.handingOver": "Вход системы зала...",
+  "sipSignOut.title": "Выход...",
+  "sipSignOut.done": "Вы вышли. Эту вкладку можно закрыть."
 }

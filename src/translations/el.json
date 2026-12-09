@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Αυτή η κλήση του συστήματος της αίθουσας δεν βρέθηκε ή έχει ήδη τελειώσει.",
   "sipSignIn.loggedInAs": "Συνδεθήκατε ως {name}.",
   "sipSignIn.continue": "Συνέχεια",
-  "sipSignIn.handingOver": "Σύνδεση του συστήματος της αίθουσας..."
+  "sipSignIn.handingOver": "Σύνδεση του συστήματος της αίθουσας...",
+  "sipSignOut.title": "Αποσύνδεση...",
+  "sipSignOut.done": "Αποσυνδεθήκατε. Μπορείτε να κλείσετε αυτή την καρτέλα."
 }

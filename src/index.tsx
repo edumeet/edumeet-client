@@ -26,7 +26,7 @@ import Management from './views/management/Management';
 const ErrorBoundary = lazy(() => import('./views/errorboundary/ErrorBoundary'));
 const App = lazy(() => import('./App'));
 const LandingPage = lazy(() => import('./views/landingpage/LandingPage'));
-const SipSignIn = lazy(() => import('./views/sipsignin/SipSignIn'));
+const SipLogin = lazy(() => import('./views/sipsignin/SipLogin'));
 const UnsupportedBrowser = lazy(() => import('./views/unsupported/UnsupportedBrowser'));
 
 if (import.meta.env.VITE_APP_DEBUG === '*' || !import.meta.env.PROD) {
@@ -90,7 +90,7 @@ const router = createBrowserRouter(
 				</SnackbarProvider>
 			</Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
 			
-			<Route path='/sip-signin' element={<Suspense><SipSignIn /></Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
+			<Route path='/sip-login' element={<Suspense><SipLogin /></Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
 			<Route path='/:id' element={<Suspense><App /></Suspense>} errorElement={<Suspense><ErrorBoundary /></Suspense>} />
 		</>
 	), { basename }

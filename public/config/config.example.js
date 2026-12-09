@@ -24,7 +24,7 @@ var config = {
 
 	/**
 	 * Optional: address of the SIP gateway for room systems, with https://.
-	 * When set, /sip-signin lets a person sign in on their phone and give their
+	 * When set, /sip-login lets a person sign in on their phone and give their
 	 * rights to a room system in a call. Needs loginEnabled and managementUrl.
 	 */
 	sipGatewayUrl: undefined,

@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Dieser Anruf des Raumsystems wurde nicht gefunden oder ist bereits beendet.",
   "sipSignIn.loggedInAs": "Angemeldet als {name}.",
   "sipSignIn.continue": "Weiter",
-  "sipSignIn.handingOver": "Das Raumsystem wird angemeldet..."
+  "sipSignIn.handingOver": "Das Raumsystem wird angemeldet...",
+  "sipSignOut.title": "Abmelden...",
+  "sipSignOut.done": "Sie sind abgemeldet. Sie können diesen Tab schließen."
 }
