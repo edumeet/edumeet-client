@@ -130,7 +130,7 @@ All functions except `state()` return a promise of `true` when the page sent the
 server, as the button does; `state()` then shows the result. They return `false` when the participant
 may not do it or is not in the meeting, and `signIn` also when sign-in is off or the management server
 refuses the token. `signIn.available` is `true` only when the page also has a SIP gateway in
-`sipGatewayUrl`.
+`sipGatewayUrl`. Any script that runs in the page can call these functions as well.
 
 ## Text inputs
 

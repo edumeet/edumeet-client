@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { gatewayAddress, gatewayIdFrom, handOverSignIn, readRoomSystemCall, remoteAddress } from './sipSignIn';
+import { gatewayAddress, gatewayIdFrom, handOverSignIn, insideFrame, openedFromGateway, readRoomSystemCall, remoteAddress } from './sipSignIn';
 
 describe('gatewayAddress', () => {
 	it('takes an https address without the trailing slash', () => {
@@ -31,6 +31,38 @@ describe('gatewayIdFrom', () => {
 describe('remoteAddress', () => {
 	it('is the remote control page of the call', () => {
 		expect(remoteAddress('https://sip.example.org', 'abc123')).toBe('https://sip.example.org/interact?gwId=abc123');
+	});
+});
+
+describe('openedFromGateway', () => {
+	it('is true when the remote control page of the SIP gateway opened the page', () => {
+		expect(openedFromGateway('https://sip.example.org', 'https://sip.example.org/')).toBe(true);
+		expect(openedFromGateway('https://sip.example.org', 'https://sip.example.org/interact?gwId=abc')).toBe(true);
+	});
+
+	it('is false for another site, no referrer, or no SIP gateway', () => {
+		expect(openedFromGateway('https://sip.example.org', 'https://evil.example.com/')).toBe(false);
+		expect(openedFromGateway('https://sip.example.org', 'https://sip.example.org.evil.example.com/')).toBe(false);
+		expect(openedFromGateway('https://sip.example.org', '')).toBe(false);
+		expect(openedFromGateway(undefined, 'https://sip.example.org/')).toBe(false);
+		expect(openedFromGateway('https://sip.example.org', 'not a url')).toBe(false);
+	});
+});
+
+describe('insideFrame', () => {
+	it('tells a page in a frame from a page of its own', () => {
+		const own = {} as Window;
+
+		Object.assign(own, { top: own, self: own });
+		expect(insideFrame(own)).toBe(false);
+		expect(insideFrame({ top: {}, self: {} } as unknown as Window)).toBe(true);
+	});
+
+	it('counts a frame whose top it may not read as a frame', () => {
+		const framed = { self: {} } as unknown as Window;
+
+		Object.defineProperty(framed, 'top', { get: () => { throw new Error('cross-origin'); } });
+		expect(insideFrame(framed)).toBe(true);
 	});
 });
 
