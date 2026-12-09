@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Bu salon sistemi araması bulunamadı veya zaten sona erdi.",
   "sipSignIn.loggedInAs": "{name} olarak oturum açıldı.",
   "sipSignIn.continue": "Devam",
-  "sipSignIn.handingOver": "Salon sistemi oturum açıyor..."
+  "sipSignIn.handingOver": "Salon sistemi oturum açıyor...",
+  "sipSignOut.title": "Oturum kapatılıyor...",
+  "sipSignOut.done": "Oturumunuz kapatıldı. Bu sekmeyi kapatabilirsiniz."
 }

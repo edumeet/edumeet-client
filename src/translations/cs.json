@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Tento hovor systému sálu nebyl nalezen nebo již skončil.",
   "sipSignIn.loggedInAs": "Přihlášeno jako {name}.",
   "sipSignIn.continue": "Pokračovat",
-  "sipSignIn.handingOver": "Přihlašování systému sálu..."
+  "sipSignIn.handingOver": "Přihlašování systému sálu...",
+  "sipSignOut.title": "Odhlašování...",
+  "sipSignOut.done": "Jste odhlášeni. Tuto kartu můžete zavřít."
 }

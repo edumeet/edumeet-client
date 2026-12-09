@@ -245,13 +245,12 @@ export const signOutHere = (): AppThunk<Promise<void>> => async (
 	dispatch(updateLoginState());
 };
 
-export const logout = (): AppThunk<Promise<void>> => async (
+// Signs out on this page and returns the address that ends the session at the identity provider, if there is one.
+const signOutAndEndSessionAddress = (): AppThunk<Promise<string | undefined>> => async (
 	dispatch,
-	getState,
+	_getState,
 	{ managementService, config }
-): Promise<void> => {
-	logger.debug('logout()');
-
+): Promise<string | undefined> => {
 	const idToken = localStorage.getItem('oidcIdToken');
 
 	localStorage.removeItem('oidcIdToken');
@@ -274,7 +273,9 @@ export const logout = (): AppThunk<Promise<void>> => async (
 			options: { variant: 'error' }
 		}));
 
-		return logger.error('logout() | no tenant found');
+		logger.error('logout() | no tenant found');
+
+		return;
 	}
 
 	const params = new URLSearchParams({
@@ -283,7 +284,27 @@ export const logout = (): AppThunk<Promise<void>> => async (
 		id_token_hint: idToken,
 	});
 
-	window.open(`${config.managementUrl}/auth/logout?${params.toString()}`, 'logoutWindow');
+	return `${config.managementUrl}/auth/logout?${params.toString()}`;
+};
+
+export const logout = (): AppThunk<Promise<void>> => async (dispatch): Promise<void> => {
+	logger.debug('logout()');
+
+	const address = await dispatch(signOutAndEndSessionAddress());
+
+	if (address) window.open(address, 'logoutWindow');
+};
+
+// For a tab opened only to sign out: it goes to the identity provider itself, whose logout page closes it.
+// false when there is no session to end there.
+export const logoutInThisTab = (): AppThunk<Promise<boolean>> => async (dispatch): Promise<boolean> => {
+	logger.debug('logoutInThisTab()');
+
+	const address = await dispatch(signOutAndEndSessionAddress());
+
+	if (address) window.location.replace(address);
+
+	return Boolean(address);
 };
 
 export const lock = (): AppThunk<Promise<void>> => async (

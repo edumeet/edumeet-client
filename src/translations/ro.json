@@ -820,5 +820,7 @@
   "sipSignIn.notFound": "Acest apel al sistemului din sală nu a fost găsit sau s-a încheiat deja.",
   "sipSignIn.loggedInAs": "Autentificat ca {name}.",
   "sipSignIn.continue": "Continuă",
-  "sipSignIn.handingOver": "Se autentifică sistemul din sală..."
+  "sipSignIn.handingOver": "Se autentifică sistemul din sală...",
+  "sipSignOut.title": "Deconectare...",
+  "sipSignOut.done": "Te-ai deconectat. Poți închide această filă."
 }

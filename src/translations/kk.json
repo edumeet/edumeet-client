@@ -820,5 +820,7 @@
   "sipSignIn.notFound": null,
   "sipSignIn.loggedInAs": null,
   "sipSignIn.continue": null,
-  "sipSignIn.handingOver": null
+  "sipSignIn.handingOver": null,
+  "sipSignOut.title": null,
+  "sipSignOut.done": null
 }
