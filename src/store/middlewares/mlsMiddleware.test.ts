@@ -87,6 +87,8 @@ const makeProvider = (myPeerId: string) => {
 			return 'gi-founded';
 		}),
 		joinExternal: vi.fn(async (groupInfo: string) => {
+			if (groupInfo.startsWith('gi-junk')) throw new Error('unusable GroupInfo');
+
 			const others = groupInfo.startsWith('gi-two') ? [ { peerId: 'alice', leafIndex: 0 }, { peerId: 'bob', leafIndex: 1 } ] : [ { peerId: 'alice', leafIndex: 0 } ];
 			const target = Number(groupInfo.match(/@(\d+)$/)?.[1] ?? epoch);
 
@@ -283,11 +285,19 @@ describe('MLS middleware', () => {
 		expect(provider.epoch).toBe(6);
 		expect(service.applyEpochKeys).toHaveBeenCalledTimes(2);
 
-		signaling.answers.push({ role: 'joiner', epoch: 8, groupInfo: 'gi-two@8' }, { accepted: true, epoch: 9 });
+		// A commit it cannot apply is reported first; it resyncs only when the server keeps the epoch.
+		signaling.answers.push({ rolledBack: false, epoch: 7 }, { epoch: 7 }, { role: 'joiner', epoch: 7, groupInfo: 'gi-two@7' }, { accepted: true, epoch: 8 });
 		await signaling.deliver('mlsCommit', { fromPeerId: 'alice', epoch: 7, commit: 'stale' });
 		await flush();
 
-		expect(provider.epoch).toBe(9);
+		expect(requested(signaling).slice(-1)).toEqual([ 'mlsReject' ]);
+		expect(signaling.sendRequest).toHaveBeenLastCalledWith('mlsReject', { epoch: 7 });
+		expect(provider.epoch).toBe(6);
+
+		await vi.advanceTimersByTimeAsync(2100);
+
+		expect(requested(signaling).slice(-3)).toEqual([ 'mlsEpoch', 'mlsJoin', 'mlsCommit' ]);
+		expect(provider.epoch).toBe(8);
 		expect(service.applyEpochKeys).toHaveBeenCalledTimes(3);
 	});
 
@@ -994,5 +1004,52 @@ describe('MLS middleware', () => {
 
 		expect(signaling.sendRequest).not.toHaveBeenCalled();
 		expect(warnings(dispatch)).toBe(0);
+	});
+
+	it('stays where it is when its report gets a commit it cannot apply undone', async () => {
+		const { signaling, provider, join } = setup();
+
+		signaling.answers.push({ role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+		await join();
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ rolledBack: true, epoch: 1 });
+
+		await signaling.deliver('mlsCommit', { fromPeerId: 'mallory', epoch: 2, commit: 'stale' });
+		await vi.advanceTimersByTimeAsync(5000);
+
+		expect(requested(signaling)).toEqual([ 'mlsReject' ]);
+		expect(provider.epoch).toBe(1);
+	});
+
+	it('rejoins when the server undoes a commit it had applied, and carries on when it had not', async () => {
+		const { signaling, provider, join } = setup();
+
+		signaling.answers.push({ role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+		await join();
+		await signaling.deliver('mlsCommit', { fromPeerId: 'alice', epoch: 2, commit: 'update-2' });
+		signaling.sendRequest.mockClear();
+
+		await signaling.deliver('mlsRollback', { epoch: 2 });
+
+		expect(signaling.sendRequest).not.toHaveBeenCalled();
+
+		signaling.answers.push({ role: 'joiner', epoch: 1, groupInfo: 'gi-two@1' }, { accepted: true, epoch: 2 });
+		await signaling.deliver('mlsRollback', { epoch: 1 });
+		await flush();
+
+		expect(requested(signaling)).toEqual([ 'mlsJoin', 'mlsCommit' ]);
+		expect(provider.joinExternal).toHaveBeenLastCalledWith('gi-two@1');
+	});
+
+	it('asks again instead of leaving when the GroupInfo it is handed cannot be used', async () => {
+		const { signaling, provider, dispatch, join } = setup();
+
+		signaling.answers.push({ role: 'joiner', epoch: 1, groupInfo: 'gi-junk@1' }, { role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+		await join();
+		await vi.advanceTimersByTimeAsync(600);
+
+		expect(requested(signaling)).toEqual([ 'mlsJoin', 'mlsJoin', 'mlsCommit' ]);
+		expect(provider.joined).toBe(true);
+		expect(dispatch).not.toHaveBeenCalledWith(roomActions.setState('left'));
 	});
 });

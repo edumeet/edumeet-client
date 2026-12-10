@@ -95,6 +95,8 @@ export class MlsKeyProvider {
 	readonly #pins = new Map<string, string>();
 	// Leaf index -> the identity a relayed commit put there and the server-stamped peer that sent
 	// that commit. The identity is whatever the sending client wrote; the stamp is the server's.
+	// The record is this member's own: one that joined later has none for the leaves before it, so
+	// such a leaf goes with its sender only while a member who saw it arrive is still in the group.
 	readonly #broughtBy = new Map<number, { peerId: string; by: string }>();
 
 	// A member's signature key changed under a peer id we had already seen. Peer ids are not reused

@@ -22,6 +22,7 @@ const FALLBACK_STAGGER_CAP = 20;
 const EPOCH_CHECK_THROTTLE_MS = 2000;
 const REMOVAL_RETRY_MAX_MS = 30000;
 const REMOVAL_WARNING_MS = 60000;
+const REJECT_GRACE_MS = 2000;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -249,7 +250,9 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 			if (info.role !== 'joiner' || !info.groupInfo) throw new Error(`unexpected join answer ${JSON.stringify(info)}`);
 
-			const pending = await provider.joinExternal(info.groupInfo);
+			const pending = await joinFrom(provider, info.groupInfo);
+
+			if (!pending) continue;
 
 			if (!joinedAtStart && provider.joined) {
 				logger.debug('joined from a Welcome while preparing a commit, discarding it');
@@ -280,6 +283,10 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 		lastEpochCheck = now;
 
+		await catchUp(dispatch, myPeerId);
+	};
+
+	const catchUp = async (dispatch: AppDispatch, myPeerId: string): Promise<void> => {
 		await inbox;
 
 		const provider = mls();
@@ -296,6 +303,38 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		}
 
 		await e2eeService.applyEpochKeys();
+	};
+
+	// A GroupInfo that no client can use came with a commit the members report, and the server undoes
+	// both; until it has, a GroupInfo that fails is a reason to ask again rather than to leave.
+	const joinFrom = async (provider: MlsKeyProvider, groupInfo: string): Promise<PendingCommit | undefined> => {
+		try {
+			return await provider.joinExternal(groupInfo);
+		} catch (error) {
+			logger.warn('the GroupInfo could not be used, asking again [error:%o]', error);
+			await sleep(500);
+
+			return undefined;
+		}
+	};
+
+	// A commit this member cannot apply is reported, and the server undoes it once more than half of
+	// the other members have. Only if it stands does this member resync, so one participant's broken
+	// commit does not send everyone to a GroupInfo that may be broken as well.
+	const reportUnusable = async (dispatch: AppDispatch, myPeerId: string, epoch: number): Promise<void> => {
+		let answer: { rolledBack?: boolean } | undefined;
+
+		try {
+			answer = await signalingService.sendRequest('mlsReject', { epoch });
+		} catch (error) {
+			logger.warn('reporting a commit failed [error:%o]', error);
+		}
+
+		if (answer?.rolledBack) return;
+
+		setTimeout(() => {
+			catchUp(dispatch, myPeerId).catch((error) => logger.error('catching up with the group failed [error:%o]', error));
+		}, REJECT_GRACE_MS);
 	};
 
 	// We fell out of step with the group, most likely a commit we could not apply. Rejoining from the
@@ -317,7 +356,9 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 						continue;
 					}
 
-					if (await offer(provider, await provider.joinExternal(info.groupInfo))) {
+					const pending = await joinFrom(provider, info.groupInfo);
+
+					if (pending && await offer(provider, pending)) {
 						logger.debug('resynced with the group [epoch:%d]', provider.epoch);
 						await synced(dispatch, myPeerId);
 
@@ -470,13 +511,31 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 								try {
 									await current.applyCommit(commit, fromPeerId);
 								} catch (error) {
-									logger.warn('could not apply a commit, resyncing [from:%s, epoch:%s, error:%o]', fromPeerId, String(epoch), error);
-									await resync(dispatch, myPeerId);
+									logger.warn('could not apply a commit, reporting it [from:%s, epoch:%s, error:%o]', fromPeerId, String(epoch), error);
+									void reportUnusable(dispatch, myPeerId, target);
 
 									return;
 								}
 
 								await synced(dispatch, myPeerId);
+
+								break;
+							}
+
+							// The server undid the commit that made the epoch after this one. A member that had
+							// applied it is ahead of the group now and rejoins; the others carry on.
+							case 'mlsRollback': {
+								const { epoch } = notification.data;
+
+								if (joining) await joining;
+								if (resyncing) await resyncing;
+
+								const current = mls();
+
+								if (!current?.joined || !Number.isInteger(epoch) || current.epoch <= epoch) return;
+
+								logger.warn('a commit was undone, resyncing [ours:%d, back to:%d]', current.epoch, epoch);
+								await resync(dispatch, myPeerId);
 
 								break;
 							}
