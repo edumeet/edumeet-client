@@ -24,6 +24,7 @@ import RecoverRecording from './components/recoverrecordingdialog/RecoverRecordi
 import { useWakeLock } from './utils/useWakeLock';
 import { useDocumentStatus } from './utils/documentStatus';
 import { useBotStatusHook } from './utils/botStatusHook';
+import PipView from './components/pipview/PipView';
 
 type AppParams = {
 	id: string;
@@ -53,6 +54,7 @@ const App = (): React.JSX.Element => {
 	const id = (useParams<AppParams>() as AppParams).id.toLowerCase();
 	const hasFilesharingPermission = usePermissionSelector(permissions.SHARE_FILE);
 	const headless = useAppSelector((state) => state.room.headless);
+	const pip = useAppSelector((state) => state.nativeApp.pip);
 
 	useWakeLock(roomState === 'joined' || roomState === 'lobby');
 	useDocumentStatus();
@@ -166,6 +168,7 @@ const App = (): React.JSX.Element => {
 			</SnackbarProvider>
 			<VideoBackgroundDialog />
 			{ !headless && <RecoverRecording notify /> }
+			{ pip && <PipView /> }
 		</>
 	);
 };

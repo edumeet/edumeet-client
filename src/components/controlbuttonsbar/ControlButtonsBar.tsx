@@ -1,4 +1,4 @@
-import { useAppDispatch, useAppSelector, usePermissionSelector } from '../../store/hooks';
+import { useAppDispatch, useAppSelector, useDeviceSelector, usePermissionSelector } from '../../store/hooks';
 import { permissions } from '../../utils/roles';
 import { uiActions } from '../../store/slices/uiSlice';
 import MediaControls from '../../components/mediacontrols/MediaControls';
@@ -25,6 +25,10 @@ import { botJobMenuEntries } from '../../utils/botJobs';
 import edumeetConfig from '../../utils/edumeetConfig';
 import Drawing from '../menuitems/Drawing';
 import MoreButton from '../controlbuttons/MoreButton';
+import SwitchCameraButton from '../controlbuttons/SwitchCameraButton';
+import Invite from '../menuitems/Invite';
+import Minimize from '../menuitems/Minimize';
+import Help from '../menuitems/Help';
 
 interface ContainerProps {
 	height: string;
@@ -40,6 +44,8 @@ const Container = styled(Box)<ContainerProps>(({ height, width }) => ({
 const ControlButtonsBar = (): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const isMobile = useAppSelector(isMobileSelector);
+	const canSwitchCamera = useDeviceSelector('videoinput').length > 1;
+	const inApp = useAppSelector((state) => state.nativeApp.inApp);
 	const chatEnabled = useAppSelector((state) => state.room.chatEnabled);
 	const filesharingEnabled = useAppSelector((state) => state.room.filesharingEnabled);
 	const localRecordingEnabled = useAppSelector((state) => state.room.localRecordingEnabled);
@@ -94,6 +100,7 @@ const ControlButtonsBar = (): React.JSX.Element => {
 				fullsize={ false }
 			>
 				<MicButton offColor='error' toolTipLocation='bottom' />
+				{ isMobile && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
 				<WebcamButton offColor='error' toolTipLocation='bottom' />
 				{ !isMobile && <ScreenshareButton toolTipLocation='bottom' /> }
 				{ !isMobile && (raiseHandEnabled || reactionsEnabled) && <RaiseHandButton toolTipLocation='bottom' /> }
@@ -140,6 +147,8 @@ const ControlButtonsBar = (): React.JSX.Element => {
 				anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
 				transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
 			>
+				{ inApp && <Invite onClick={handleMoreClose} /> }
+				{ inApp && <Minimize onClick={handleMoreClose} /> }
 				<ExtraVideo onClick={handleMoreClose} />
 				{ /* <ExtraAudio onClick={handleMoreClose} /> */ }
 				{ filesharingEnabled && <Filesharing onClick={handleMoreClose} /> }
@@ -150,6 +159,7 @@ const ControlButtonsBar = (): React.JSX.Element => {
 					<BotJob key={type} type={type} onClick={handleMoreClose} />
 				)) }
 				{ !isMobile && <Drawing onClick={handleMoreClose} /> }
+				{ isMobile && <Help onClick={handleMoreClose} /> }
 			</FloatingMenu>
 		</>
 	);

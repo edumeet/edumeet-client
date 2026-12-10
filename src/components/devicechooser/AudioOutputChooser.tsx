@@ -13,6 +13,7 @@ const AudioOutputChooser = (): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const audioDevices = useDeviceSelector('audiooutput');
 	const audioInProgress = useAppSelector((state) => state.me.audioInProgress);
+	const inApp = useAppSelector((state) => state.nativeApp.inApp);
 	const audioOutputDevice = useAppSelector(
 		(state) => state.settings.selectedAudioOutputDevice
 	);
@@ -27,7 +28,7 @@ const AudioOutputChooser = (): React.JSX.Element => {
 
 	return (
 		<>
-			{audioDevices.length > 1 && (
+			{!inApp && audioDevices.length > 1 && (
 				<ChooserDiv>
 					<DeviceChooser
 						value={selectedDevice ?? ''}
@@ -41,7 +42,7 @@ const AudioOutputChooser = (): React.JSX.Element => {
 					/>
 				</ChooserDiv>
 			)}
-			{audioDevices.length == 1 && (
+			{!inApp && audioDevices.length == 1 && (
 				<TestAudioOutputButton />
 			)}
 

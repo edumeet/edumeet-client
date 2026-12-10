@@ -21,6 +21,7 @@ import FloatingMenu from '../floatingmenu/FloatingMenu';
 import { Box } from '@mui/material';
 import AudioInputList from '../devicechooser/AudioInputList';
 import SettingsBadge from '../settingsbadge/SettingsBadge';
+import { sendToApp } from '../../utils/nativeApp';
 
 const Container = styled(Box)(() => ({
 	position: 'relative',
@@ -38,6 +39,8 @@ const MicButton = (props: ControlButtonProps): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const micEnabled = useAppSelector((state) => state.me.micEnabled);
 	const audioMuted = useAppSelector((state) => state.me.audioMuted);
+	const inApp = useAppSelector((state) => state.nativeApp.inApp);
+	const canSwitchAudioRoute = useAppSelector((state) => state.nativeApp.audioRoutes.length > 1);
 	const hasAudioPermission = usePermissionSelector(permissions.SHARE_AUDIO);
 	const { canSendMic, audioInProgress } = useAppSelector((state) => state.me);
 
@@ -47,13 +50,15 @@ const MicButton = (props: ControlButtonProps): React.JSX.Element => {
 	const [ micMoreAnchorEl, setMicMoreAnchorEl ] = useState<HTMLElement | null>();
 	const isMicMoreOpen = Boolean(micMoreAnchorEl);
 
+	// In a native app the system routes the audio, so the arrow opens the app's audio sheet.
 	const handleOpenSelect = (event: React.MouseEvent<HTMLSpanElement, MouseEvent>) => {
 		event.stopPropagation();
-		setMicMoreAnchorEl(anchorRef.current);
+		if (inApp) sendToApp({ type: 'openAudioRoutes' });
+		else setMicMoreAnchorEl(anchorRef.current);
 	};
 
 	const handleTouchStart = () => {
-		if (!anchorRef.current) return;
+		if (!anchorRef.current || inApp) return;
 
 		timeout.current = setTimeout(() => {
 			setMicMoreAnchorEl(anchorRef.current);
@@ -102,9 +107,9 @@ const MicButton = (props: ControlButtonProps): React.JSX.Element => {
 				<MicStateIcon micState={micState} />
 			</ControlButton>
 
-			<SettingsBadge
+			{ (!inApp || canSwitchAudioRoute) && <SettingsBadge
 				color='primary'
-				onClick={(event) => handleOpenSelect(event)} />
+				onClick={(event) => handleOpenSelect(event)} /> }
 
 			<Box
 				ref={anchorRef}

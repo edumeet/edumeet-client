@@ -822,5 +822,8 @@
 	"sipSignIn.continue": "Continue",
 	"sipSignIn.handingOver": "Signing in the room system...",
 	"sipSignOut.title": "Logging out...",
-	"sipSignOut.done": "You are logged out. You can close this tab."
+	"sipSignOut.done": "You are logged out. You can close this tab.",
+	"label.switchCamera": "Switch camera",
+	"label.inviteToMeeting": "Invite to the meeting",
+	"label.minimize": "Minimize"
 }

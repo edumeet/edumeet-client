@@ -822,5 +822,8 @@
 	"sipSignIn.continue": null,
 	"sipSignIn.handingOver": null,
 	"sipSignOut.title": null,
-	"sipSignOut.done": null
+	"sipSignOut.done": null,
+	"label.switchCamera": null,
+	"label.inviteToMeeting": null,
+	"label.minimize": null
 }

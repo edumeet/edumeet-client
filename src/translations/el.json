@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Συνέχεια",
   "sipSignIn.handingOver": "Σύνδεση του συστήματος της αίθουσας...",
   "sipSignOut.title": "Αποσύνδεση...",
-  "sipSignOut.done": "Αποσυνδεθήκατε. Μπορείτε να κλείσετε αυτή την καρτέλα."
+  "sipSignOut.done": "Αποσυνδεθήκατε. Μπορείτε να κλείσετε αυτή την καρτέλα.",
+  "label.switchCamera": "Εναλλαγή κάμερας",
+  "label.inviteToMeeting": "Πρόσκληση στη σύσκεψη",
+  "label.minimize": "Ελαχιστοποίηση"
 }

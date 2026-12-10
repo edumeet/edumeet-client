@@ -5,9 +5,8 @@ import {
 	activeSpeakerIdSelector,
 	audioPermissionSelector,
 	lockPermissionSelector,
-	videoPermissionSelector,
 } from '../selectors';
-import { pauseMic, resumeMic, stopWebcam, updateMic, updateWebcam } from './mediaActions';
+import { pauseMic, resumeMic, toggleMic, toggleWebcam } from './mediaActions';
 import { sendBotSpeaker } from './botJobActions';
 import { uiActions } from '../slices/uiSlice';
 import { lock, unlock, updateLoginState } from './permissionsActions';
@@ -119,40 +118,13 @@ export const startListeners = (): AppThunk<Promise<void>> => async (
 
 		switch (key) {
 			case 'm': {
-				const { audioInProgress, micEnabled, audioMuted, canSendMic } = getState().me;
-
-				if (audioInProgress) return;
-
-				const hasAudioPermission = audioPermissionSelector(getState());
-
-				if (!hasAudioPermission || !canSendMic) return;
-
-				if (!micEnabled) {
-					dispatch(updateMic());
-				} else if (audioMuted) {
-					dispatch(resumeMic());
-				} else {
-					dispatch(pauseMic());
-				}
+				dispatch(toggleMic());
 
 				break;
 			}
 
 			case 'v': {
-				const videoInProgress = getState().me.videoInProgress;
-
-				if (videoInProgress) return;
-
-				const hasVideoPermission = videoPermissionSelector(getState());
-				const canSendWebcam = getState().me.canSendWebcam;
-
-				if (!hasVideoPermission || !canSendWebcam) return;
-
-				if (getState().me.webcamEnabled) {
-					dispatch(stopWebcam());
-				} else {
-					dispatch(updateWebcam());
-				}
+				dispatch(toggleWebcam());
 
 				break;
 			}

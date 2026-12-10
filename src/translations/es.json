@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Continuar",
   "sipSignIn.handingOver": "Iniciando sesión en el sistema de sala...",
   "sipSignOut.title": "Cerrando sesión...",
-  "sipSignOut.done": "Ha cerrado la sesión. Puede cerrar esta pestaña."
+  "sipSignOut.done": "Ha cerrado la sesión. Puede cerrar esta pestaña.",
+  "label.switchCamera": "Cambiar cámara",
+  "label.inviteToMeeting": "Invitar a la reunión",
+  "label.minimize": "Minimizar"
 }

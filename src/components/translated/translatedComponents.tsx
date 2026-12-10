@@ -957,6 +957,21 @@ export const iosAudioOutputHintLabel = (): string => intl.formatMessage({
 	defaultMessage: 'To change the speaker, use Control Center.'
 });
 
+export const switchCameraLabel = (): string => intl.formatMessage({
+	id: 'label.switchCamera',
+	defaultMessage: 'Switch camera'
+});
+
+export const inviteToMeetingLabel = (): string => intl.formatMessage({
+	id: 'label.inviteToMeeting',
+	defaultMessage: 'Invite to the meeting'
+});
+
+export const minimizeLabel = (): string => intl.formatMessage({
+	id: 'label.minimize',
+	defaultMessage: 'Minimize'
+});
+
 export const noAudioOutputDevicesLabel = (): string => intl.formatMessage({
 	id: 'settings.cantSelectAudioOutput',
 	defaultMessage: 'Unable to select audio output device'

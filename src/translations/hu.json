@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Tovább",
   "sipSignIn.handingOver": "A termi rendszer bejelentkezése...",
   "sipSignOut.title": "Kijelentkezés...",
-  "sipSignOut.done": "Kijelentkezett. Bezárhatja ezt a lapot."
+  "sipSignOut.done": "Kijelentkezett. Bezárhatja ezt a lapot.",
+  "label.switchCamera": "Kamera váltása",
+  "label.inviteToMeeting": "Meghívás az értekezletre",
+  "label.minimize": "Kis méret"
 }

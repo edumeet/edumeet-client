@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Dalej",
   "sipSignIn.handingOver": "Logowanie systemu w sali...",
   "sipSignOut.title": "Wylogowywanie...",
-  "sipSignOut.done": "Wylogowano. Możesz zamknąć tę kartę."
+  "sipSignOut.done": "Wylogowano. Możesz zamknąć tę kartę.",
+  "label.switchCamera": "Przełącz kamerę",
+  "label.inviteToMeeting": "Zaproś do spotkania",
+  "label.minimize": "Minimalizuj"
 }

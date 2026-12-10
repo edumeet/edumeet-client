@@ -40,6 +40,13 @@ export const meetingTokenFromUrl = (href: string): string | undefined =>
 export const roomPathWithMeetingToken = (roomName: string, meetingToken?: string): string =>
 	(meetingToken ? `/${roomName}?meetingToken=${encodeURIComponent(meetingToken)}` : `/${roomName}`);
 
+// Meetings-only rooms need the token; the rest of the address (display name and the like) stays out.
+export const inviteUrl = (href: string, meetingToken?: string): string => {
+	const { origin, pathname } = new URL(href);
+
+	return `${origin}${roomPathWithMeetingToken(pathname.slice(1), meetingToken)}`;
+};
+
 export const meetingJoinPath = (meeting: Meeting): string =>
 	roomPathWithMeetingToken(meeting.room?.name ?? '', meeting.room?.meetingsOnly ? meeting.meetingToken : undefined);
 
