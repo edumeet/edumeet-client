@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Continuer",
   "sipSignIn.handingOver": "Connexion du système de salle...",
   "sipSignOut.title": "Déconnexion...",
-  "sipSignOut.done": "Vous êtes déconnecté. Vous pouvez fermer cet onglet."
+  "sipSignOut.done": "Vous êtes déconnecté. Vous pouvez fermer cet onglet.",
+  "label.switchCamera": "Changer de caméra",
+  "label.inviteToMeeting": "Inviter à la réunion",
+  "label.minimize": "Réduire"
 }

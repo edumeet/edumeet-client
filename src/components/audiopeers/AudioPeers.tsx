@@ -10,6 +10,7 @@ const logger = new Logger('AudioPeers');
 const AudioPeers = (): React.JSX.Element => {
 	const micConsumers = useAppSelector(audioConsumerSelector);
 	const deviceId = useAppSelector((state) => state.settings.selectedAudioOutputDevice);
+	const held = useAppSelector((state) => state.nativeApp.held);
 	const played = useRef<Set<string>>(new Set());
 
 	played.current = playedAudioConsumerIds(micConsumers, played.current);
@@ -29,7 +30,7 @@ const AudioPeers = (): React.JSX.Element => {
 
 	return (
 		<div>
-			{ micConsumers.map((consumer) => (
+			{ !held && micConsumers.map((consumer) => (
 				played.current.has(consumer.id) && <AudioView
 					key={consumer.id}
 					consumer={consumer}

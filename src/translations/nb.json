@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Fortsett",
   "sipSignIn.handingOver": "Romsystemet logges inn...",
   "sipSignOut.title": "Logger ut...",
-  "sipSignOut.done": "Du er logget ut. Du kan lukke denne fanen."
+  "sipSignOut.done": "Du er logget ut. Du kan lukke denne fanen.",
+  "label.switchCamera": "Bytt kamera",
+  "label.inviteToMeeting": "Inviter til møtet",
+  "label.minimize": "Minimer"
 }

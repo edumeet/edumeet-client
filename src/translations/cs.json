@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Pokračovat",
   "sipSignIn.handingOver": "Přihlašování systému sálu...",
   "sipSignOut.title": "Odhlašování...",
-  "sipSignOut.done": "Jste odhlášeni. Tuto kartu můžete zavřít."
+  "sipSignOut.done": "Jste odhlášeni. Tuto kartu můžete zavřít.",
+  "label.switchCamera": "Přepnout kameru",
+  "label.inviteToMeeting": "Pozvat na schůzku",
+  "label.minimize": "Minimalizovat"
 }

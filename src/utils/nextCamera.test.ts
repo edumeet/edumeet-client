@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { nextCamera } from './nextCamera';
+
+const camera = (deviceId: string, label: string) => ({ deviceId, label, kind: 'videoinput', groupId: '' }) as MediaDeviceInfo;
+
+describe('nextCamera', () => {
+	it('alternates front and back and skips extra back lenses', () => {
+		const cameras = [
+			camera('f', 'Front Camera'),
+			camera('b1', 'Back Camera'),
+			camera('b2', 'Back Ultra Wide Camera'),
+			camera('b3', 'Back Telephoto Camera')
+		];
+
+		expect(nextCamera(cameras, 'f')?.deviceId).toBe('b1');
+		expect(nextCamera(cameras, 'b2')?.deviceId).toBe('f');
+		expect(nextCamera(cameras, 'b3')?.deviceId).toBe('f');
+	});
+
+	it('understands Android labels', () => {
+		const cameras = [ camera('0', 'camera2 0, facing back'), camera('1', 'camera2 1, facing front') ];
+
+		expect(nextCamera(cameras, '0')?.deviceId).toBe('1');
+		expect(nextCamera(cameras, '1')?.deviceId).toBe('0');
+	});
+
+	it('cycles when the labels say nothing about facing', () => {
+		const cameras = [ camera('a', 'USB camera'), camera('b', 'Capture card'), camera('c', '') ];
+
+		expect(nextCamera(cameras, 'a')?.deviceId).toBe('b');
+		expect(nextCamera(cameras, 'c')?.deviceId).toBe('a');
+		expect(nextCamera(cameras, 'unknown')?.deviceId).toBe('b');
+	});
+
+	it('needs two cameras', () => {
+		expect(nextCamera([ camera('a', 'Front') ], 'a')).toBeUndefined();
+		expect(nextCamera([], undefined)).toBeUndefined();
+	});
+});

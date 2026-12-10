@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Continuă",
   "sipSignIn.handingOver": "Se autentifică sistemul din sală...",
   "sipSignOut.title": "Deconectare...",
-  "sipSignOut.done": "Te-ai deconectat. Poți închide această filă."
+  "sipSignOut.done": "Te-ai deconectat. Poți închide această filă.",
+  "label.switchCamera": "Schimbă camera",
+  "label.inviteToMeeting": "Invită la întâlnire",
+  "label.minimize": "Minimizează"
 }

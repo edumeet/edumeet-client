@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Continua",
   "sipSignIn.handingOver": "Accesso del sistema della sala in corso...",
   "sipSignOut.title": "Disconnessione...",
-  "sipSignOut.done": "Sei disconnesso. Puoi chiudere questa scheda."
+  "sipSignOut.done": "Sei disconnesso. Puoi chiudere questa scheda.",
+  "label.switchCamera": "Cambia fotocamera",
+  "label.inviteToMeeting": "Invita alla riunione",
+  "label.minimize": "Riduci a icona"
 }

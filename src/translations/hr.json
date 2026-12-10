@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Nastavi",
   "sipSignIn.handingOver": "Prijava sustava dvorane...",
   "sipSignOut.title": "Odjava...",
-  "sipSignOut.done": "Odjavljeni ste. Možete zatvoriti ovu karticu."
+  "sipSignOut.done": "Odjavljeni ste. Možete zatvoriti ovu karticu.",
+  "label.switchCamera": "Promijeni kameru",
+  "label.inviteToMeeting": "Pozovi na sastanak",
+  "label.minimize": "Smanji"
 }

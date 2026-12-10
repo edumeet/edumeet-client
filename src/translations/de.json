@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Weiter",
   "sipSignIn.handingOver": "Das Raumsystem wird angemeldet...",
   "sipSignOut.title": "Abmelden...",
-  "sipSignOut.done": "Sie sind abgemeldet. Sie können diesen Tab schließen."
+  "sipSignOut.done": "Sie sind abgemeldet. Sie können diesen Tab schließen.",
+  "label.switchCamera": "Kamera wechseln",
+  "label.inviteToMeeting": "Zum Meeting einladen",
+  "label.minimize": "Minimieren"
 }

@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Devam",
   "sipSignIn.handingOver": "Salon sistemi oturum açıyor...",
   "sipSignOut.title": "Oturum kapatılıyor...",
-  "sipSignOut.done": "Oturumunuz kapatıldı. Bu sekmeyi kapatabilirsiniz."
+  "sipSignOut.done": "Oturumunuz kapatıldı. Bu sekmeyi kapatabilirsiniz.",
+  "label.switchCamera": "Kamerayı değiştir",
+  "label.inviteToMeeting": "Toplantıya davet et",
+  "label.minimize": "Küçült"
 }

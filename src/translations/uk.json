@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Продовжити",
   "sipSignIn.handingOver": "Вхід системи зали...",
   "sipSignOut.title": "Вихід...",
-  "sipSignOut.done": "Ви вийшли. Цю вкладку можна закрити."
+  "sipSignOut.done": "Ви вийшли. Цю вкладку можна закрити.",
+  "label.switchCamera": "Перемкнути камеру",
+  "label.inviteToMeeting": "Запросити на зустріч",
+  "label.minimize": "Згорнути"
 }

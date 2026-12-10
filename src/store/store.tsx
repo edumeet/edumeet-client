@@ -31,6 +31,7 @@ import createNotificationMiddleware from './middlewares/notificationMiddleware';
 import createCountdownTimerMiddleware from './middlewares/countdownTimerMiddleware';
 import createDrawingMiddleware from './middlewares/drawingMiddleware';
 import createMlsMiddleware from './middlewares/mlsMiddleware';
+import createNativeAppMiddleware from './middlewares/nativeAppMiddleware';
 import roomSlice from './slices/roomSlice';
 import botJobsSlice from './slices/botJobsSlice';
 import meSlice from './slices/meSlice';
@@ -52,6 +53,7 @@ import { FileService } from '../services/fileService';
 import roomSessionsSlice from './slices/roomSessionsSlice';
 import e2eeSlice from './slices/e2eeSlice';
 import directMessagesSlice from './slices/directMessagesSlice';
+import nativeAppSlice from './slices/nativeAppSlice';
 import type { Application } from '@feathersjs/feathers/lib';
 import { EffectsService } from '../services/effectsService';
 import { ClientMonitor } from '@observertc/client-monitor-js';
@@ -138,6 +140,7 @@ const reducer = combineReducers({
 	notifications: notificationsSlice.reducer,
 	lobbyPeers: lobbyPeersSlice.reducer,
 	me: meSlice.reducer,
+	nativeApp: nativeAppSlice.reducer,
 	peers: peersSlice.reducer,
 	permissions: permissionsSlice.reducer,
 	management: managementSlice.reducer,
@@ -175,6 +178,7 @@ export const store = configureStore({
 			createCountdownTimerMiddleware(middlewareOptions),
 			createDrawingMiddleware(middlewareOptions),
 			createMlsMiddleware(middlewareOptions),
+			createNativeAppMiddleware(),
 			...(edumeetConfig.reduxLoggingEnabled ? [ createLogger({
 				duration: true,
 				timestamp: false,

@@ -822,5 +822,8 @@
   "sipSignIn.continue": "Fortsæt",
   "sipSignIn.handingOver": "Lokalesystemet logges ind...",
   "sipSignOut.title": "Logger ud...",
-  "sipSignOut.done": "Du er logget ud. Du kan lukke denne fane."
+  "sipSignOut.done": "Du er logget ud. Du kan lukke denne fane.",
+  "label.switchCamera": "Skift kamera",
+  "label.inviteToMeeting": "Inviter til mødet",
+  "label.minimize": "Minimer"
 }

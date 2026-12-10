@@ -5,6 +5,7 @@ import { settingsActions } from '../slices/settingsSlice';
 import { AppThunk } from '../store';
 import { roomActions } from '../slices/roomSlice';
 import { Logger } from '../../utils/Logger';
+import { nextCamera } from '../../utils/nextCamera';
 import { ImageKeys } from '../../services/clientImageService';
 import { notificationsActions } from '../slices/notificationsSlice';
 // The room server rejects a produce request for a source the peer's role is not
@@ -714,6 +715,37 @@ export const resumeMic = (): AppThunk<void> => (
 
 	mediaService.mediaSenders['mic'].resume();
 	dispatch(meActions.setAudioMuted(false));
+};
+
+export const toggleMic = (): AppThunk<void> => (dispatch, getState) => {
+	const { audioInProgress, micEnabled, audioMuted, canSendMic } = getState().me;
+
+	if (audioInProgress || !audioPermissionSelector(getState()) || !canSendMic) return;
+	if (getState().nativeApp.held && (!micEnabled || audioMuted)) return;
+
+	if (!micEnabled) dispatch(updateMic());
+	else if (audioMuted) dispatch(resumeMic());
+	else dispatch(pauseMic());
+};
+
+export const toggleWebcam = (): AppThunk<void> => (dispatch, getState) => {
+	const { videoInProgress, canSendWebcam, webcamEnabled } = getState().me;
+
+	if (videoInProgress || !videoPermissionSelector(getState()) || !canSendWebcam) return;
+
+	if (webcamEnabled) dispatch(stopWebcam());
+	else dispatch(updateWebcam());
+};
+
+export const switchCamera = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+	const { devices, videoInProgress, webcamEnabled } = getState().me;
+	const next = nextCamera(devices.filter((device) => device.kind === 'videoinput'), getState().settings.selectedVideoDevice);
+
+	if (!webcamEnabled || videoInProgress || !next) return;
+
+	// Many phones cannot open a second camera while the first one is still open.
+	dispatch(stopWebcam());
+	await dispatch(updateWebcam({ newDeviceId: next.deviceId }));
 };
 
 /**

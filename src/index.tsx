@@ -18,6 +18,7 @@ import { rtlCache } from './utils/rtl';
 import { setLocale } from './store/actions/localeActions';
 import { listenForLocaleRequests } from './utils/localeRequest';
 import { createAutomationApi } from './utils/automationApi';
+import { listenToApp } from './utils/nativeApp';
 import { CssBaseline } from '@mui/material';
 import { Logger } from './utils/Logger';
 import { SnackbarProvider } from 'notistack';
@@ -79,6 +80,7 @@ logger.debug('Starting app [baseUrl:%s]', basename);
 document.title = edumeetConfig.title || 'edumeet';
 
 window.edumeetAutomation = createAutomationApi(store);
+listenToApp(store.dispatch, store.getState);
 
 const router = createBrowserRouter(
 	createRoutesFromElements(
