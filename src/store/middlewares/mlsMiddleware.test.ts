@@ -287,11 +287,11 @@ describe('MLS middleware', () => {
 
 		// A commit it cannot apply is reported first; it resyncs only when the server keeps the epoch.
 		signaling.answers.push({ rolledBack: false, epoch: 7 }, { epoch: 7 }, { role: 'joiner', epoch: 7, groupInfo: 'gi-two@7' }, { accepted: true, epoch: 8 });
-		await signaling.deliver('mlsCommit', { fromPeerId: 'alice', epoch: 7, commit: 'stale' });
+		await signaling.deliver('mlsCommit', { fromPeerId: 'alice', epoch: 7, seq: 70, commit: 'stale' });
 		await flush();
 
 		expect(requested(signaling).slice(-1)).toEqual([ 'mlsReject' ]);
-		expect(signaling.sendRequest).toHaveBeenLastCalledWith('mlsReject', { epoch: 7 });
+		expect(signaling.sendRequest).toHaveBeenLastCalledWith('mlsReject', { epoch: 7, seq: 70 });
 		expect(provider.epoch).toBe(6);
 
 		await vi.advanceTimersByTimeAsync(2100);
@@ -1067,5 +1067,45 @@ describe('MLS middleware', () => {
 
 		expect(requested(signaling)).toEqual([ 'mlsReject' ]);
 		expect(provider.epoch).toBe(1);
+	});
+
+	it('waits for the server instead of rejoining when a commit built on one it reported arrives', async () => {
+		const { signaling, provider, join } = setup();
+
+		signaling.answers.push({ role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+		await join();
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ rolledBack: false, epoch: 2 });
+
+		await signaling.deliver('mlsCommit', { fromPeerId: 'mallory', epoch: 2, seq: 5, commit: 'stale' });
+		await signaling.deliver('mlsCommit', { fromPeerId: 'mallory', epoch: 3, seq: 6, commit: 'update-3' });
+
+		expect(requested(signaling)).toEqual([ 'mlsReject' ]);
+		expect(signaling.sendRequest).toHaveBeenLastCalledWith('mlsReject', { epoch: 2, seq: 5 });
+
+		await signaling.deliver('mlsRollback', { epoch: 1 });
+		await vi.advanceTimersByTimeAsync(5000);
+
+		expect(requested(signaling)).toEqual([ 'mlsReject' ]);
+		expect(provider.epoch).toBe(1);
+	});
+
+	it('rejoins after the grace when the server keeps both the reported commit and the one built on it', async () => {
+		const { signaling, provider, join } = setup();
+
+		signaling.answers.push({ role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+		await join();
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ rolledBack: false, epoch: 2 }, { epoch: 3 }, { role: 'joiner', epoch: 3, groupInfo: 'gi-two@3' }, { accepted: true, epoch: 4 });
+
+		await signaling.deliver('mlsCommit', { fromPeerId: 'mallory', epoch: 2, seq: 5, commit: 'stale' });
+		await signaling.deliver('mlsCommit', { fromPeerId: 'mallory', epoch: 3, seq: 6, commit: 'update-3' });
+
+		expect(requested(signaling)).toEqual([ 'mlsReject' ]);
+
+		await vi.advanceTimersByTimeAsync(2100);
+
+		expect(requested(signaling)).toEqual([ 'mlsReject', 'mlsEpoch', 'mlsJoin', 'mlsCommit' ]);
+		expect(provider.epoch).toBe(4);
 	});
 });

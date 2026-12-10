@@ -39,6 +39,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 	let warningTimer: ReturnType<typeof setTimeout> | undefined;
 	let warned = false;
 	let rejectCheckTimer: ReturnType<typeof setTimeout> | undefined;
+	let reportPending = false;
 	let joining: Promise<void> | undefined;
 	let resyncing: Promise<void> | undefined;
 	let handlersWired = false;
@@ -322,21 +323,28 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 	// A commit this member cannot apply is reported, and the server undoes it once more than half of
 	// the other members have. Only if it stands does this member resync, so one participant's broken
 	// commit does not send everyone to a GroupInfo that may be broken as well.
-	const reportUnusable = async (dispatch: AppDispatch, myPeerId: string, epoch: number): Promise<void> => {
+	const reportUnusable = async (dispatch: AppDispatch, myPeerId: string, epoch: number, seq: unknown): Promise<void> => {
 		let answer: { rolledBack?: boolean } | undefined;
 
+		reportPending = true;
+
 		try {
-			answer = await signalingService.sendRequest('mlsReject', { epoch });
+			answer = await signalingService.sendRequest('mlsReject', { epoch, seq });
 		} catch (error) {
 			logger.warn('reporting a commit failed [error:%o]', error);
 		}
 
-		if (answer?.rolledBack) return;
+		if (answer?.rolledBack) {
+			reportPending = false;
+
+			return;
+		}
 
 		if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
 
 		rejectCheckTimer = setTimeout(() => {
 			rejectCheckTimer = undefined;
+			reportPending = false;
 			catchUp(dispatch, myPeerId).catch((error) => logger.error('catching up with the group failed [error:%o]', error));
 		}, REJECT_GRACE_MS);
 	};
@@ -486,7 +494,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 						switch (notification.method) {
 							case 'mlsCommit': {
-								const { fromPeerId, epoch, commit } = notification.data;
+								const { fromPeerId, epoch, seq, commit } = notification.data;
 
 								if (joining) await joining;
 								if (resyncing) await resyncing;
@@ -505,6 +513,14 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 									return;
 								}
 
+								// A commit built on one this member reported is undone with it if the server
+								// undoes the reported one, which the check after the report finds out.
+								if (Number.isInteger(target) && target > current.epoch + 1 && reportPending) {
+									logger.debug('a commit built on a reported one, waiting for the server [from:%s, epoch:%d, ours:%d]', fromPeerId, target, current.epoch);
+
+									return;
+								}
+
 								if (Number.isInteger(target) && target > current.epoch + 1) {
 									logger.warn('missed a commit, resyncing [from:%s, epoch:%d, ours:%d]', fromPeerId, target, current.epoch);
 									await resync(dispatch, myPeerId);
@@ -516,7 +532,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 									await current.applyCommit(commit, fromPeerId);
 								} catch (error) {
 									logger.warn('could not apply a commit, reporting it [from:%s, epoch:%s, error:%o]', fromPeerId, String(epoch), error);
-									void reportUnusable(dispatch, myPeerId, target);
+									void reportUnusable(dispatch, myPeerId, target, seq);
 
 									return;
 								}
@@ -535,6 +551,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 								if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
 
 								rejectCheckTimer = undefined;
+								reportPending = false;
 
 								if (joining) await joining;
 								if (resyncing) await resyncing;
@@ -588,6 +605,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 				departureTimer = undefined;
 				rejectCheckTimer = undefined;
+				reportPending = false;
 				settle();
 				secured.clear();
 			}
