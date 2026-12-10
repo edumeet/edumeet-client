@@ -100,8 +100,8 @@ const ControlButtonsBar = (): React.JSX.Element => {
 				fullsize={ false }
 			>
 				<MicButton offColor='error' toolTipLocation='bottom' />
-				{ isMobile && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
 				<WebcamButton offColor='error' toolTipLocation='bottom' />
+				{ isMobile && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
 				{ !isMobile && <ScreenshareButton toolTipLocation='bottom' /> }
 				{ !isMobile && (raiseHandEnabled || reactionsEnabled) && <RaiseHandButton toolTipLocation='bottom' /> }
 				{ !isMobile && <ParticipantsButton toolTipLocation='bottom' onColor='primary' /> }
