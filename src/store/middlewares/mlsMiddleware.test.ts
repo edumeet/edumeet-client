@@ -619,6 +619,34 @@ describe('MLS middleware', () => {
 		expect(service.applyEpochKeys).not.toHaveBeenCalled();
 	});
 
+	it('keeps waiting past the join deadline while the group is still being founded, so it keeps its place in line', async () => {
+		const { signaling, dispatch, provider, join } = setup();
+
+		for (let i = 0; i < 70; i++) signaling.answers.push({ role: 'wait', retryAfterMs: 1000, founding: true });
+		signaling.answers.push({ role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+
+		const joined = join();
+
+		await vi.advanceTimersByTimeAsync(75_000);
+		await joined;
+
+		expect(dispatch).not.toHaveBeenCalledWith(roomActions.setState('left'));
+		expect(provider.accept).toHaveBeenCalledTimes(1);
+	});
+
+	it('still gives up at the join deadline when it is told to wait for any other reason', async () => {
+		const { signaling, dispatch, join } = setup();
+
+		for (let i = 0; i < 70; i++) signaling.answers.push({ role: 'wait', retryAfterMs: 1000 });
+
+		const joined = join();
+
+		await vi.advanceTimersByTimeAsync(75_000);
+		await joined;
+
+		expect(dispatch).toHaveBeenCalledWith(roomActions.setState('left'));
+	});
+
 	it('leaves the room and says why when the join cannot complete', async () => {
 		const { signaling, dispatch, join } = setup();
 

@@ -154,7 +154,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 	// One round trip that can fail while the socket is reconnecting. That is a reason to ask again,
 	// not to leave the room, so the loops below treat a failed request like a request to wait.
-	const askToJoin = async (): Promise<{ role: string; epoch?: number; groupInfo?: string; retryAfterMs?: number } | undefined> => {
+	const askToJoin = async (): Promise<{ role: string; epoch?: number; groupInfo?: string; retryAfterMs?: number; founding?: boolean } | undefined> => {
 		try {
 			return await signalingService.sendRequest('mlsJoin');
 		} catch (error) {
@@ -164,8 +164,8 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		}
 	};
 
-	// Offers a commit to the server. Only an accepted commit changes our state; a refused one means
-	// another commit won the epoch and will reach us as a notification. A request that fails outright
+	// Offers a commit to the server. Only an accepted commit changes our state; a refused one most
+	// often lost the epoch to another commit, which will reach us as a notification. A request that fails outright
 	// is treated as refused: if the server did accept it, the next commit will not apply to the state
 	// we kept and the resync that follows repairs it.
 	const offer = async (provider: MlsKeyProvider, pending: PendingCommit): Promise<boolean> => {
@@ -187,7 +187,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 			return true;
 		}
 
-		logger.debug('commit refused by the server, another commit won the epoch [ours:%d, current:%s]', pending.epoch, String(result?.epoch));
+		logger.debug('commit refused by the server [ours:%d, current:%s]', pending.epoch, String(result?.epoch));
 
 		return false;
 	};
@@ -208,7 +208,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		// Waiting is bounded by time, because the server admits joiners one at a time and frees a
 		// silent one only after its own timeout; refused commits are bounded by count, because each
 		// one means a race with a member's commit was lost.
-		const deadline = Date.now() + JOIN_TIMEOUT_MS;
+		let deadline = Date.now() + JOIN_TIMEOUT_MS;
 		const joinedAtStart = provider.joined;
 
 		for (let refusals = 0; refusals < MAX_REFUSALS && Date.now() < deadline;) {
@@ -222,6 +222,10 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 			const info = await askToJoin();
 
 			if (!info || info.role === 'wait') {
+				// The server hands the founding to the peer that has asked longest; leaving would put
+				// us at the back of the line.
+				if (info?.founding) deadline = Date.now() + JOIN_TIMEOUT_MS;
+
 				await sleep(info?.retryAfterMs ?? 500);
 				continue;
 			}
