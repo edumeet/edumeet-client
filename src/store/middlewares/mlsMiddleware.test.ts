@@ -1052,4 +1052,20 @@ describe('MLS middleware', () => {
 		expect(provider.joined).toBe(true);
 		expect(dispatch).not.toHaveBeenCalledWith(roomActions.setState('left'));
 	});
+
+	it('does not check the epoch any more once the commit it reported is undone by the reports of others', async () => {
+		const { signaling, provider, join } = setup();
+
+		signaling.answers.push({ role: 'joiner', epoch: 0, groupInfo: 'gi-one@0' }, { accepted: true, epoch: 1 });
+		await join();
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ rolledBack: false, epoch: 2 });
+
+		await signaling.deliver('mlsCommit', { fromPeerId: 'mallory', epoch: 2, commit: 'stale' });
+		await signaling.deliver('mlsRollback', { epoch: 1 });
+		await vi.advanceTimersByTimeAsync(5000);
+
+		expect(requested(signaling)).toEqual([ 'mlsReject' ]);
+		expect(provider.epoch).toBe(1);
+	});
 });

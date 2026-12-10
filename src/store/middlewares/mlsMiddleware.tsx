@@ -38,6 +38,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 	let retryDelay = COMMITTER_FALLBACK_MS;
 	let warningTimer: ReturnType<typeof setTimeout> | undefined;
 	let warned = false;
+	let rejectCheckTimer: ReturnType<typeof setTimeout> | undefined;
 	let joining: Promise<void> | undefined;
 	let resyncing: Promise<void> | undefined;
 	let handlersWired = false;
@@ -332,7 +333,10 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 		if (answer?.rolledBack) return;
 
-		setTimeout(() => {
+		if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
+
+		rejectCheckTimer = setTimeout(() => {
+			rejectCheckTimer = undefined;
 			catchUp(dispatch, myPeerId).catch((error) => logger.error('catching up with the group failed [error:%o]', error));
 		}, REJECT_GRACE_MS);
 	};
@@ -527,6 +531,11 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 							case 'mlsRollback': {
 								const { epoch } = notification.data;
 
+								// The commit this member reported is undone, so there is nothing left to check.
+								if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
+
+								rejectCheckTimer = undefined;
+
 								if (joining) await joining;
 								if (resyncing) await resyncing;
 
@@ -575,7 +584,10 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 			if (roomActions.setState.match(action) && action.payload === 'left') {
 				if (departureTimer) clearTimeout(departureTimer);
 
+				if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
+
 				departureTimer = undefined;
+				rejectCheckTimer = undefined;
 				settle();
 				secured.clear();
 			}
