@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Dieser Raum ist Ende-zu-Ende-verschlüsselt",
   "room.peerE2eeSecuring": "Wird gesichert, warten auf den Schlüssel dieses Teilnehmers",
   "room.peerIdentityChanged": "Sicherheitswarnung: Die Verschlüsselungsidentität von {peer} hat sich geändert. Das kann bei einer erneuten Verbindung passieren, könnte aber auch darauf hindeuten, dass jemand die Verbindung abfängt. Bestätigen Sie es mit der Person, bevor Sie etwas Vertrauliches teilen.",
+  "room.e2eeRemovalStuck": "Sicherheitswarnung: Die Verschlüsselungsgruppe konnte nach dem Weggang eines Teilnehmers nicht aktualisiert werden, daher kann diese Person dieses Meeting möglicherweise weiterhin entschlüsseln.",
   "room.peerIdentityChangedShort": "Verschlüsselungsidentität geändert, überprüfen Sie diesen Teilnehmer",
   "device.stopReceivingVideo": "Videoempfang beenden",
   "device.startReceivingVideo": "Videoempfang starten",

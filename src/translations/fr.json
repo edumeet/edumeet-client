@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Cette salle est chiffrée de bout en bout",
   "room.peerE2eeSecuring": "Sécurisation, en attente de la clé de ce participant",
   "room.peerIdentityChanged": "Avertissement de sécurité : l'identité de chiffrement de {peer} a changé. Cela peut se produire lors d'une reconnexion, mais pourrait aussi indiquer que quelqu'un intercepte la connexion. Vérifiez avec cette personne avant de partager quoi que ce soit de sensible.",
+  "room.e2eeRemovalStuck": "Avertissement de sécurité : le groupe de chiffrement n'a pas pu être mis à jour après le départ d'un participant, qui pourrait donc encore déchiffrer cette réunion.",
   "room.peerIdentityChangedShort": "Identité de chiffrement modifiée, vérifiez ce participant",
   "device.stopReceivingVideo": "Arrêter la réception vidéo",
   "device.startReceivingVideo": "Démarrer la réception vidéo",

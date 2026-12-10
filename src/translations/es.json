@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Esta sala está cifrada de extremo a extremo",
   "room.peerE2eeSecuring": "Asegurando, esperando la clave de este participante",
   "room.peerIdentityChanged": "Advertencia de seguridad: la identidad de cifrado de {peer} ha cambiado. Esto puede ocurrir al reconectar, pero también podría indicar que alguien está interceptando la conexión. Verifícalo con esa persona antes de compartir algo confidencial.",
+  "room.e2eeRemovalStuck": "Advertencia de seguridad: no se pudo actualizar el grupo de cifrado después de que un participante saliera, por lo que esa persona podría seguir pudiendo descifrar esta reunión.",
   "room.peerIdentityChangedShort": "La identidad de cifrado cambió, verifica a este participante",
   "device.stopReceivingVideo": "Dejar de recibir vídeo",
   "device.startReceivingVideo": "Empezar a recibir vídeo",

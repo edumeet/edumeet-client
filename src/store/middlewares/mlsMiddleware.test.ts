@@ -7,6 +7,7 @@ vi.mock('../selectors', () => ({ isInsertableStreamsSupported: () => true }));
 vi.mock('./roomMiddleware', () => ({ JOIN_ERROR_KEY: 'joinError' }));
 vi.mock('../../components/translated/translatedComponents', () => ({
 	peerIdentityChangedLabel: (peer: string) => `identity changed ${peer}`,
+	e2eeRemovalStuckLabel: () => 'removal stuck',
 	roomE2eeFailedLabel: () => 'e2ee failed',
 	peerSentReactionLabel: () => 'reaction',
 }));
@@ -91,7 +92,9 @@ const makeProvider = (myPeerId: string) => {
 
 			return { ...pending('join', [ ...others, { peerId: myPeerId, leafIndex: others.length } ]), epoch: target, target };
 		}),
-		applyCommit: vi.fn(async (commit: string) => {
+		applyCommit: vi.fn(async (commit: string, fromPeerId?: string) => {
+			void fromPeerId;
+
 			if (commit === 'stale') throw new Error('Cannot process commit or proposal from former epoch');
 			if (commit.startsWith('remove:')) members = members.filter((m) => !commit.includes(m.peerId));
 
@@ -266,7 +269,7 @@ describe('MLS middleware', () => {
 
 		await signaling.deliver('mlsCommit', { fromPeerId: 'alice', epoch: 2, commit: 'update-9' });
 
-		expect(provider.applyCommit).toHaveBeenCalledWith('update-9');
+		expect(provider.applyCommit).toHaveBeenCalledWith('update-9', 'alice');
 		expect(provider.epoch).toBe(2);
 		expect(service.applyEpochKeys).toHaveBeenCalledTimes(1);
 
@@ -663,7 +666,7 @@ describe('MLS middleware', () => {
 		await signaling.deliver('mlsCommit', { fromPeerId: 'alice', epoch: 2, commit: 'update-1' });
 		await flush();
 
-		expect(provider.applyCommit).toHaveBeenCalledWith('update-1');
+		expect(provider.applyCommit).toHaveBeenCalledWith('update-1', 'alice');
 		expect(provider.epoch).toBe(2);
 	});
 
@@ -678,8 +681,7 @@ describe('MLS middleware', () => {
 		run(peersActions.removePeer({ id: 'ghost' }));
 		await vi.advanceTimersByTimeAsync(5000);
 
-		expect(provider.commitRemove).toHaveBeenCalledTimes(1);
-		expect(provider.removed).toEqual([]);
+		expect(provider.commitRemove).not.toHaveBeenCalled();
 		expect(signaling.sendRequest).not.toHaveBeenCalled();
 	});
 
@@ -914,5 +916,83 @@ describe('MLS middleware', () => {
 
 		expect(provider.removed).toEqual([ [ 'ghost', 'bob' ] ]);
 		expect(provider.members().map((m) => m.peerId)).toEqual([ 'me' ]);
+	});
+
+	const warnings = (dispatch: ReturnType<typeof vi.fn>): number => dispatch.mock.calls
+		.filter(([ action ]) => notificationsActions.enqueueNotification.match(action) && action.payload.message === 'removal stuck').length;
+
+	it('removes a member that left while the socket was reconnecting, once the list is back, without a departure being seen', async () => {
+		const { signaling, provider, run, notInRoom } = setup();
+
+		signaling.answers.push({ role: 'founder' }, { accepted: true, epoch: 0 });
+		run(roomActions.setState('joined'));
+		await flush();
+		provider.setMembers([ { peerId: 'me', leafIndex: 0 }, { peerId: 'bob', leafIndex: 1 }, { peerId: 'carol', leafIndex: 2 } ]);
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ accepted: true, epoch: 2 });
+
+		run(peersActions.removeAllPeers());
+		notInRoom.add('carol');
+		run(peersActions.addPeers([ { id: 'bob' } as never ]));
+		await vi.advanceTimersByTimeAsync(250);
+
+		expect(provider.removed).toEqual([ [ 'carol' ] ]);
+		expect(provider.members().map((m) => m.peerId)).toEqual([ 'me', 'bob' ]);
+	});
+
+	it('keeps trying a removal the server refuses, asks for the epoch, and warns once when the member is still in the group a minute later', async () => {
+		const { signaling, provider, dispatch, run } = setup();
+
+		signaling.answers.push({ role: 'founder' }, { accepted: true, epoch: 0 });
+		run(roomActions.setState('joined'));
+		await flush();
+		provider.setMembers([ { peerId: 'me', leafIndex: 0 }, { peerId: 'bob', leafIndex: 1 } ]);
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ accepted: false, epoch: 1 }, { epoch: 1 });
+
+		run(peersActions.removePeer({ id: 'bob' }));
+		await vi.advanceTimersByTimeAsync(250);
+
+		expect(requested(signaling)).toEqual([ 'mlsCommit', 'mlsEpoch' ]);
+
+		await vi.advanceTimersByTimeAsync(10_000);
+
+		expect(requested(signaling).filter((m) => m === 'mlsCommit').length).toBeGreaterThanOrEqual(3);
+
+		await vi.advanceTimersByTimeAsync(40_000);
+
+		expect(warnings(dispatch)).toBe(0);
+
+		await vi.advanceTimersByTimeAsync(10_000);
+
+		expect(warnings(dispatch)).toBe(1);
+
+		await vi.advanceTimersByTimeAsync(120_000);
+
+		expect(warnings(dispatch)).toBe(1);
+		expect(provider.members().map((m) => m.peerId)).toEqual([ 'me', 'bob' ]);
+	});
+
+	it('stops trying and warns nobody once a retried removal goes through', async () => {
+		const { signaling, provider, dispatch, run } = setup();
+
+		signaling.answers.push({ role: 'founder' }, { accepted: true, epoch: 0 });
+		run(roomActions.setState('joined'));
+		await flush();
+		provider.setMembers([ { peerId: 'me', leafIndex: 0 }, { peerId: 'bob', leafIndex: 1 } ]);
+		signaling.sendRequest.mockClear();
+		signaling.answers.push({ accepted: false, epoch: 1 }, { epoch: 1 }, { accepted: true, epoch: 2 });
+
+		run(peersActions.removePeer({ id: 'bob' }));
+		await vi.advanceTimersByTimeAsync(3_500);
+
+		expect(provider.removed).toEqual([ [ 'bob' ], [ 'bob' ] ]);
+		expect(provider.members().map((m) => m.peerId)).toEqual([ 'me' ]);
+
+		signaling.sendRequest.mockClear();
+		await vi.advanceTimersByTimeAsync(180_000);
+
+		expect(signaling.sendRequest).not.toHaveBeenCalled();
+		expect(warnings(dispatch)).toBe(0);
 	});
 });

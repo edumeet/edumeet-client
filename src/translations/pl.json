@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Ten pokój jest szyfrowany end-to-end",
   "room.peerE2eeSecuring": "Zabezpieczanie, oczekiwanie na klucz tego uczestnika",
   "room.peerIdentityChanged": "Ostrzeżenie bezpieczeństwa: tożsamość szyfrowania uczestnika {peer} uległa zmianie. Może się to zdarzyć po ponownym połączeniu, ale może też oznaczać, że ktoś przechwytuje połączenie. Zweryfikuj to z tą osobą przed udostępnieniem czegokolwiek poufnego.",
+  "room.e2eeRemovalStuck": "Ostrzeżenie bezpieczeństwa: nie udało się zaktualizować grupy szyfrowania po wyjściu uczestnika, więc ta osoba może nadal być w stanie odszyfrować to spotkanie.",
   "room.peerIdentityChangedShort": "Tożsamość szyfrowania zmieniona, zweryfikuj tego uczestnika",
   "device.stopReceivingVideo": "Zatrzymaj odbieranie wideo",
   "device.startReceivingVideo": "Rozpocznij odbieranie wideo",

@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Dette rum er end-to-end-krypteret",
   "room.peerE2eeSecuring": "Sikrer, venter på denne deltagers nøgle",
   "room.peerIdentityChanged": "Sikkerhedsadvarsel: krypteringsidentiteten for {peer} er ændret. Det kan ske ved genopkobling, men kan også betyde, at nogen aflytter forbindelsen. Bekræft med personen, før du deler noget følsomt.",
+  "room.e2eeRemovalStuck": "Sikkerhedsadvarsel: krypteringsgruppen kunne ikke opdateres, efter at en deltager forlod mødet, så vedkommende kan muligvis stadig dekryptere dette møde.",
   "room.peerIdentityChangedShort": "Krypteringsidentitet ændret, bekræft denne deltager",
   "device.stopReceivingVideo": "Stop modtagelse af video",
   "device.startReceivingVideo": "Start modtagelse af video",

@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Tato místnost je koncově šifrovaná",
   "room.peerE2eeSecuring": "Zabezpečování, čeká se na klíč tohoto účastníka",
   "room.peerIdentityChanged": "Bezpečnostní upozornění: šifrovací identita účastníka {peer} se změnila. Může se to stát při opětovném připojení, ale může to také znamenat, že někdo odposlouchává spojení. Než budete sdílet něco citlivého, ověřte to s danou osobou.",
+  "room.e2eeRemovalStuck": "Bezpečnostní upozornění: po odchodu účastníka se nepodařilo aktualizovat šifrovací skupinu, takže tato osoba možná stále dokáže dešifrovat tuto schůzku.",
   "room.peerIdentityChangedShort": "Šifrovací identita se změnila, ověřte tohoto účastníka",
   "device.stopReceivingVideo": "Zastavit příjem videa",
   "device.startReceivingVideo": "Spustit příjem videa",

@@ -710,6 +710,7 @@
   "room.endToEndEncrypted": "Bu oda uçtan uca şifrelidir",
   "room.peerE2eeSecuring": "Güvenli hale getiriliyor, bu katılımcının anahtarı bekleniyor",
   "room.peerIdentityChanged": "Güvenlik uyarısı: {peer} adlı katılımcının şifreleme kimliği değişti. Bu, yeniden bağlanırken olabilir, ancak birinin bağlantıyı ele geçirdiğini de gösterebilir. Hassas bir şey paylaşmadan önce kişiyle doğrulayın.",
+  "room.e2eeRemovalStuck": "Güvenlik uyarısı: bir katılımcı ayrıldıktan sonra şifreleme grubu güncellenemedi, bu nedenle bu kişi bu toplantının şifresini hâlâ çözebilir.",
   "room.peerIdentityChangedShort": "Şifreleme kimliği değişti, bu katılımcıyı doğrulayın",
   "device.stopReceivingVideo": "Video almayı durdur",
   "device.startReceivingVideo": "Video almayı başlat",
