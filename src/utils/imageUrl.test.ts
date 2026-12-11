@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cssUrl, safeImageUrl } from './imageUrl';
+import { cssUrl, peerPictureUrl, safeImageUrl } from './imageUrl';
 
 describe('safeImageUrl', () => {
 	beforeEach(() => vi.stubGlobal('location', new URL('https://rooms.example.org/room1')));
@@ -27,6 +27,35 @@ describe('safeImageUrl', () => {
 			42,
 			undefined
 		]) expect(safeImageUrl(value), String(value)).toBeUndefined();
+	});
+});
+
+describe('peerPictureUrl', () => {
+	beforeEach(() => vi.stubGlobal('location', new URL('https://rooms.example.org/room1')));
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('keeps an image on the eduMEET server', () => {
+		expect(peerPictureUrl('/images/buddy.svg')).toBe('https://rooms.example.org/images/buddy.svg');
+		expect(peerPictureUrl('https://rooms.example.org/avatars/1.png')).toBe('https://rooms.example.org/avatars/1.png');
+	});
+
+	it('drops any other host, also one the browser makes out of a path, and no picture', () => {
+		for (const value of [
+			'https://evil.example/x.png',
+			'http://rooms.example.org/x.png',
+			'//evil.example/x.png',
+			'/\\evil.example/x.png',
+			'/\t/evil.example/x.png',
+			'/\n/evil.example/x.png',
+			'https://rooms.example.org.evil.example/x.png',
+			'data:image/png;base64,iVBORw0KGgo=',
+			'javascript:alert(1)',
+			`/${'a'.repeat(2100)}`,
+			'',
+			'  ',
+			42,
+			undefined
+		]) expect(peerPictureUrl(value), JSON.stringify(value)).toBeUndefined();
 	});
 });
 
