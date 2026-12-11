@@ -130,6 +130,9 @@ const formatInZone = (ms: number, tz: string): string => {
 // The largest values the management server accepts in a rule.
 const MAX_REPEAT_INTERVAL = 999;
 const MAX_REPEAT_COUNT = 9999;
+// The management server's limits for a meeting.
+const MAX_MEETING_TITLE_LENGTH = 255;
+const MAX_MEETING_DESCRIPTION_LENGTH = 10000;
 
 const repeatValue = (value: number, max: number): number => Math.min(max, Math.max(1, value || 1));
 
@@ -616,6 +619,7 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 						fullWidth
 						value={title}
 						onChange={(e) => setTitle(e.target.value)}
+						slotProps={{ htmlInput: { maxLength: MAX_MEETING_TITLE_LENGTH } }}
 					/>
 					<TextField
 						margin="dense"
@@ -625,6 +629,7 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 						rows={2}
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
+						slotProps={{ htmlInput: { maxLength: MAX_MEETING_DESCRIPTION_LENGTH } }}
 					/>
 					<Box sx={{ display: 'flex', gap: 2, mt: 1, flexWrap: 'wrap' }}>
 						<DateTimePicker
