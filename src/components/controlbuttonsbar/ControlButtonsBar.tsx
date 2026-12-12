@@ -6,7 +6,7 @@ import MicButton from '../../components/controlbuttons/MicButton';
 import WebcamButton from '../../components/controlbuttons/WebcamButton';
 import ScreenshareButton from '../../components/controlbuttons/ScreenshareButton';
 import RaiseHandButton from '../controlbuttons/RaiseHandButton';
-import { isMobileSelector } from '../../store/selectors';
+import { isComputerSelector, isPhoneSelector } from '../../store/selectors';
 import ParticipantsButton from '../controlbuttons/ParticipantsButton';
 import ChatButton from '../controlbuttons/ChatButton';
 import FloatingMenu from '../floatingmenu/FloatingMenu';
@@ -43,7 +43,8 @@ const Container = styled(Box)<ContainerProps>(({ height, width }) => ({
 
 const ControlButtonsBar = (): React.JSX.Element => {
 	const dispatch = useAppDispatch();
-	const isMobile = useAppSelector(isMobileSelector);
+	const isPhone = useAppSelector(isPhoneSelector);
+	const isComputer = useAppSelector(isComputerSelector);
 	const canSwitchCamera = useDeviceSelector('videoinput').length > 1;
 	const canShareScreen = useAppSelector((state) => state.me.canShareScreen);
 	const inApp = useAppSelector((state) => state.nativeApp.inApp);
@@ -78,14 +79,14 @@ const ControlButtonsBar = (): React.JSX.Element => {
 
 	const chatButtonRef = useRef<HTMLDivElement>(null);
 
-	// On mobile the chat lives in a popover owned by this component, so opening a
+	// On phones the chat lives in a popover owned by this component, so opening a
 	// private chat from the participant list has to anchor that popover here.
 	useEffect(() => {
-		if (!isMobile || !chatOpen || !activeChatThread) return;
+		if (!isPhone || !chatOpen || !activeChatThread) return;
 
 		setParticipantAnchorEl(null);
 		setChatAnchorEl(chatButtonRef.current);
-	}, [ isMobile, chatOpen, activeChatThread ]);
+	}, [ isPhone, chatOpen, activeChatThread ]);
 
 	const [ moreAnchorEl, setMoreAnchorEl ] = useState<HTMLElement | null>();
 	const isMoreOpen = Boolean(moreAnchorEl);
@@ -102,20 +103,20 @@ const ControlButtonsBar = (): React.JSX.Element => {
 			>
 				<MicButton offColor='error' toolTipLocation='bottom' />
 				<WebcamButton offColor='error' toolTipLocation='bottom' />
-				{ isMobile && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
-				{ (!isMobile || canShareScreen) && <ScreenshareButton toolTipLocation='bottom' /> }
-				{ !isMobile && (raiseHandEnabled || reactionsEnabled) && <RaiseHandButton toolTipLocation='bottom' /> }
-				{ !isMobile && <ParticipantsButton toolTipLocation='bottom' onColor='primary' /> }
-				{ isMobile && <ParticipantsButton onClick={(event) => setParticipantAnchorEl(event.currentTarget)} toolTipLocation='bottom' /> }
-				{ !isMobile && chatEnabled && <ChatButton toolTipLocation='bottom' onColor='primary' /> }
-				{ isMobile && chatEnabled &&
+				{ !isComputer && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
+				{ (isComputer || canShareScreen) && <ScreenshareButton toolTipLocation='bottom' /> }
+				{ !isPhone && (raiseHandEnabled || reactionsEnabled) && <RaiseHandButton toolTipLocation='bottom' /> }
+				{ !isPhone && <ParticipantsButton toolTipLocation='bottom' onColor='primary' /> }
+				{ isPhone && <ParticipantsButton onClick={(event) => setParticipantAnchorEl(event.currentTarget)} toolTipLocation='bottom' /> }
+				{ !isPhone && chatEnabled && <ChatButton toolTipLocation='bottom' onColor='primary' /> }
+				{ isPhone && chatEnabled &&
 					<Box ref={chatButtonRef} sx={{ display: 'flex' }}>
 						<ChatButton onClick={(event) => setChatAnchorEl(event.currentTarget)} toolTipLocation='bottom' />
 					</Box>
 				}
 				<MoreButton onClick={(event) => setMoreAnchorEl(event.currentTarget)} toolTipLocation='bottom' />
 			</MediaControls>
-			{ isMobile &&
+			{ isPhone &&
 				<FloatingMenu
 					anchorEl={participantListAnchorEl}
 					open={isParticipantListOpen}
@@ -128,7 +129,7 @@ const ControlButtonsBar = (): React.JSX.Element => {
 					</Container>
 				</FloatingMenu>
 			}
-			{ chatEnabled && isMobile &&
+			{ chatEnabled && isPhone &&
 				<FloatingMenu
 					anchorEl={chatAnchorEl}
 					open={isChatOpen}
@@ -154,13 +155,13 @@ const ControlButtonsBar = (): React.JSX.Element => {
 				{ /* <ExtraAudio onClick={handleMoreClose} /> */ }
 				{ filesharingEnabled && <Filesharing onClick={handleMoreClose} /> }
 				{ canTranscribe && <Transcription onClick={handleMoreClose} /> }
-				{ !isMobile && localRecordingEnabled && canRecord && <Recording onClick={handleMoreClose} /> }
+				{ isComputer && localRecordingEnabled && canRecord && <Recording onClick={handleMoreClose} /> }
 				{ canModerate && edumeetConfig.loginEnabled && botEntries.map(({ type, stopJobId }) => (stopJobId ?
 					loggedIn && <BotJobStop key={type} type={type} jobId={stopJobId} onClick={handleMoreClose} /> :
 					<BotJob key={type} type={type} onClick={handleMoreClose} />
 				)) }
-				{ !isMobile && <Drawing onClick={handleMoreClose} /> }
-				{ isMobile && <Help onClick={handleMoreClose} /> }
+				{ !isPhone && <Drawing onClick={handleMoreClose} /> }
+				{ isPhone && <Help onClick={handleMoreClose} /> }
 			</FloatingMenu>
 		</>
 	);

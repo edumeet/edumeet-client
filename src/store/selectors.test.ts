@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../utils/edumeetConfig', () => ({ default: { theme: {}, p2penabled: true } }));
 
-import { botsSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
+import { botsSelector, isComputerSelector, isPhoneSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
 import { RootState } from './store';
 import { StateConsumer } from './slices/consumersSlice';
 import { Peer } from './slices/peersSlice';
@@ -274,5 +274,21 @@ describe('moderators in the participant list', () => {
 		const s = named({ Per: {}, Anne: { raisedHand: true, raisedHandTimestamp: 1 }, Bo: {} });
 
 		expect(ids(parentParticipantListSelector(s))).toEqual([ 'Anne', 'Bo', 'Per' ]);
+	});
+});
+
+describe('platform selectors', () => {
+	const on = (platform: string): RootState => ({ me: { browser: { platform } } }) as unknown as RootState;
+
+	it.each([
+		[ 'mobile', true, false ],
+		[ 'tablet', false, false ],
+		[ 'desktop', false, true ],
+		[ 'undefined', false, true ],
+		[ 'tv', false, true ],
+		[ '', false, true ],
+	])('%s: phone %s, computer %s', (platform, phone, computer) => {
+		expect(isPhoneSelector(on(platform))).toBe(phone);
+		expect(isComputerSelector(on(platform))).toBe(computer);
 	});
 });

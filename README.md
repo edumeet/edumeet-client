@@ -11,6 +11,7 @@ browser application, its configuration and browser integration contract.
 - [Headless browser and bot behavior](docs/headless-bots.md)
 - [Browser automation reference](docs/browser-automation.md)
 - [Native app interface](docs/native-app.md)
+- [Phones, tablets and computers](docs/devices.md)
 - [Full Docker deployment](https://github.com/edumeet/edumeet-docker)
 - [Development](docs/client-guide.md)
 

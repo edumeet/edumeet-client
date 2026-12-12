@@ -17,14 +17,14 @@ import ConnectivityDialog from '../../components/connectivity/ConnectivityDialog
 import MainContent from '../../components/maincontent/MainContent';
 import HelpButton from '../../components/controlbuttons/HelpButton';
 import { useNotifier, useAppSelector, useAppDispatch } from '../../store/hooks';
-import { isMobileSelector } from '../../store/selectors';
+import { isPhoneSelector } from '../../store/selectors';
 import moment from 'moment';
 
 import { roomActions } from '../../store/slices/roomSlice';
 
 const Room = (): React.JSX.Element => {
 	const headless = useAppSelector((state) => state.room.headless);
-	const isMobile = useAppSelector(isMobileSelector);
+	const isPhone = useAppSelector(isPhoneSelector);
 
 	useNotifier();
 
@@ -94,7 +94,7 @@ const Room = (): React.JSX.Element => {
 			<PermissionsDialog />
 			<ConnectivityDialog />
 			{ !headless && <BotJobDialog /> }
-			{ !headless && !isMobile && <HelpButton type='iconbutton' /> }
+			{ !headless && !isPhone && <HelpButton type='iconbutton' /> }
 		</>
 	);
 };

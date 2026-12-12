@@ -54,3 +54,12 @@ After `appInfo`, the page changes:
   route).
 - The More menu of the bottom bar shows Invite (`share`) and Minimize (`minimize`).
 - The page sends `callState` at each change.
+
+## Screen sharing
+
+On phones and tablets the bottom bar shows the screen share button only when
+`navigator.mediaDevices.getDisplayMedia` exists. Mobile browsers have none; an app that provides one
+(for example with the system's screen capture) gets the normal button, which also stops the sharing.
+The page checks this once, when it enters the room, so the app must add `getDisplayMedia` before the
+page starts (a document start script). The track it returns must fire `ended` when the sharing stops
+outside the page. Local recording stays on computers only, even with `getDisplayMedia`.

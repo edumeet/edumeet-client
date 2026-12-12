@@ -38,10 +38,10 @@ export type MediaChange = 'pause' | 'resume' | 'close';
 export interface MediaCapabilities {
 	canSendMic: boolean;
 	canSendWebcam: boolean;
-	canShareScreen: boolean;
 }
 
 export interface LocalCapabilities {
+	canShareScreen: boolean;
 	canRecord: boolean;
 	canTranscribe: boolean;
 }
@@ -836,12 +836,12 @@ export class MediaService extends EventEmitter {
 		return {
 			canSendMic: this.mediasoup.canProduce('audio'),
 			canSendWebcam: this.mediasoup.canProduce('video'),
-			canShareScreen: Boolean(navigator.mediaDevices.getDisplayMedia) && this.mediasoup.canProduce('video'),
 		};
 	}
 
 	get localCapabilities(): LocalCapabilities {
 		return {
+			canShareScreen: Boolean(navigator.mediaDevices.getDisplayMedia),
 			canRecord: Boolean(MediaRecorder) && Boolean(navigator.mediaDevices.getDisplayMedia),
 			canTranscribe: Boolean(window.webkitSpeechRecognition) && edumeetConfig.transcriptionEnabled,
 		};
