@@ -706,6 +706,11 @@ export const stopScreenSharingLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Stop screen sharing'
 });
 
+export const sharingYourScreenLabel = (): string => intl.formatMessage({
+	id: 'device.sharingYourScreen',
+	defaultMessage: 'You are sharing your screen'
+});
+
 export const startScreenSharingLabel = (): string => intl.formatMessage({
 	id: 'device.startScreenSharing',
 	defaultMessage: 'Start screen sharing'

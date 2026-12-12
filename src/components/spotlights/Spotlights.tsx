@@ -2,9 +2,10 @@ import { lazy, Suspense } from 'react';
 import { styled, useTheme } from '@mui/material/styles';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppSelector } from '../../store/hooks';
-import { selectedVideoConsumersSelector } from '../../store/selectors';
+import { makeDeviceTypeSelector, selectedVideoConsumersSelector } from '../../store/selectors';
 import VideoConsumer from '../videoconsumer/VideoConsumer';
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
+import ScreenIcon from '@mui/icons-material/ScreenShare';
 import VideoBox from '../videobox/VideoBox';
 import { useElementSize } from '../../utils/useElementSize';
 import VideoView from '../videoview/VideoView';
@@ -14,6 +15,7 @@ import DisplayName from '../displayname/DisplayName';
 import MediaControls from '../mediacontrols/MediaControls';
 import ScreenshareButton from '../controlbuttons/ScreenshareButton';
 import ExtraVideoButton from '../controlbuttons/ExtraVideoButton';
+import { sharingYourScreenLabel } from '../translated/translatedComponents';
 
 type SpotlightsDivProps = {
 	headless: number;
@@ -40,6 +42,24 @@ const SpotlightsDiv = styled(Box)<SpotlightsDivProps>(({
 	alignContent: 'center',
 }));
 
+// The background of a video, so that the tile looks as before and the text stays readable with any theme; clear of
+// the stop button, which sits at the right edge in the middle.
+const SharingNotice = styled(Box)(({ theme }) => ({
+	position: 'absolute',
+	inset: 0,
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'center',
+	justifyContent: 'safe center',
+	gap: theme.spacing(1),
+	padding: theme.spacing(1, 7),
+	color: theme.palette.common.white,
+	backgroundColor: 'rgba(19, 19, 19, 1)',
+	borderRadius: theme.roundedness,
+	textAlign: 'center',
+	overflow: 'hidden',
+}));
+
 type SpotlightsProps = {
 	windowSize: number;
 	horizontal: boolean;
@@ -57,6 +77,7 @@ const Spotlights = ({
 	horizontal,
 	videos,
 }: SpotlightsProps): React.JSX.Element => {
+	useAppSelector((state) => state.settings.locale);
 	const theme = useTheme();
 	const peersRef = useRef<HTMLDivElement>(null);
 	const aspectRatio = useAppSelector((state) => state.settings.aspectRatio);
@@ -68,6 +89,9 @@ const Spotlights = ({
 	const currentSession = useAppSelector((state) => state.me.sessionId);
 	const headless = useAppSelector((state) => state.room.headless);
 	const screenEnabled = useAppSelector((state) => state.me.screenEnabled);
+	// Phones and tablets share the whole screen, so the video of it here would capture itself again and again. It stays,
+	// hidden under a notice: it keeps the tile's shape, and tools that look for the shared screen still find it.
+	const showOwnScreen = useAppSelector(makeDeviceTypeSelector({ phone: false, tablet: false, computer: true }));
 	const extraVideoEnabled = useAppSelector((state) => state.me.extraVideoEnabled);
 	const drawingEnabled = useAppSelector((state) => state.drawing.drawingEnabled);
 
@@ -212,12 +236,19 @@ const Spotlights = ({
 					order={2}
 					width={screenSize.width}
 					height={screenSize.height}
+					sx={showOwnScreen ? undefined : { '& video': { visibility: 'hidden' } }}
 				>
 					<VideoView
 						source='screen'
 						contain
 						onAspectChange={(a) => setAspect(SCREEN_KEY, a)}
 					/>
+					{ !showOwnScreen &&
+						<SharingNotice>
+							<ScreenIcon fontSize='large' />
+							<Typography variant='body2'>{ sharingYourScreenLabel() }</Typography>
+						</SharingNotice>
+					}
 					<DisplayName disabled={false} displayName={displayName} isMe />
 					<MediaControls
 						orientation='vertical'
