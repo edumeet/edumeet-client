@@ -23,6 +23,9 @@ export const supportedBrowsers = {
 	'naver whale browser': '>=3',
 };
 
+// Safari on an iPad sends a Mac user agent; a Mac has no touch screen.
+export const isIpadWithMacUserAgent = (): boolean => browserInfo.getOSName(true) === 'macos' && navigator.maxTouchPoints > 1;
+
 export const deviceInfo = (): DeviceInfo => {
 	let flag;
 
@@ -42,7 +45,7 @@ export const deviceInfo = (): DeviceInfo => {
 	return {
 		flag,
 		os: browserInfo.getOSName(true), // ios, android, linux...
-		platform: browserInfo.getPlatformType(true), // mobile, desktop, tablet
+		platform: isIpadWithMacUserAgent() ? 'tablet' : browserInfo.getPlatformType(true), // mobile, desktop, tablet
 		name: browserInfo.getBrowserName(true),
 		version: browserInfo.getBrowserVersion()
 	} as DeviceInfo;

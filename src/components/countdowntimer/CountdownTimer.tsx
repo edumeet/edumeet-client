@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { setCountdownTimerInitialTime, startCountdownTimer, stopCountdownTimer } from '../../store/actions/countdownTimerActions';
 import { 
 	countdownTimerStartLabel, countdownTimerStopLabel }	from '../translated/translatedComponents';
-import { isPhoneSelector } from '../../store/selectors';
+import { makeDeviceTypeSelector } from '../../store/selectors';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
@@ -23,7 +23,7 @@ const CountdownTimerDiv = styled('div')(({ theme }) => ({
 }));
 
 const CountdownTimer = () : React.JSX.Element => {
-	const isPhone = useAppSelector(isPhoneSelector);
+	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
 	const dispatch = useAppDispatch();
 	const isEnabled = useAppSelector((state) => state.room.countdownTimer.isEnabled);
 	const isStarted = useAppSelector((state) => state.room.countdownTimer.isStarted);
@@ -59,7 +59,7 @@ const CountdownTimer = () : React.JSX.Element => {
 							label={
 								consumer 
 									? '' // Hide the label if consumer is empty
-									: (isPhone ? 'timer (HH:mm)' : 'timer (HH:mm:ss)')
+									: (phoneLayout ? 'timer (HH:mm)' : 'timer (HH:mm:ss)')
 							}
 							
 							ampm={false}
