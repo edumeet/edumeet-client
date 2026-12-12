@@ -19,6 +19,21 @@ export const safeImageUrl = (value: unknown): string | undefined => {
 	}
 };
 
+// A participant chooses their own picture, and everyone who opens the participant list loads it.
+// Only an image on the eduMEET server is shown, so no viewer's browser calls a host a participant
+// picked.
+export const peerPictureUrl = (value: unknown): string | undefined => {
+	if (typeof value !== 'string' || value.trim() === '' || value.length > MAX_URL_LENGTH) return undefined;
+
+	try {
+		const url = new URL(value, globalThis.location?.href);
+
+		return url.origin === globalThis.location?.origin ? url.href : undefined;
+	} catch {
+		return undefined;
+	}
+};
+
 // A CSS url() whose content cannot end the string it is in.
 export const cssUrl = (value: string): string =>
 	`url("${value.replace(/["\\\n\r\f]/g, (char) => encodeURIComponent(char))}")`;

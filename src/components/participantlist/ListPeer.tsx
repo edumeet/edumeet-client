@@ -16,6 +16,7 @@ import { roomSessionsActions } from '../../store/slices/roomSessionsSlice';
 import RecordIcon from '../recordicon/RecordIcon';
 import PeerMediaIndicator from '../rtpquality/PeerMediaIndicator';
 import ModeratorIcon from '../moderatoricon/ModeratorIcon';
+import { peerPictureUrl } from '../../utils/imageUrl';
 
 interface ListPeerProps {
 	peer: Peer;
@@ -84,7 +85,7 @@ const ListPeer = ({ peer, isModerator }: ListPeerProps): React.JSX.Element => {
 				if (isSelected) dispatch(roomSessionsActions.deselectPeer({ sessionId: peer.sessionId, peerId: peer.id }));
 				else dispatch(roomSessionsActions.selectPeer({ sessionId: peer.sessionId, peerId: peer.id }));
 			}}>
-				<PeerAvatar src={(typeof peer.picture === 'string' && peer.picture.trim()) || '/images/buddy.svg'} />
+				<PeerAvatar src={peerPictureUrl(peer.picture) ?? '/images/buddy.svg'} referrerPolicy='no-referrer' />
 				{ peer.recording && <RecordIcon color='error' /> }
 				{ peer.raisedHand &&
 					<IconButton
