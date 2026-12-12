@@ -12,7 +12,7 @@ import ListMe from '../participantlist/ListMe';
 import { useState } from 'react';
 import GhostObject from '../draganddrop/GhostObject';
 import DraggableWrapper from '../draganddrop/DraggableWrapper';
-import { isPhoneSelector, peersArraySelector } from '../../store/selectors';
+import { makeDeviceTypeSelector, peersArraySelector } from '../../store/selectors';
 
 interface BreakoutRoomProps {
 	room: RoomSession;
@@ -84,7 +84,7 @@ const ListBreakoutRoom = ({
 	const inSession = room.sessionId === sessionId;
 	const roomName = typeof room.name === 'string' ? room.name : '';
 	const participants = usePeersInSession(room.sessionId);
-	const isPhone = useAppSelector(isPhoneSelector);
+	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
 	const showParticipantsList = participants.filter((peer) => !draggedPeerids.includes(peer.id));
 	const dragExpand = dragOver === room.sessionId ? true : false;
 	const showGhosts = (useAppSelector(peersArraySelector)).filter((peer) => draggedPeerids.includes(peer.id));
@@ -127,7 +127,7 @@ const ListBreakoutRoom = ({
 					<Flipper flipKey={showParticipantsList}>
 						{ showParticipantsList.map((peer) => (
 							<Flipped key={peer.id} flipId={peer.id}>
-								<DraggableWrapper key={peer.id} id={peer.id} disabled={!isModerator || isPhone}>
+								<DraggableWrapper key={peer.id} id={peer.id} disabled={!isModerator || phoneLayout}>
 									<ListPeer key={peer.id} peer={peer} isModerator={isModerator} />
 								</DraggableWrapper>
 							</Flipped>

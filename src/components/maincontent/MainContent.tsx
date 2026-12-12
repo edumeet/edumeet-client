@@ -6,7 +6,7 @@ import Democratic from '../democratic/Democratic';
 import Chat from '../chat/Chat';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { settingsActions } from '../../store/slices/settingsSlice';
-import { isPhoneSelector, selectedVideoBoxesSelector, videoBoxesSelector } from '../../store/selectors';
+import { makeDeviceTypeSelector, selectedVideoBoxesSelector, videoBoxesSelector } from '../../store/selectors';
 import Spotlights from '../spotlights/Spotlights';
 import ControlButtonsBar from '../controlbuttonsbar/ControlButtonsBar';
 import GeneralStats from '../rtpquality/GeneralStats';
@@ -128,7 +128,7 @@ const MainContent = (): React.JSX.Element => {
 
 	const dispatch = useAppDispatch();
 
-	const isPhone = useAppSelector(isPhoneSelector);
+	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
 	const aspectRatio = useAppSelector((state) => state.settings.aspectRatio);
 	const chatOpen = useAppSelector((state) => state.ui.chatOpen);
 	const participantListOpen = useAppSelector((state) => state.ui.participantListOpen);
@@ -149,7 +149,7 @@ const MainContent = (): React.JSX.Element => {
 	const videoSplit = useAppSelector((state) => state.settings.videoSplit);
 	const sidePanelSplit = useAppSelector((state) => state.settings.sidePanelSplit);
 
-	const showSidePanels = !isPhone && eitherOpen;
+	const showSidePanels = !phoneLayout && eitherOpen;
 	const showVideoSplit = !headless && spotlightsVisible && videosVisible;
 
 	// Right to left, the areas laid out in a row swap sides: what follows a
@@ -315,7 +315,7 @@ const MainContent = (): React.JSX.Element => {
 	return (
 		<WrapperContainer ref={mainContainer}>
 			{ !headless && <ControlButtonsBar /> }
-			{ !isPhone && showStats && <GeneralStatsContainer><GeneralStats /></GeneralStatsContainer> }
+			{ !phoneLayout && showStats && <GeneralStatsContainer><GeneralStats /></GeneralStatsContainer> }
 			<MainContainer ref={videoContainer} horizontal={horizontal ? 1 : 0} >
 				{ spotlightsVisible && <Spotlights windowSize={windowSize} horizontal={horizontal} videos={videosVisible} /> }
 				{ showVideoSplit &&

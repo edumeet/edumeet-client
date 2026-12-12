@@ -4,7 +4,7 @@ import {
 	useAppSelector,
 	usePermissionSelector
 } from '../../store/hooks';
-import { breakoutRoomsSelector, inParentRoomSelector, isPhoneSelector, parentParticipantListSelector, parentRoomSessionIdSelector, peersArraySelector } from '../../store/selectors';
+import { breakoutRoomsSelector, inParentRoomSelector, makeDeviceTypeSelector, parentParticipantListSelector, parentRoomSessionIdSelector, peersArraySelector } from '../../store/selectors';
 import { permissions } from '../../utils/roles';
 import {
 	breakoutRoomsLabel,
@@ -52,7 +52,7 @@ const ParticipantList = (): React.JSX.Element => {
 	useAppSelector((state) => state.settings.locale);
 	const breakoutsEnabled = useAppSelector((state) => state.room.breakoutsEnabled);
 	const isModerator = usePermissionSelector(permissions.MODERATE_ROOM);
-	const isPhone = useAppSelector(isPhoneSelector);
+	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
 	const participants = useAppSelector(parentParticipantListSelector);
 	const canCreateRooms = usePermissionSelector(permissions.CREATE_ROOM);
 	const canChangeRoom = usePermissionSelector(permissions.CHANGE_ROOM);
@@ -123,7 +123,7 @@ const ParticipantList = (): React.JSX.Element => {
 							<Flipper flipKey={showParticipantsList}>
 								{showParticipantsList.map((peer) => (
 									<Flipped key={peer.id} flipId={peer.id}>
-										<DraggableWrapper key={peer.id} id={peer.id} disabled={!isModerator || isPhone}>
+										<DraggableWrapper key={peer.id} id={peer.id} disabled={!isModerator || phoneLayout}>
 											<ListPeer key={peer.id} peer={peer} isModerator={isModerator} />
 										</DraggableWrapper>
 									</Flipped>

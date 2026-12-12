@@ -13,6 +13,7 @@ import {
 	selectAudioInputDeviceLabel
 } from '../translated/translatedComponents';
 import DeviceChooser, { ApplyButton, ChooserDiv } from './DeviceChooser';
+import { isIpadWithMacUserAgent } from '../../utils/deviceInfo';
 import { settingsActions } from '../../store/slices/settingsSlice';
 
 interface AudioInputChooserProps {
@@ -22,8 +23,7 @@ interface AudioInputChooserProps {
 const audioDeviceHint = (os: string): string | undefined => {
 	if (os === 'android') return androidAudioInputHintLabel();
 
-	// Safari on iPad identifies as macOS by default; the touch points tell it apart from a Mac.
-	if (os === 'ios' || (os === 'macos' && navigator.maxTouchPoints > 1)) return iosAudioOutputHintLabel();
+	if (os === 'ios' || isIpadWithMacUserAgent()) return iosAudioOutputHintLabel();
 
 	return undefined;
 };

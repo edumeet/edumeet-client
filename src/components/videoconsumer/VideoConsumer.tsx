@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useAppSelector, usePeer, usePeerConsumers, useAppDispatch } from '../../store/hooks';
-import { activeSpeakerIdSelector, isComputerSelector, isPhoneSelector } from '../../store/selectors';
+import { activeSpeakerIdSelector, makeDeviceTypeSelector } from '../../store/selectors';
 import { StateConsumer } from '../../store/slices/consumersSlice';
 import { styled } from '@mui/material/styles';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
@@ -54,8 +54,8 @@ const VideoConsumer = ({ consumer, style, onAspectChange }: VideoConsumerProps):
 	const peer = usePeer(peerId);
 	const contain = source === 'screen';
 
-	const isPhone = useAppSelector(isPhoneSelector);
-	const isComputer = useAppSelector(isComputerSelector);
+	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
+	const showNewWindow = useAppSelector(makeDeviceTypeSelector({ phone: false, tablet: false, computer: true }));
 	const activeSpeaker = useAppSelector(activeSpeakerIdSelector) === peerId;
 	const headless = useAppSelector((state) => state.room.headless);
 	const showStats = useAppSelector((state) => state.ui.showStats);
@@ -87,9 +87,9 @@ const VideoConsumer = ({ consumer, style, onAspectChange }: VideoConsumerProps):
 						verticalPlacement='center'
 					>
 						<FullscreenVideoButton consumerId={consumer.id} toolTipLocation='bottom' />
-						{ isComputer && <WindowedVideoButton consumerId={consumer.id} toolTipLocation='bottom' /> }
+						{ showNewWindow && <WindowedVideoButton consumerId={consumer.id} toolTipLocation='bottom' /> }
 					</MediaControls>
-					{ !isPhone && showStats && <PeerStatsView consumerId={consumer.id} audioConsumerId={micConsumer?.id} /> }
+					{ !phoneLayout && showStats && <PeerStatsView consumerId={consumer.id} audioConsumerId={micConsumer?.id} /> }
 				</>
 			}
 		</VideoBox>

@@ -23,7 +23,7 @@ import BgColorsPicker from './menu/BgColorsPicker';
 import { FabricAction } from '../../store/slices/drawingSlice';
 import DownloadCanvasButton from './menu/DownloadCanvasButton';
 import { pathNearBox } from './pathNearBox';
-import { isPhoneSelector } from '../../store/selectors';
+import { makeDeviceTypeSelector } from '../../store/selectors';
 import { decreaseSizeLabel, increaseSizeLabel, redoLabel, undoLabel, useEditToolLabel, useEraserToolLabel, usePencilBrushToolLabel, useTextToolLabel } from '../translated/translatedComponents';
 
 type ErasableObject = FabricObject & {
@@ -38,10 +38,10 @@ const DrawingView = ({ width, height }: DrawingViewProps): React.JSX.Element => 
 	const dispatch = useAppDispatch();
     
 	// drawing setup   
-	const isPhone = useAppSelector(isPhoneSelector);
+	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
 	const showEdit = true; // Visual feedback for other clients
 	const headless = useAppSelector((state) => state.room.headless);
-	const disableDraw = isPhone || headless; // Disables drawing for some - phones and the headless view
+	const disableDraw = phoneLayout || headless; // Disables drawing for some - phones and the headless view
 	
 	// canvas
 	const canvasRef = useRef<HTMLCanvasElement>(null);
