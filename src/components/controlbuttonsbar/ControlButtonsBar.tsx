@@ -45,6 +45,7 @@ const ControlButtonsBar = (): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const isMobile = useAppSelector(isMobileSelector);
 	const canSwitchCamera = useDeviceSelector('videoinput').length > 1;
+	const canShareScreen = useAppSelector((state) => state.me.canShareScreen);
 	const inApp = useAppSelector((state) => state.nativeApp.inApp);
 	const chatEnabled = useAppSelector((state) => state.room.chatEnabled);
 	const filesharingEnabled = useAppSelector((state) => state.room.filesharingEnabled);
@@ -102,7 +103,7 @@ const ControlButtonsBar = (): React.JSX.Element => {
 				<MicButton offColor='error' toolTipLocation='bottom' />
 				<WebcamButton offColor='error' toolTipLocation='bottom' />
 				{ isMobile && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
-				{ !isMobile && <ScreenshareButton toolTipLocation='bottom' /> }
+				{ (!isMobile || canShareScreen) && <ScreenshareButton toolTipLocation='bottom' /> }
 				{ !isMobile && (raiseHandEnabled || reactionsEnabled) && <RaiseHandButton toolTipLocation='bottom' /> }
 				{ !isMobile && <ParticipantsButton toolTipLocation='bottom' onColor='primary' /> }
 				{ isMobile && <ParticipantsButton onClick={(event) => setParticipantAnchorEl(event.currentTarget)} toolTipLocation='bottom' /> }
