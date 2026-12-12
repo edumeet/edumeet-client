@@ -134,7 +134,7 @@ const TopBar = ({ fullscreenEnabled, fullscreen, onFullscreen }: TopBarProps): R
 		setAnchorEl(null);
 	};
 
-	// Effect to call onClose when isMobile is false
+	// Effect to call onClose when the screen is no longer narrow (isSm is false)
 	useEffect(() => {
 		if (!isSm && open) {
 			handleClose?.(); // Safely call onClose if it exists

@@ -9,7 +9,7 @@ import RaiseHandButton from '../controlbuttons/RaiseHandButton';
 import { meLabel } from '../translated/translatedComponents';
 import { useEffect, useState } from 'react';
 import { setDisplayName } from '../../store/actions/meActions';
-import { isMobileSelector } from '../../store/selectors';
+import { isPhoneSelector } from '../../store/selectors';
 import { permissions } from '../../utils/roles';
 import ModeratorIcon from '../moderatoricon/ModeratorIcon';
 
@@ -50,7 +50,7 @@ const MeAvatar = styled('img')({
 });
 
 const ListMe = (): React.JSX.Element => {
-	const isMobile = useAppSelector(isMobileSelector);
+	const isPhone = useAppSelector(isPhoneSelector);
 	const isModerator = usePermissionSelector(permissions.MODERATE_ROOM);
 	const raiseHandEnabled = useAppSelector((state) => state.room.raiseHandEnabled);
 	const picture = useAppSelector((state) => state.me.picture);
@@ -97,7 +97,7 @@ const ListMe = (): React.JSX.Element => {
 				</MeInfoDiv>
 			}
 			<EscapeMeetingButton type='iconbutton' size='small' />
-			{ isMobile && raiseHandEnabled && <RaiseHandButton type='iconbutton' size='small' /> }
+			{ isPhone && raiseHandEnabled && <RaiseHandButton type='iconbutton' size='small' /> }
 		</MeDiv>
 	);
 };

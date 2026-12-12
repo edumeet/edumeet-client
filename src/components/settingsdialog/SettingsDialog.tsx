@@ -37,7 +37,7 @@ const SettingsDialog = (): React.JSX.Element => {
 	const loggedIn = useAppSelector((state) => state.permissions.loggedIn);
 
 	const theme = useTheme();
-	const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+	const isNarrow = useMediaQuery(theme.breakpoints.down('sm'));
 
 	// Is the management tab actually allowed to be shown?
 	const managementVisible = edumeetConfig.loginEnabled && loggedIn;
@@ -77,29 +77,29 @@ const SettingsDialog = (): React.JSX.Element => {
 							dispatch(uiActions.setCurrentSettingsTab(visibleTabs[value]));
 						}}
 						centered
-						variant={isMobile ? 'scrollable' : 'standard'}
-						scrollButtons={isMobile ? 'auto' : false}
-						allowScrollButtonsMobile={isMobile}
+						variant={isNarrow ? 'scrollable' : 'standard'}
+						scrollButtons={isNarrow ? 'auto' : false}
+						allowScrollButtonsMobile={isNarrow}
 					>
 						<Tab
-							label={isMobile ? undefined : mediaSettingsLabel()}
-							icon={isMobile ? <PhotoIcon /> : undefined}
+							label={isNarrow ? undefined : mediaSettingsLabel()}
+							icon={isNarrow ? <PhotoIcon /> : undefined}
 							aria-label={mediaSettingsLabel()}
 						/>
 						<Tab
-							label={isMobile ? undefined : appearanceSettingsLabel()}
-							icon={isMobile ? <PaletteIcon /> : undefined}
+							label={isNarrow ? undefined : appearanceSettingsLabel()}
+							icon={isNarrow ? <PaletteIcon /> : undefined}
 							aria-label={appearanceSettingsLabel()}
 						/>
 						<Tab
-							label={isMobile ? undefined : advancedSettingsLabel()}
-							icon={isMobile ? <TuneIcon /> : undefined}
+							label={isNarrow ? undefined : advancedSettingsLabel()}
+							icon={isNarrow ? <TuneIcon /> : undefined}
 							aria-label={advancedSettingsLabel()}
 						/>
 						{managementVisible && (
 							<Tab
-								label={isMobile ? undefined : managementSettingsLabel()}
-								icon={isMobile ? <AdminPanelSettingsIcon /> : undefined}
+								label={isNarrow ? undefined : managementSettingsLabel()}
+								icon={isNarrow ? <AdminPanelSettingsIcon /> : undefined}
 								aria-label={managementSettingsLabel()}
 							/>
 						)}

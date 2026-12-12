@@ -18,7 +18,7 @@ import { startRecording, stopRecording } from '../../store/actions/recordingActi
 // Not rendered anywhere at the moment. Recording is reached through the
 // Recording menu item in ControlButtonsBar, and this is the control bar
 // variant kept for whenever it moves back out of the menu. Callers are
-// responsible for the room.localRecordingEnabled and mobile gates, the
+// responsible for the room.localRecordingEnabled and computer (isComputerSelector) gates, the
 // same way ControlButtonsBar gates the menu item.
 const RecordButton = (
 	props

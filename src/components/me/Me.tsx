@@ -1,7 +1,7 @@
 import React from 'react';
 import { useEffect } from 'react';
 import { useAppSelector, useIsActiveSpeaker, useAppDispatch } from '../../store/hooks';
-import { isMobileSelector } from '../../store/selectors';
+import { isPhoneSelector } from '../../store/selectors';
 import { styled } from '@mui/material/styles';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ClapIcon from '@mui/icons-material/SignLanguage';
@@ -50,7 +50,7 @@ const Me = ({ style }: MeProps): React.JSX.Element => {
 	const contain = useAppSelector((state) => state.settings.videoContainEnabled);
 	const id = useAppSelector((state) => state.me.id);
 	const isActiveSpeaker = useIsActiveSpeaker(id);
-	const isMobile = useAppSelector(isMobileSelector);
+	const isPhone = useAppSelector(isPhoneSelector);
 	const showStats = useAppSelector((state) => state.ui.showStats);
 	const micEnabled = useAppSelector((state) => state.me.micEnabled);
 	const webcamEnabled = useAppSelector((state) => state.me.webcamEnabled);
@@ -76,10 +76,10 @@ const Me = ({ style }: MeProps): React.JSX.Element => {
 					)}
 					{ webcamEnabled && <VideoView mirrored={mirroredSelfView} contain={contain} source='webcam' /> }
 					{ micEnabled && <Volume me={true} /> }
-					{ micEnabled && !isMobile && <UnmuteAlert /> }
+					{ micEnabled && !isPhone && <UnmuteAlert /> }
 
 					<DisplayName disabled={false} displayName={displayName} isMe />
-					{ webcamEnabled && !isMobile && showStats && <MeStatsView source='webcam' /> }
+					{ webcamEnabled && !isPhone && showStats && <MeStatsView source='webcam' /> }
 				</VideoBox>
 			)}
 		</>

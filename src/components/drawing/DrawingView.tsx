@@ -23,7 +23,7 @@ import BgColorsPicker from './menu/BgColorsPicker';
 import { FabricAction } from '../../store/slices/drawingSlice';
 import DownloadCanvasButton from './menu/DownloadCanvasButton';
 import { pathNearBox } from './pathNearBox';
-import { isMobileSelector } from '../../store/selectors';
+import { isPhoneSelector } from '../../store/selectors';
 import { decreaseSizeLabel, increaseSizeLabel, redoLabel, undoLabel, useEditToolLabel, useEraserToolLabel, usePencilBrushToolLabel, useTextToolLabel } from '../translated/translatedComponents';
 
 type ErasableObject = FabricObject & {
@@ -38,10 +38,10 @@ const DrawingView = ({ width, height }: DrawingViewProps): React.JSX.Element => 
 	const dispatch = useAppDispatch();
     
 	// drawing setup   
-	const isMobile = useAppSelector(isMobileSelector);
+	const isPhone = useAppSelector(isPhoneSelector);
 	const showEdit = true; // Visual feedback for other clients
 	const headless = useAppSelector((state) => state.room.headless);
-	const disableDraw = isMobile || headless; // Disables drawing for some - mobile and the headless view
+	const disableDraw = isPhone || headless; // Disables drawing for some - phones and the headless view
 	
 	// canvas
 	const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -174,7 +174,7 @@ const DrawingView = ({ width, height }: DrawingViewProps): React.JSX.Element => 
 	/* tools */
 	useEffect(() => {
 
-		// Where drawing is off (mobile, the headless view) the toolbar is hidden, so nothing may draw.
+		// Where drawing is off (phones, the headless view) the toolbar is hidden, so nothing may draw.
 		switch (disableDraw ? 'edit' : tool) {
 			case 'edit':
 				setSize(0);

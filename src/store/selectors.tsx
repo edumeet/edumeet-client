@@ -43,7 +43,12 @@ const activeChatThreadSelect: Selector<string | null> = (state) => state.ui.acti
  */
 const EMPTY_CONSUMERS: StateConsumer[] = [];
 
-export const isMobileSelector: Selector<boolean> = (state) => state.me.browser.platform === 'mobile';
+// Phones get the layout for a narrow screen; tablets get the computer layout. See docs/devices.md.
+export const isPhoneSelector: Selector<boolean> = (state) => state.me.browser.platform === 'mobile';
+
+// For features only computers have (recording a tab, separate windows). Tablets are neither phones nor computers;
+// platforms that bowser does not know, such as ChromeOS, count as computers.
+export const isComputerSelector: Selector<boolean> = (state) => ![ 'mobile', 'tablet' ].includes(state.me.browser.platform);
 
 export const isSinkIdSupported = (): boolean => {
 	if (!('setSinkId' in HTMLAudioElement.prototype)) return false;
