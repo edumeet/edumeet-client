@@ -91,6 +91,7 @@
 	"device.startScreenSharing": "Start screen sharing",
 	"device.startVideo": "Start video",
 	"device.stopScreenSharing": "Stop screen sharing",
+	"device.sharingYourScreen": "You are sharing your screen",
 	"device.stopVideo": "Stop video",
 	"device.unMuteAudio": "Unmute audio",
 	"device.videoUnsupported": "Video unsupported",

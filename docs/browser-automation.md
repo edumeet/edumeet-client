@@ -90,6 +90,10 @@ video. The `fullscreen` and `new-window` buttons of that video have the same val
 program can tell which button belongs to which video. A video in its own window has it too.
 A video of the person on the page has no `data-edumeet-video-id`.
 
+On a phone or a tablet, the person's own shared screen keeps its `screen` video, but the video is
+hidden (`visibility: hidden`) under a notice, because it would show itself again and again. The
+`screenshare` button's `data-edumeet-on` says whether the person shares.
+
 ## State of the page
 
 The page writes its state on the `<html>` element: `data-edumeet-state`, `data-edumeet-connection`

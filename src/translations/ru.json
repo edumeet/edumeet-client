@@ -8,6 +8,7 @@
   "device.startScreenSharing": "Начать демонстрацию экрана",
   "device.startVideo": "Начать видео",
   "device.stopScreenSharing": "Прекратить демонстрацию экрана",
+  "device.sharingYourScreen": "Вы демонстрируете свой экран",
   "device.stopVideo": "Остановить видео",
   "device.unMuteAudio": "Включить звук",
   "device.videoUnsupported": "Видео не поддерживается",

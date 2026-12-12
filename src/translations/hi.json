@@ -8,6 +8,7 @@
   "device.startScreenSharing": "स्क्रीन आदान-प्रदान शुरू करें",
   "device.startVideo": "वीडियो शुरू करें",
   "device.stopScreenSharing": "स्क्रीन का आदान-प्रदान बंद करें",
+  "device.sharingYourScreen": null,
   "device.stopVideo": "वीडियो बंद करें",
   "device.unMuteAudio": "ऑडियो मौन से निकालें",
   "device.videoUnsupported": "वीडियो असमर्थित",

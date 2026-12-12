@@ -91,6 +91,7 @@
   "device.startScreenSharing": "Képernyőmegosztás indítása",
   "device.startVideo": "Videó indítása",
   "device.stopScreenSharing": "Képernyőmegosztás leállítása",
+  "device.sharingYourScreen": "Megosztod a képernyődet",
   "device.stopVideo": "Videó leállítása",
   "device.unMuteAudio": "Hang némítás kikapcsolása",
   "device.videoUnsupported": "A videó nem támogatott",

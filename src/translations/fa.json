@@ -91,6 +91,7 @@
 	"device.startScreenSharing": "شروع اشتراک‌گذاری صفحه",
 	"device.startVideo": "روشن کردن دوربین",
 	"device.stopScreenSharing": "توقف اشتراک‌گذاری صفحه",
+	"device.sharingYourScreen": null,
 	"device.stopVideo": "خاموش کردن دوربین",
 	"device.unMuteAudio": "روشن کردن میکروفون",
 	"device.videoUnsupported": "ویدئو پشتیبانی نمی‌شود",

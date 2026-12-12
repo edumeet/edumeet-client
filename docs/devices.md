@@ -52,6 +52,7 @@ that another app (for example on iOS) works without client changes.
 | Local recording | no | no | yes | It records a browser tab |
 | New window button of a video | no | no | yes | Phones and tablets open a tab, not a window |
 | Switch camera (with more than one camera) | yes | yes | no | Phones and tablets have a front and a back camera |
+| Video of your own shared screen in your tile | no | no | yes | Phones and tablets share the whole screen (or, on newer Android, one app), so the video would capture itself again and again; they show "You are sharing your screen" instead. The video stays in the tile, hidden, so tools that look for it still find it. Computers keep the video: a whole screen with the meeting on it shows itself there too, but a computer cannot tell which screen is shared, and a second screen (as the SIP gateway shares) does not. Phones and large tablets that ask for the desktop site count as computers and keep the video; their browsers cannot share today |
 | Screen share button, always | no | no | yes | Disabled when the browser cannot share; elsewhere the button shows only when the browser can share (see below) |
 
 ## Browser features: capability flags, not the device type

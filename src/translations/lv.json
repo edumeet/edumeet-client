@@ -8,6 +8,7 @@
   "device.startScreenSharing": "Sākt ekrāna kopīgošanu",
   "device.startVideo": "Ieslēgt kameru (izejošo video)",
   "device.stopScreenSharing": "Beigt ekrāna kopīgošanu",
+  "device.sharingYourScreen": null,
   "device.stopVideo": "Izslēgt kameru (izejošo video)",
   "device.unMuteAudio": "Ieslēgt mikrofonu (izejošo skaņu)",
   "device.videoUnsupported": "Kamera (izejošais video) netiek atbalstīta",

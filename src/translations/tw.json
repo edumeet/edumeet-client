@@ -8,6 +8,7 @@
   "device.startScreenSharing": "開始分享螢幕",
   "device.startVideo": "開啟視訊",
   "device.stopScreenSharing": "停止螢幕分享",
+  "device.sharingYourScreen": null,
   "device.stopVideo": "關閉視訊",
   "device.unMuteAudio": "取消靜音",
   "device.videoUnsupported": "不支援您的視訊格式",

@@ -8,6 +8,7 @@
   "device.startScreenSharing": "Экран бөлісуді бастау",
   "device.startVideo": "Бейнені бастау",
   "device.stopScreenSharing": "Экран бөлісуді тоқтату",
+  "device.sharingYourScreen": null,
   "device.stopVideo": "Бейнені тоқтату",
   "device.unMuteAudio": "Дыбысты қосу",
   "device.videoUnsupported": "Бейнеге қолдау көрсетілмейді",
