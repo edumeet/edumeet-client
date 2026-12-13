@@ -333,7 +333,7 @@ export const spotlightPeersSelector = createSelector(
  */
 export const activeSpeakerIdSelector = createSelector(
 	currentRoomSessionSelector,
-	(roomSession) => roomSession.activeSpeakerId
+	(roomSession) => roomSession?.activeSpeakerId
 );
 
 /**

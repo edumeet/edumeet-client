@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../utils/edumeetConfig', () => ({ default: { theme: {}, p2penabled: true } }));
 
-import { botsSelector, DeviceType, makeDeviceTypeSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
+import { activeSpeakerIdSelector, botsSelector, DeviceType, makeDeviceTypeSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
 import { RootState } from './store';
 import { StateConsumer } from './slices/consumersSlice';
 import { Peer } from './slices/peersSlice';
@@ -292,5 +292,20 @@ describe('device types', () => {
 		for (const candidate of [ 'phone', 'tablet', 'computer' ] as const) {
 			expect(only(candidate)(on(platform))).toBe(candidate === type);
 		}
+	});
+});
+
+describe('activeSpeakerIdSelector', () => {
+	it('returns the speaker of the session I am in', () => {
+		const s = { me: { sessionId: SESSION }, roomSessions: { [SESSION]: { activeSpeakerId: 'p1' } } } as unknown as RootState;
+
+		expect(activeSpeakerIdSelector(s)).toBe('p1');
+	});
+
+	// The app's popup keeps showing the compact view after the meeting ends.
+	it('returns nothing once the room session is gone', () => {
+		const s = { me: { sessionId: SESSION }, roomSessions: {} } as unknown as RootState;
+
+		expect(activeSpeakerIdSelector(s)).toBeUndefined();
 	});
 });
