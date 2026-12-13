@@ -110,6 +110,7 @@ export class MediaService extends EventEmitter {
 	private signalingService: SignalingService;
 
 	public mediasoup?: Device;
+	private deviceLoad?: Promise<Device>;
 	public iceServers: RTCIceServer[] = [];
 	public sendTransport: Transport | undefined;
 	public recvTransport: Transport | undefined;
@@ -184,6 +185,7 @@ export class MediaService extends EventEmitter {
 	public reset(): void {
 		if (this.mediasoup) this.monitor?.removeSource(this.mediasoup);
 		this.mediasoup = undefined;
+		this.deviceLoad = undefined;
 		this.iceServers = [];
 
 		this.rejectMediaReady?.(new Error('MediaService has been reset'));
@@ -1050,9 +1052,24 @@ export class MediaService extends EventEmitter {
 		dataProducer?.close();
 	}
 
-	private async receiveRouterRtpCapabilities(routerRtpCapabilities: RtpCapabilities): Promise<Device> {
+	// The room server repeats mediaConfiguration when no answer came within 3 seconds. Each repeat used to start a
+	// load of its own, and on a slow device every answer then came too late, so all requests share one load.
+	private receiveRouterRtpCapabilities(routerRtpCapabilities: RtpCapabilities): Promise<Device> {
 		logger.debug('receiveRouterRtpCapabilities()');
 
+		if (!this.deviceLoad) {
+			const load = this.loadDevice(routerRtpCapabilities);
+
+			this.deviceLoad = load;
+			load.catch(() => {
+				if (this.deviceLoad === load) this.deviceLoad = undefined;
+			});
+		}
+
+		return this.deviceLoad;
+	}
+
+	private async loadDevice(routerRtpCapabilities: RtpCapabilities): Promise<Device> {
 		if (!this.mediasoup) {
 			const MediaSoup = await import('mediasoup-client');
 
