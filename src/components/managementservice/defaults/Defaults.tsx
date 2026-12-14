@@ -184,8 +184,9 @@ const DefaultTable = () => {
 	};
 	
 	const handleClickOpenNoreset = () => {
-		// get tenantId from clicked element
-		setTenantIdDisabled(false);
+		// get tenantId from clicked element; the tenant of existing defaults is fixed, the server
+		// refuses to move them to another tenant
+		setTenantIdDisabled(true);
 		setFieldsDisabled(false);
 		setCantDelete(false);
 		setOpen(true);
