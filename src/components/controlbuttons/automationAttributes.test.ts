@@ -73,6 +73,7 @@ describe('TextInputField', () => {
 const src = new URL('../../', import.meta.url);
 
 const owners: Record<AutomationControl, string[]> = {
+	'room-name': [ 'views/landingpage/LandingPage.tsx' ],
 	'name': [ 'views/join/Join.tsx' ],
 	'meeting-token': [ 'views/join/Join.tsx' ],
 	'meeting-closed': [ 'views/join/Join.tsx' ],
