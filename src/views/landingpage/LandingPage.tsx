@@ -16,6 +16,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { makeDeviceTypeSelector } from '../../store/selectors';
 import { getData } from '../../store/actions/managementActions';
 import { Room } from '../../utils/types';
+import { roomPath } from '../../utils/meetingToken';
 
 const LandingPage = (): React.JSX.Element | null => {
 	const navigate = useNavigate();
@@ -38,9 +39,11 @@ const LandingPage = (): React.JSX.Element | null => {
 	// Labels are read from intl when rendering; the language button at the bottom can change it.
 	useAppSelector((state) => state.settings.locale);
 
-	const roomUrl = `${window.location.protocol}//${window.location.hostname}/${roomId}`;
+	const roomName = roomId.trim();
+	const origin = `${window.location.protocol}//${window.location.hostname}`;
+	const roomUrl = `${origin}${roomPath(roomName)}`;
 
-	const onClicked = () => navigate(`/${roomId}`);
+	const onClicked = () => navigate(roomPath(roomName));
 
 	const handleRoomSelect = (event: React.ChangeEvent<{ value: unknown }>) => {
 		const selectedValue = event.target.value as string;
@@ -179,19 +182,19 @@ const LandingPage = (): React.JSX.Element | null => {
 						</Box>
 						<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mt: 1, mb: 1 }}>
 							<Typography variant="caption" color="text.secondary" sx={{ wordBreak: 'break-all', textAlign: 'center' }}>
-								{roomUrl}
+								{origin}/{roomName}
 							</Typography>
 							<Button
 								size='small'
 								variant='text'
 								onClick={handleCopyClick}
-								disabled={!roomId.trim() || copyFeedback}
+								disabled={!roomName || copyFeedback}
 							>
 								{copyFeedback ? copiedRoomLabel() : copyRoomLabel()}
 							</Button>
 						</Box>
 						{qrCodeEnabled && (
-							<Box sx={{ visibility: roomId.trim() ? 'visible' : 'hidden' }}>
+							<Box sx={{ visibility: roomName ? 'visible' : 'hidden' }}>
 								<QRCode value={roomUrl} size={150} />
 							</Box>
 						)}
@@ -218,7 +221,7 @@ const LandingPage = (): React.JSX.Element | null => {
 							<Button
 								onClick={onClicked}
 								variant='contained'
-								disabled={!roomId}
+								disabled={!roomName}
 								size='small'
 							>
 								{ joinLabel()}

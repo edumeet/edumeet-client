@@ -37,21 +37,25 @@ export const normalizeMeetingToken = (raw: string | null | undefined): string | 
 export const meetingTokenFromUrl = (href: string): string | undefined =>
 	normalizeMeetingToken(new URL(href).searchParams.get('meetingToken'));
 
-export const roomPathWithMeetingToken = (roomName: string, meetingToken?: string): string =>
-	(meetingToken ? `/${roomName}?meetingToken=${encodeURIComponent(meetingToken)}` : `/${roomName}`);
+const withMeetingToken = (path: string, meetingToken?: string): string =>
+	(meetingToken ? `${path}?meetingToken=${encodeURIComponent(meetingToken)}` : path);
+
+// Room names are not restricted. Encoded, a name stays one path segment: `/other.example`
+// would otherwise make the address `//other.example`, which the browser opens as another
+// site, and a link with a space stops at the space in mail clients and calendars.
+export const roomPath = (roomName: string, meetingToken?: string): string =>
+	withMeetingToken(`/${encodeURIComponent(roomName)}`, meetingToken);
 
 // Meetings-only rooms need the token; the rest of the address (display name and the like) stays out.
+// The path is the page's own, which the browser keeps encoded.
 export const inviteUrl = (href: string, meetingToken?: string): string => {
 	const { origin, pathname } = new URL(href);
 
-	return `${origin}${roomPathWithMeetingToken(pathname.slice(1), meetingToken)}`;
+	return `${origin}${withMeetingToken(pathname, meetingToken)}`;
 };
 
-// The room name comes from the management server, which does not restrict it. Encoded,
-// it stays one path segment: a name like `/other.example` would otherwise make the
-// address `//other.example`, which the browser opens as another site.
 export const meetingJoinPath = (meeting: Meeting): string =>
-	roomPathWithMeetingToken(encodeURIComponent(meeting.room?.name ?? ''), meeting.room?.meetingsOnly ? meeting.meetingToken : undefined);
+	roomPath(meeting.room?.name ?? '', meeting.room?.meetingsOnly ? meeting.meetingToken : undefined);
 
 export const storeMeetingTokenRejection = (rejection: StoredMeetingTokenRejection): void => {
 	try {
