@@ -34,7 +34,7 @@ describe('setLocale', () => {
 
 		expect(loadRtlSupport).toHaveBeenCalledOnce();
 		expect(dispatch).toHaveBeenCalledWith(settingsActions.setLocale('fa'));
-		expect(dispatch).toHaveBeenCalledWith(roomActions.updateRoom({ localeInProgress: false, rtl: true }));
+		expect(dispatch).toHaveBeenCalledWith(roomActions.updateRoom({ localeInProgress: false, localeLoaded: true, rtl: true }));
 		expect(document.documentElement.lang).toBe('fa');
 	});
 
@@ -43,7 +43,7 @@ describe('setLocale', () => {
 
 		expect(loadRtlSupport).not.toHaveBeenCalled();
 		expect(dispatch).toHaveBeenCalledWith(settingsActions.setLocale('de'));
-		expect(dispatch).toHaveBeenCalledWith(roomActions.updateRoom({ localeInProgress: false, rtl: false }));
+		expect(dispatch).toHaveBeenCalledWith(roomActions.updateRoom({ localeInProgress: false, localeLoaded: true, rtl: false }));
 		expect(document.documentElement.lang).toBe('de');
 	});
 
@@ -53,7 +53,7 @@ describe('setLocale', () => {
 		const dispatch = await run('fa');
 
 		expect(dispatch).toHaveBeenCalledWith(settingsActions.setLocale('fa'));
-		expect(dispatch).toHaveBeenCalledWith(roomActions.updateRoom({ localeInProgress: false, rtl: false }));
+		expect(dispatch).toHaveBeenCalledWith(roomActions.updateRoom({ localeInProgress: false, localeLoaded: true, rtl: false }));
 	});
 
 	it('uses the stored language when none is given, and English for one that no longer exists', async () => {
