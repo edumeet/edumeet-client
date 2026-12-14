@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 // eslint-disable-next-line camelcase
 import { MaterialReactTable, type MRT_ColumnDef } from 'material-react-table';
 import { useMRTLocalization } from '../../../utils/mrtLocalization';
@@ -22,6 +22,7 @@ import {
 	Typography
 } from '@mui/material';
 import { isMeetingOver } from '../../../utils/meetingOccurrences';
+import { DEFAULT_MEETING_MINUTES, endAfter, meetingMinutes } from '../../../utils/meetingDuration';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
@@ -204,6 +205,7 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 	const [ endsAt, setEndsAt ] = useState<Moment | null>(moment()
 		.add(2, 'hour')
 		.startOf('hour'));
+	const durationMinutes = useRef(DEFAULT_MEETING_MINUTES);
 	const [ timezone, setTimezone ] = useState(browserTimezone());
 	const [ locale, setLocale ] = useState(defaultInviteLocale);
 
@@ -353,6 +355,7 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 		setEndsAt(moment()
 			.add(2, 'hour')
 			.startOf('hour'));
+		durationMinutes.current = DEFAULT_MEETING_MINUTES;
 		setTimezone(browserTimezone());
 		setLocale(tenantLocale(isRoomScoped ? tenantIdProp : (rooms.length > 0 ? rooms[0].tenantId : undefined)) ?? defaultInviteLocale);
 		setRepeatMode('NEVER');
@@ -376,8 +379,12 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 		setDescription(m.description ?? '');
 		const tz = m.timezone || browserTimezone();
 
-		setStartsAt(m.startsAt ? wallClockMoment(Number(m.startsAt), tz) : null);
-		setEndsAt(m.endsAt ? wallClockMoment(Number(m.endsAt), tz) : null);
+		const storedStart = m.startsAt ? wallClockMoment(Number(m.startsAt), tz) : null;
+		const storedEnd = m.endsAt ? wallClockMoment(Number(m.endsAt), tz) : null;
+
+		setStartsAt(storedStart);
+		setEndsAt(storedEnd);
+		durationMinutes.current = meetingMinutes(storedStart, storedEnd) ?? DEFAULT_MEETING_MINUTES;
 		setTimezone(tz);
 		setLocale(m.locale ?? defaultInviteLocale);
 		const p = parseRrule(m.rrule);
@@ -637,13 +644,10 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 							value={startsAt}
 							onChange={(v) => {
 								setStartsAt(v);
-								// Preserve the previous duration: shift endsAt forward when start jumps past it.
-								if (v && endsAt && endsAt.isSameOrBefore(v)) {
-									const prevDuration = startsAt && endsAt.isAfter(startsAt)
-										? endsAt.diff(startsAt) : 60 * 60 * 1000;
 
-									setEndsAt(v.clone().add(prevDuration, 'ms'));
-								}
+								const end = endAfter(v, durationMinutes.current);
+
+								if (end) setEndsAt(end);
 							}}
 							ampm={false}
 							sx={{ flex: '1 1 240px' }}
@@ -651,7 +655,13 @@ const MeetingsTable = ({ roomId: roomIdProp, tenantId: tenantIdProp }: MeetingsT
 						<DateTimePicker
 							label={endsAtLabel()}
 							value={endsAt}
-							onChange={(v) => setEndsAt(v)}
+							onChange={(v) => {
+								setEndsAt(v);
+
+								const minutes = meetingMinutes(startsAt, v);
+
+								if (minutes !== undefined) durationMinutes.current = minutes;
+							}}
 							minDateTime={startsAt ?? undefined}
 							ampm={false}
 							sx={{ flex: '1 1 240px' }}
