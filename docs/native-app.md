@@ -42,7 +42,7 @@ and other participants cannot send messages to the page in the name of the app.
 | `audioRoutes` | `current`, `available`: route objects with a numeric `type` | With more than one route, the arrow of the microphone button sends `openAudioRoutes`. The page does not show the route types. |
 | `action` | `action`: `toggleMic`, `toggleCam` or `leave` | The same as the buttons of the page. For `leave`, the page leaves the room. |
 | `pip` | `active`: boolean | While `true`, the page shows only the popup view: the video of the active speaker other than the user, or the name of the speaker when the camera of the speaker is off. |
-| `hold` | `held`: boolean | A phone call holds the meeting. While `true`, the page mutes the microphone, does not play the meeting audio and does not open the microphone from `toggleMic` or the keyboard. After the call the microphone stays muted. A user who is in the lobby when the call starts joins with the microphone off. |
+| `hold` | `held`: boolean | A phone call holds the meeting. On `true` the page closes the microphone, also a muted one, because the phone call needs it. While `true` the page does not play the meeting audio and does not open the microphone from `toggleMic` or the keyboard. After the call the microphone stays off; if it was on before the call, a note says so and has a button to turn it on. A user who is in the lobby when the call starts joins with the microphone off. |
 | `systemMute` | `muted`: boolean | A headset, car or watch muted or unmuted the call. `true` mutes the microphone. `false` unmutes it only if a `systemMute` muted it, and never during a hold. |
 
 ## App mode

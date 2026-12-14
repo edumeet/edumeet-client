@@ -826,5 +826,7 @@
   "sipSignOut.done": "Αποσυνδεθήκατε. Μπορείτε να κλείσετε αυτή την καρτέλα.",
   "label.switchCamera": "Εναλλαγή κάμερας",
   "label.inviteToMeeting": "Πρόσκληση στη σύσκεψη",
-  "label.minimize": "Ελαχιστοποίηση"
+  "label.minimize": "Ελαχιστοποίηση",
+	"devices.microphoneOffAfterPhoneCall": "Το μικρόφωνο είναι απενεργοποιημένο μετά την τηλεφωνική κλήση",
+	"label.turnOn": "Ενεργοποίηση"
 }

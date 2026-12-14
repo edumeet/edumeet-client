@@ -826,5 +826,7 @@
 	"sipSignOut.done": "You are logged out. You can close this tab.",
 	"label.switchCamera": "Switch camera",
 	"label.inviteToMeeting": "Invite to the meeting",
-	"label.minimize": "Minimize"
+	"label.minimize": "Minimize",
+	"devices.microphoneOffAfterPhoneCall": "Microphone is off after the phone call",
+	"label.turnOn": "Turn on"
 }

@@ -826,5 +826,7 @@
   "sipSignOut.done": "Du er logget ud. Du kan lukke denne fane.",
   "label.switchCamera": "Skift kamera",
   "label.inviteToMeeting": "Inviter til mødet",
-  "label.minimize": "Minimer"
+  "label.minimize": "Minimer",
+	"devices.microphoneOffAfterPhoneCall": "Mikrofonen er slået fra efter telefonopkaldet",
+	"label.turnOn": "Slå til"
 }

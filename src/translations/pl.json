@@ -826,5 +826,7 @@
   "sipSignOut.done": "Wylogowano. Możesz zamknąć tę kartę.",
   "label.switchCamera": "Przełącz kamerę",
   "label.inviteToMeeting": "Zaproś do spotkania",
-  "label.minimize": "Minimalizuj"
+  "label.minimize": "Minimalizuj",
+	"devices.microphoneOffAfterPhoneCall": "Mikrofon wyłączony po rozmowie telefonicznej",
+	"label.turnOn": "Włącz"
 }

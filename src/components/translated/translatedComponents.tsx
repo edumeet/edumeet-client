@@ -977,6 +977,16 @@ export const minimizeLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Minimize'
 });
 
+export const microphoneOffAfterPhoneCallLabel = (): string => intl.formatMessage({
+	id: 'devices.microphoneOffAfterPhoneCall',
+	defaultMessage: 'Microphone is off after the phone call'
+});
+
+export const turnOnLabel = (): string => intl.formatMessage({
+	id: 'label.turnOn',
+	defaultMessage: 'Turn on'
+});
+
 export const noAudioOutputDevicesLabel = (): string => intl.formatMessage({
 	id: 'settings.cantSelectAudioOutput',
 	defaultMessage: 'Unable to select audio output device'

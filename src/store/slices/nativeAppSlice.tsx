@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { meActions } from './meSlice';
+import { roomActions } from './roomSlice';
 
 export interface AppAudioRoute {
 	type: number;
@@ -11,6 +12,7 @@ export interface NativeAppState {
 	pip: boolean;
 	held: boolean;
 	mutedBySystem: boolean;
+	micOffForCall: boolean;
 }
 
 const initialState: NativeAppState = {
@@ -18,7 +20,8 @@ const initialState: NativeAppState = {
 	audioRoutes: [],
 	pip: false,
 	held: false,
-	mutedBySystem: false
+	mutedBySystem: false,
+	micOffForCall: false
 };
 
 const nativeAppSlice = createSlice({
@@ -39,13 +42,23 @@ const nativeAppSlice = createSlice({
 		},
 		setMutedBySystem: (state, action: PayloadAction<boolean>) => {
 			state.mutedBySystem = action.payload;
+		},
+		setMicOffForCall: (state, action: PayloadAction<boolean>) => {
+			state.micOffForCall = action.payload;
 		}
 	},
 	extraReducers: (builder) => {
 		// Any unmute ends a mute that a headset or car caused, so a later system unmute cannot reopen a mic muted in the page.
-		builder.addCase(meActions.setAudioMuted, (state, action) => {
-			if (!action.payload) state.mutedBySystem = false;
-		});
+		builder
+			.addCase(meActions.setAudioMuted, (state, action) => {
+				if (!action.payload) state.mutedBySystem = false;
+			})
+			.addCase(meActions.setMicEnabled, (state, action) => {
+				if (action.payload) state.micOffForCall = false;
+			})
+			.addCase(roomActions.setState, (state, action) => {
+				if (action.payload === 'left') state.micOffForCall = false;
+			});
 	}
 });
 
