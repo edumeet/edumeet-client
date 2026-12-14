@@ -39,6 +39,7 @@ that another app (for example on iOS) works without client changes.
 | Participants and chat | Popups from the bottom bar | Side panels |
 | Raise hand | In the participant list (when raise hand is on) | In the bottom bar (when raise hand or reactions are on) |
 | Help | In the More menu | A button at the bottom left |
+| Gaps between the bottom bar buttons | Smaller when the buttons would not fit the screen (down to 4 px, for 7 buttons on a 320 px wide screen) | 16 px |
 | "You are muted" warning when you speak while muted | Not shown | Shown |
 | Statistics overlays | Not shown | Shown when turned on |
 | Label of the countdown timer field | `timer (HH:mm)` | `timer (HH:mm:ss)` |

@@ -8,6 +8,7 @@ interface MediaControlsDivProps {
 	justifycontent: string;
 	position: 'absolute' | 'relative';
 	withgap: number;
+	gapsize?: string;
 	autohide: number;
 	pointerevents: number;
 	left?: number;
@@ -24,6 +25,7 @@ const MediaControlsDiv = styled('div')<MediaControlsDivProps>(({
 	justifycontent,
 	position,
 	withgap: withGap,
+	gapsize: gapSize,
 	autohide: autoHide,
 	pointerevents: pointerEvents,
 	left,
@@ -38,7 +40,7 @@ const MediaControlsDiv = styled('div')<MediaControlsDivProps>(({
 	}),
 	display: 'flex',
 	...(withGap && {
-		gap: theme.spacing(2)
+		gap: gapSize ?? theme.spacing(2)
 	}),
 	flexDirection: flexdirection,
 	...(autoHide && {
@@ -69,6 +71,7 @@ interface MediaControlsProps {
 	verticalPlacement?: 'top' | 'center' | 'bottom';
 	position?: 'absolute' | 'relative';
 	withGap?: boolean;
+	gap?: string;
 	autoHide?: boolean;
 	pointerEvents?: boolean;
 	children?: ReactNode;
@@ -81,6 +84,7 @@ const MediaControls = ({
 	verticalPlacement = 'center',
 	position = 'absolute',
 	withGap = true,
+	gap,
 	autoHide = true,
 	pointerEvents = false,
 	children
@@ -111,6 +115,7 @@ const MediaControls = ({
 			alignitems={alignItems}
 			justifycontent={justifyContent}
 			withgap={withGap ? 1 : 0}
+			gapsize={gap}
 			autohide={autoHide ? 1 : 0}
 			pointerevents={pointerEvents ? 1 : 0}
 			children={children}
