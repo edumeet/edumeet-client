@@ -23,6 +23,10 @@ const Panel = styled(Box)(({ theme }) => ({
 	borderRadius: 'inherit',
 	cursor: 'pointer',
 	overflow: 'hidden',
+	'&:focus-visible': {
+		outline: '2px solid white',
+		outlineOffset: -2,
+	},
 }));
 
 const Header = styled('div')(({ theme }) => ({
@@ -160,11 +164,24 @@ const AudioOnlyGroup = ({ onClick }: AudioOnlyGroupProps): React.JSX.Element => 
 			list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
 	}, [ activeSpeakerId, sortedPeers ]);
 
+	const label = participantsWithoutVideoLabel(peers.length);
+
 	return (
-		<Panel onClick={onClick}>
+		<Panel
+			role='button'
+			tabIndex={0}
+			aria-label={label}
+			onClick={onClick}
+			onKeyDown={(event) => {
+				if (event.key !== 'Enter' && event.key !== ' ') return;
+
+				event.preventDefault();
+				onClick();
+			}}
+		>
 			<Header>
 				<GroupsIcon sx={{ fontSize: 16 }} />
-				{ participantsWithoutVideoLabel(peers.length) }
+				{ label }
 			</Header>
 			<List ref={listRef}>
 				{ sortedPeers.map((peer) => (
