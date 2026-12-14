@@ -694,6 +694,26 @@ export const activeSpeakerIsAudioOnlySelector = createSelector(
 );
 
 /**
+ * Returns the participant who is speaking while no tile shows them: their
+ * participants without video are hidden in the appearance settings and they
+ * have no video on screen (no camera, or a camera cropped by the budget).
+ * Never the local user.
+ *
+ * @returns {Peer | undefined} the speaking peer, if any.
+ */
+export const hiddenActiveSpeakerSelector = createSelector(
+	hideNonVideoSelector,
+	audioOnlySessionPeersSelector,
+	activeSpeakerIdSelector,
+	(state: RootState) => state.me.id,
+	(hideNonVideo, audioOnlyPeers, activeSpeakerId, myId) => {
+		if (!hideNonVideo || !activeSpeakerId || activeSpeakerId === myId) return undefined;
+
+		return audioOnlyPeers.find((peer) => peer.id === activeSpeakerId);
+	}
+);
+
+/**
  * Returns the number of visible video tiles in the Democratic view.
  * This is the sum of screen, webcam and extra video tiles, both producers
  * and consumers.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../utils/edumeetConfig', () => ({ default: { theme: {}, p2penabled: true } }));
 
-import { activeSpeakerIdSelector, botsSelector, DeviceType, makeDeviceTypeSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
+import { activeSpeakerIdSelector, botsSelector, hiddenActiveSpeakerSelector, DeviceType, makeDeviceTypeSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
 import { RootState } from './store';
 import { StateConsumer } from './slices/consumersSlice';
 import { Peer } from './slices/peersSlice';
@@ -307,5 +307,44 @@ describe('activeSpeakerIdSelector', () => {
 		const s = { me: { sessionId: SESSION }, roomSessions: {} } as unknown as RootState;
 
 		expect(activeSpeakerIdSelector(s)).toBeUndefined();
+	});
+});
+
+describe('hiddenActiveSpeakerSelector', () => {
+	const speaking = (world: World, activeSpeakerId?: string): RootState => {
+		const s = state(world);
+
+		s.roomSessions[SESSION].activeSpeakerId = activeSpeakerId;
+		(s.me as { id: string }).id = 'me';
+
+		return s;
+	};
+
+	const hidden = { peers: [ 'C1', 'A1' ], cameras: [ 'C1' ], spotlights: [ 'C1', 'A1' ], hideNonVideo: true };
+
+	it('returns a speaker without video while participants without video are hidden', () => {
+		expect(hiddenActiveSpeakerSelector(speaking(hidden, 'A1'))?.id).toBe('A1');
+	});
+
+	it('returns nothing for a speaker whose camera is on screen', () => {
+		expect(hiddenActiveSpeakerSelector(speaking(hidden, 'C1'))).toBeUndefined();
+	});
+
+	it('returns nothing while participants without video are shown', () => {
+		expect(hiddenActiveSpeakerSelector(speaking({ ...hidden, hideNonVideo: false }, 'A1'))).toBeUndefined();
+		expect(hiddenActiveSpeakerSelector(speaking({ ...hidden, hideNonVideo: false, groupAudioOnly: false }, 'A1'))).toBeUndefined();
+	});
+
+	it('returns nothing when nobody speaks or I speak', () => {
+		expect(hiddenActiveSpeakerSelector(speaking(hidden))).toBeUndefined();
+		expect(hiddenActiveSpeakerSelector(speaking(hidden, 'me'))).toBeUndefined();
+	});
+
+	// Five cameras for three slots: C4 and C5 are cropped and no tile shows them.
+	it('returns a speaker whose camera is cropped by the budget', () => {
+		const cropped = { ...crowded, hideNonVideo: true, spotlights: [ 'C1', 'C2', 'C3', 'C4', 'C5', 'A1', 'A2', 'A3' ] };
+
+		expect(hiddenActiveSpeakerSelector(speaking(cropped, 'C4'))?.id).toBe('C4');
+		expect(hiddenActiveSpeakerSelector(speaking(cropped, 'C3'))).toBeUndefined();
 	});
 });

@@ -667,6 +667,8 @@
   "room.removeBot": "Ukloni {name}",
   "room.removeBotConfirm": "{name} će biti odspojen. Nastaviti?",
   "room.removeBotsConfirm": "Botovi za snimanje i prijenos u ovoj sobi bit će odspojeni. Nastaviti?",
+  "room.participantsWithoutVideo": "{count, plural, one {# sudionik} few {# sudionika} other {# sudionika}} bez videa",
+  "room.isSpeaking": "{displayName} govori…",
   "room.botsInRoom": "Botovi u sobi",
   "room.botJobStartRecorder": "Pokreni snimanje na poslužitelju",
   "room.botJobStartStreamer": "Pokreni prijenos uživo",

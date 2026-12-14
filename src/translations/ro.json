@@ -667,6 +667,8 @@
   "room.removeBot": "Elimină {name}",
   "room.removeBotConfirm": "{name} va fi deconectat. Continuați?",
   "room.removeBotsConfirm": "Boții de înregistrare și transmisie din această cameră vor fi deconectați. Continuați?",
+  "room.participantsWithoutVideo": "{count, plural, one {# participant} few {# participanți} other {# de participanți}} fără video",
+  "room.isSpeaking": "{displayName} vorbește…",
   "room.botsInRoom": "Boți în cameră",
   "room.botJobStartRecorder": "Pornește înregistrarea pe server",
   "room.botJobStartStreamer": "Pornește transmisia în direct",

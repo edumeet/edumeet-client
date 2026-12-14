@@ -667,6 +667,8 @@
   "room.removeBot": "{name} kaldır",
   "room.removeBotConfirm": "{name} bağlantısı kesilecek. Devam edilsin mi?",
   "room.removeBotsConfirm": "Bu odadaki kayıt ve yayın botlarının bağlantısı kesilecek. Devam edilsin mi?",
+  "room.participantsWithoutVideo": "Videosu olmayan {count, plural, other {# katılımcı}}",
+  "room.isSpeaking": "{displayName} konuşuyor…",
   "room.botsInRoom": "Odadaki botlar",
   "room.botJobStartRecorder": "Sunucu kaydını başlat",
   "room.botJobStartStreamer": "Canlı yayını başlat",

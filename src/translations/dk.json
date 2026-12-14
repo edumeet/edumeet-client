@@ -667,6 +667,8 @@
   "room.removeBot": "Fjern {name}",
   "room.removeBotConfirm": "{name} vil blive afbrudt. Fortsæt?",
   "room.removeBotsConfirm": "Optagelses- og streamingbots i dette rum vil blive afbrudt. Fortsæt?",
+  "room.participantsWithoutVideo": "{count, plural, one {# deltager} other {# deltagere}} uden video",
+  "room.isSpeaking": "{displayName} taler…",
   "room.botsInRoom": "Bots i rummet",
   "room.botJobStartRecorder": "Start serveroptagelse",
   "room.botJobStartStreamer": "Start livestream",
