@@ -3202,7 +3202,7 @@ __metadata:
     marked: "npm:^18.0.7"
     material-react-table: "npm:^3.2.1"
     mediabunny: "npm:^1.55.3"
-    mediasoup-client: "npm:^3.27.0"
+    mediasoup-client: "npm:^3.27.1"
     moment: "npm:^2.31.0"
     notistack: "npm:^3.0.2"
     ortc-p2p: "github:edumeet/edumeet-ortc-p2p#0.1.4"
@@ -5400,9 +5400,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mediasoup-client@npm:^3.27.0":
-  version: 3.27.0
-  resolution: "mediasoup-client@npm:3.27.0"
+"mediasoup-client@npm:^3.27.1":
+  version: 3.27.1
+  resolution: "mediasoup-client@npm:3.27.1"
   dependencies:
     "@types/debug": "npm:^4.1.13"
     "@types/events-alias": "npm:@types/events@^3.0.3"
@@ -5413,7 +5413,7 @@ __metadata:
     h264-profile-level-id: "npm:^2.3.3"
     sdp-transform: "npm:^3.0.0"
     supports-color: "npm:^11.0.0"
-  checksum: 10c0/b987973fa696d868db045bd2b3f7136cf010f483347f2ad50a6cf8bd742b9d22126e16101ee76e538050b71b4da8999bab936e9bda2b3345d229eb660293551c
+  checksum: 10c0/ae03d4a26589660a33363287cb71312da6203ed3bd0fa2a5e6db5b7bf364b64f123f904cb53a0cea83ec6f6ca8bebe5a17ba12d0114846b8f18b033f9f85f9f4
   languageName: node
   linkType: hard
 
