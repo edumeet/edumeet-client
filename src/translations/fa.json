@@ -743,6 +743,8 @@
 	"room.removeBot": "حذف {name}",
 	"room.removeBotConfirm": "اتصال {name} قطع خواهد شد. ادامه می‌دهید؟",
 	"room.removeBotsConfirm": "اتصال ضبط‌کننده‌ها و پخش‌کننده‌های زنده این اتاق قطع خواهد شد. ادامه می‌دهید؟",
+	"room.otherParticipants": "{count, plural, other {# شرکت‌کنندهٔ دیگر}}",
+	"room.isSpeaking": "{displayName} در حال صحبت است…",
 	"room.botsInRoom": "ربات‌های حاضر در اتاق",
 	"room.botJobStartRecorder": "شروع ضبط روی سرور",
 	"room.botJobStartStreamer": "شروع پخش زنده",

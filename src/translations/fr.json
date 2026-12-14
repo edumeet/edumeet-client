@@ -667,6 +667,8 @@
   "room.removeBot": "Retirer {name}",
   "room.removeBotConfirm": "{name} sera déconnecté. Continuer ?",
   "room.removeBotsConfirm": "Les bots d'enregistrement et de diffusion de cette salle seront déconnectés. Continuer ?",
+  "room.otherParticipants": "{count, plural, one {# autre participant} other {# autres participants}}",
+  "room.isSpeaking": "{displayName} parle…",
   "room.botsInRoom": "Bots dans la salle",
   "room.botJobStartRecorder": "Démarrer l'enregistrement sur le serveur",
   "room.botJobStartStreamer": "Démarrer la diffusion en direct",

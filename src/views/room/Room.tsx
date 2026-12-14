@@ -15,6 +15,7 @@ import Help from '../../components/helpdialog/HelpDialog';
 import BotJobDialog from '../../components/botjobdialog/BotJobDialog';
 import ConnectivityDialog from '../../components/connectivity/ConnectivityDialog';
 import MainContent from '../../components/maincontent/MainContent';
+import SpeakingBanner from '../../components/speakingbanner/SpeakingBanner';
 import HelpButton from '../../components/controlbuttons/HelpButton';
 import PhoneCallNote from '../../components/phonecallnote/PhoneCallNote';
 import { useNotifier, useAppSelector, useAppDispatch } from '../../store/hooks';
@@ -87,6 +88,7 @@ const Room = (): React.JSX.Element => {
 			/>
 			<MainContent />
 			<FullscreenVideo />
+			{ !headless && <SpeakingBanner /> }
 			<BackgroundSelectDialog />
 			{ !headless && <LobbyDialog /> }
 			<Settings />
