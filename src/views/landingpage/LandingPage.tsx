@@ -33,7 +33,10 @@ const LandingPage = (): React.JSX.Element | null => {
 	const dispatch = useAppDispatch();
 	const loggedIn = useAppSelector((state) => state.permissions.loggedIn);
 	const focusRoomName = useAppSelector(makeDeviceTypeSelector({ phone: false, tablet: false, computer: true }));
-	const localeInProgress = useAppSelector((state) => state.room.localeInProgress);
+	const localeLoaded = useAppSelector((state) => state.room.localeLoaded);
+
+	// Labels are read from intl when rendering; the language button at the bottom can change it.
+	useAppSelector((state) => state.settings.locale);
 
 	const roomUrl = `${window.location.protocol}//${window.location.hostname}/${roomId}`;
 
@@ -118,7 +121,7 @@ const LandingPage = (): React.JSX.Element | null => {
 		};
 	}, [ loggedIn ]);
 
-	if (localeInProgress) {
+	if (!localeLoaded) {
 		return null;
 	}
 

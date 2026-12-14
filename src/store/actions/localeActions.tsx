@@ -51,5 +51,5 @@ export const setLocale = (locale?: string): AppThunk<Promise<void>> => async (
 	document.documentElement.lang = newLocale;
 
 	dispatch(settingsActions.setLocale(newLocale));
-	dispatch(roomActions.updateRoom({ localeInProgress: false, rtl }));
+	dispatch(roomActions.updateRoom({ localeInProgress: false, localeLoaded: true, rtl }));
 };

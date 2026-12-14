@@ -48,6 +48,7 @@ export interface RoomState {
 	savingProgress?: number;
 	lockInProgress?: boolean;
 	localeInProgress?: boolean;
+	localeLoaded?: boolean;
 	rtl?: boolean;
 	muteAllInProgress?: boolean;
 	lobbyPeersPromotionInProgress?: boolean;
