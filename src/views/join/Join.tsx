@@ -18,7 +18,7 @@ import LanguageSelector from '../../components/languageselector/LanguageSelector
 import { ChooserDiv } from '../../components/devicechooser/DeviceChooser';
 import { meActions } from '../../store/slices/meSlice';
 import AudioOutputChooser from '../../components/devicechooser/AudioOutputChooser';
-import { canSelectAudioOutput } from '../../store/selectors';
+import { canSelectAudioOutput, makeDeviceTypeSelector } from '../../store/selectors';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { MAX_DISPLAY_NAME_LENGTH } from '../../utils/types';
 import { MeetingTokenRejection, MeetingTokenWindow, isMeetingClosed, meetingTokenFromUrl, normalizeMeetingToken, takeMeetingTokenRejection } from '../../utils/meetingToken';
@@ -56,6 +56,7 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 	const audioMuted = useAppSelector((state) => state.me.audioMuted);
 	const videoMuted = useAppSelector((state) => state.me.videoMuted);
 	const showAudioOutputChooser = useAppSelector(canSelectAudioOutput);
+	const focusName = useAppSelector(makeDeviceTypeSelector({ phone: false, tablet: false, computer: true }));
 	const meetingToken = useAppSelector((state) => state.me.meetingToken);
 	const meetingTokenRejection = useAppSelector((state) => state.me.meetingTokenRejection);
 	const meetingTokenWindow = useAppSelector((state) => state.me.meetingTokenWindow);
@@ -150,7 +151,7 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 							maxLength={MAX_DISPLAY_NAME_LENGTH}
 							startAdornment={<AccountCircle />}
 							control='name'
-							autoFocus
+							autoFocus={focusName}
 						/>
 					</ChooserDiv>
 					{ isMeetingClosed(meetingTokenRejection) && (

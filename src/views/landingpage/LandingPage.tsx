@@ -12,6 +12,7 @@ import { QRCode } from 'react-qrcode-logo';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { startListeners, stopListeners } from '../../store/actions/startActions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { makeDeviceTypeSelector } from '../../store/selectors';
 import { getData } from '../../store/actions/managementActions';
 import { Room } from '../../utils/types';
 
@@ -30,6 +31,7 @@ const LandingPage = (): React.JSX.Element | null => {
 
 	const dispatch = useAppDispatch();
 	const loggedIn = useAppSelector((state) => state.permissions.loggedIn);
+	const focusRoomName = useAppSelector(makeDeviceTypeSelector({ phone: false, tablet: false, computer: true }));
 	const localeInProgress = useAppSelector((state) => state.room.localeInProgress);
 
 	const roomUrl = `${window.location.protocol}//${window.location.hostname}/${roomId}`;
@@ -147,7 +149,7 @@ const LandingPage = (): React.JSX.Element | null => {
 										setValue={setRoomId}
 										onEnter={onClicked}
 										randomizeOnBlank={randomizeOnBlank}
-										autoFocus
+										autoFocus={focusRoomName}
 									/>
 								</Box>
 							)}
