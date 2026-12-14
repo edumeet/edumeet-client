@@ -14,6 +14,7 @@ The page marks each control that a program can use with a `data-edumeet-control`
 
 | Value | Element | Where |
 | --- | --- | --- |
+| `room-name` | Text input for the room name | Start page |
 | `name` | Text input for the display name | Join dialog |
 | `meeting-token` | Text input for the meeting token | Join dialog, when the room requires a meeting token |
 | `meeting-closed` | Text saying when the meeting starts, or that it is over | Join dialog, when a valid meeting token is outside its meeting window |

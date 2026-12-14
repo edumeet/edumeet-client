@@ -153,6 +153,7 @@ const LandingPage = (): React.JSX.Element | null => {
 										setValue={setRoomId}
 										onEnter={onClicked}
 										randomizeOnBlank={randomizeOnBlank}
+										control='room-name'
 										autoFocus={focusRoomName}
 									/>
 								</Box>
