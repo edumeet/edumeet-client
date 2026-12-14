@@ -35,6 +35,16 @@ describe('meetingJoinPath', () => {
 		expect(meetingJoinPath(tokenless)).toBe('/board');
 	});
 
+	it('keeps the room name one path segment', () => {
+		expect(meetingJoinPath(meeting({ name: '/other.example' }))).toBe('/%2Fother.example');
+		expect(meetingJoinPath(meeting({ name: '\\other.example' }))).toBe('/%5Cother.example');
+		expect(meetingJoinPath(meeting({ name: '../admin?x#y', meetingsOnly: true }))).toBe('/..%2Fadmin%3Fx%23y?meetingToken=ABCDEFGHJKLM');
+	});
+
+	it('leaves ordinary room names as they are', () => {
+		expect(meetingJoinPath(meeting({ name: 'board-2026_a.b~c' }))).toBe('/board-2026_a.b~c');
+	});
+
 	it('degrades to the root when the room is unknown', () => {
 		expect(meetingJoinPath(meeting(undefined))).toBe('/');
 	});

@@ -20,6 +20,9 @@ const CurrentRoomModal = () => {
 	type RoleTypes = Array<Roles>
 
 	const loggedIn = useAppSelector((state) => state.permissions.loggedIn);
+	// The room the client joined, decoded as the router gives it: the address can hold the name
+	// percent-encoded, for example from the Join link of an upcoming meeting.
+	const roomName = useAppSelector((state) => state.room.roomId) ?? '';
 	const isModerator = usePermissionSelector(permissions.MODERATE_ROOM);
 
 	const [ roomExists, setRoomExists ] = useState<boolean | null>(null);
@@ -65,7 +68,7 @@ const CurrentRoomModal = () => {
 			}
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			dispatch(getRoomByName(window.location.pathname.substring(1).toLowerCase())).then((tdata: any) => {
+			dispatch(getRoomByName(roomName)).then((tdata: any) => {
 
 				if (!tdata) {
 					setManagementConnectionError(true);
@@ -179,7 +182,7 @@ const CurrentRoomModal = () => {
 
 	function checkRoomExists() {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		dispatch(getRoomByName(window.location.pathname.substring(1).toLowerCase())).then((tdata: any) => {
+		dispatch(getRoomByName(roomName)).then((tdata: any) => {
 			if (tdata) {
 				setRoomExists(tdata?.total === 1);
 				setManagementConnectionError(false);
@@ -261,13 +264,13 @@ const CurrentRoomModal = () => {
 	};
 	const handleCreateRoom = () => {
 		setClaimConfirmOpen(false);
-		dispatch(createRoom(window.location.pathname.substring(1).toLowerCase())).then(() => {
+		dispatch(createRoom(roomName)).then(() => {
 			checkRoomExists();
 		});
 	};
 	const handleClaimBeforeClose = async (): Promise<boolean> => {
 		setClaimConfirmOpen(false);
-		const created = await dispatch(createRoom(window.location.pathname.substring(1).toLowerCase()));
+		const created = await dispatch(createRoom(roomName));
 
 		checkRoomExists();
 
