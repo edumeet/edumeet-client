@@ -826,5 +826,7 @@
   "sipSignOut.done": "Kijelentkezett. Bezárhatja ezt a lapot.",
   "label.switchCamera": "Kamera váltása",
   "label.inviteToMeeting": "Meghívás az értekezletre",
-  "label.minimize": "Kis méret"
+  "label.minimize": "Kis méret",
+	"devices.microphoneOffAfterPhoneCall": "A mikrofon ki van kapcsolva a telefonhívás után",
+	"label.turnOn": "Bekapcsolás"
 }

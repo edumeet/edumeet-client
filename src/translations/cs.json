@@ -826,5 +826,7 @@
   "sipSignOut.done": "Jste odhlášeni. Tuto kartu můžete zavřít.",
   "label.switchCamera": "Přepnout kameru",
   "label.inviteToMeeting": "Pozvat na schůzku",
-  "label.minimize": "Minimalizovat"
+  "label.minimize": "Minimalizovat",
+	"devices.microphoneOffAfterPhoneCall": "Mikrofon je po telefonním hovoru vypnutý",
+	"label.turnOn": "Zapnout"
 }

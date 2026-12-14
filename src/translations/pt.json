@@ -826,5 +826,7 @@
   "sipSignOut.done": "Terminou a sessão. Pode fechar este separador.",
   "label.switchCamera": "Trocar de câmara",
   "label.inviteToMeeting": "Convidar para a reunião",
-  "label.minimize": "Minimizar"
+  "label.minimize": "Minimizar",
+	"devices.microphoneOffAfterPhoneCall": "Microfone desativado após a chamada telefónica",
+	"label.turnOn": "Ativar"
 }

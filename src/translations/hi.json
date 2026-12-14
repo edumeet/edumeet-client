@@ -826,5 +826,7 @@
   "sipSignOut.done": null,
   "label.switchCamera": null,
   "label.inviteToMeeting": null,
-  "label.minimize": null
+  "label.minimize": null,
+	"devices.microphoneOffAfterPhoneCall": null,
+	"label.turnOn": null
 }

@@ -1,6 +1,6 @@
 import type { AppDispatch, RootState } from '../store/store';
 import { leaveRoom } from '../store/actions/roomActions';
-import { pauseMic, resumeMic, toggleMic, toggleWebcam } from '../store/actions/mediaActions';
+import { pauseMic, resumeMic, stopMic, toggleMic, toggleWebcam } from '../store/actions/mediaActions';
 import { AppAudioRoute, nativeAppActions } from '../store/slices/nativeAppSlice';
 import { meActions } from '../store/slices/meSlice';
 import edumeetConfig from './edumeetConfig';
@@ -89,9 +89,15 @@ export const handleAppMessage = (message: AppMessage, dispatch: AppDispatch, get
 			const { micEnabled, audioMuted } = getState().me;
 
 			dispatch(nativeAppActions.setHeld(held));
-			// The microphone stays muted after the phone call; the user unmutes it. In the lobby the mic
-			// is not open yet, so the join must not open it.
-			if (held && !audioMuted) dispatch(micEnabled ? pauseMic() : meActions.setAudioMuted(true));
+			// The phone call needs the microphone, so an open one is closed, also a muted one. It stays off after
+			// the phone call: the meeting must not hear the room unannounced. A microphone that was on gets a note
+			// (PhoneCallNote) instead. In the lobby the mic is not open yet, so the join must not open it.
+			if (held && micEnabled) {
+				if (!audioMuted) dispatch(nativeAppActions.setMicOffForCall(true));
+				dispatch(stopMic());
+			} else if (held && !audioMuted) {
+				dispatch(meActions.setAudioMuted(true));
+			}
 			break;
 		}
 		case 'systemMute': {

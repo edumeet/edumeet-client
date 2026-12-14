@@ -826,5 +826,7 @@
   "sipSignOut.done": "Sei disconnesso. Puoi chiudere questa scheda.",
   "label.switchCamera": "Cambia fotocamera",
   "label.inviteToMeeting": "Invita alla riunione",
-  "label.minimize": "Riduci a icona"
+  "label.minimize": "Riduci a icona",
+	"devices.microphoneOffAfterPhoneCall": "Microfono disattivato dopo la telefonata",
+	"label.turnOn": "Attiva"
 }

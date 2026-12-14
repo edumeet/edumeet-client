@@ -16,6 +16,7 @@ import BotJobDialog from '../../components/botjobdialog/BotJobDialog';
 import ConnectivityDialog from '../../components/connectivity/ConnectivityDialog';
 import MainContent from '../../components/maincontent/MainContent';
 import HelpButton from '../../components/controlbuttons/HelpButton';
+import PhoneCallNote from '../../components/phonecallnote/PhoneCallNote';
 import { useNotifier, useAppSelector, useAppDispatch } from '../../store/hooks';
 import { makeDeviceTypeSelector } from '../../store/selectors';
 import moment from 'moment';
@@ -25,6 +26,7 @@ import { roomActions } from '../../store/slices/roomSlice';
 const Room = (): React.JSX.Element => {
 	const headless = useAppSelector((state) => state.room.headless);
 	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
+	const inApp = useAppSelector((state) => state.nativeApp.inApp);
 
 	useNotifier();
 
@@ -95,6 +97,7 @@ const Room = (): React.JSX.Element => {
 			<ConnectivityDialog />
 			{ !headless && <BotJobDialog /> }
 			{ !headless && !phoneLayout && <HelpButton type='iconbutton' /> }
+			{ inApp && <PhoneCallNote /> }
 		</>
 	);
 };

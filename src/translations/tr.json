@@ -826,5 +826,7 @@
   "sipSignOut.done": "Oturumunuz kapatıldı. Bu sekmeyi kapatabilirsiniz.",
   "label.switchCamera": "Kamerayı değiştir",
   "label.inviteToMeeting": "Toplantıya davet et",
-  "label.minimize": "Küçült"
+  "label.minimize": "Küçült",
+	"devices.microphoneOffAfterPhoneCall": "Telefon görüşmesinden sonra mikrofon kapalı",
+	"label.turnOn": "Aç"
 }

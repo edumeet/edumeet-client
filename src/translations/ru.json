@@ -826,5 +826,7 @@
   "sipSignOut.done": "Вы вышли. Эту вкладку можно закрыть.",
   "label.switchCamera": "Переключить камеру",
   "label.inviteToMeeting": "Пригласить на встречу",
-  "label.minimize": "Свернуть"
+  "label.minimize": "Свернуть",
+	"devices.microphoneOffAfterPhoneCall": "Микрофон выключен после телефонного звонка",
+	"label.turnOn": "Включить"
 }

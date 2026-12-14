@@ -5,6 +5,7 @@ vi.mock('../store/actions/roomActions', () => ({ leaveRoom: () => ({ type: 'test
 vi.mock('../store/actions/mediaActions', () => ({
 	pauseMic: () => ({ type: 'test/pauseMic' }),
 	resumeMic: () => ({ type: 'test/resumeMic' }),
+	stopMic: () => ({ type: 'test/stopMic' }),
 	toggleMic: () => ({ type: 'test/toggleMic' }),
 	toggleWebcam: () => ({ type: 'test/toggleWebcam' })
 }));
@@ -13,17 +14,21 @@ import type { AppDispatch, RootState } from '../store/store';
 import { callStateMessage, handleAppMessage, listenToApp, sendToApp, themeBackgroundColor } from './nativeApp';
 import { nativeAppActions } from '../store/slices/nativeAppSlice';
 import { meActions } from '../store/slices/meSlice';
+import nativeAppSlice from '../store/slices/nativeAppSlice';
+import { roomActions } from '../store/slices/roomSlice';
 
 interface FakeState {
 	room: { state: string };
 	me: { micEnabled: boolean; audioMuted: boolean; webcamEnabled: boolean };
-	nativeApp: { held: boolean; mutedBySystem: boolean };
+	nativeApp: { held: boolean; mutedBySystem: boolean; micOffForCall: boolean };
 }
 
-const state = (patch: Partial<FakeState['me']> = {}, held = false, room = 'joined', mutedBySystem = false): RootState => ({
+const state = (
+	patch: Partial<FakeState['me']> = {}, held = false, room = 'joined', mutedBySystem = false, micOffForCall = false
+): RootState => ({
 	room: { state: room },
 	me: { micEnabled: true, audioMuted: false, webcamEnabled: false, ...patch },
-	nativeApp: { held, mutedBySystem }
+	nativeApp: { held, mutedBySystem, micOffForCall }
 }) as unknown as RootState;
 
 const run = (message: Record<string, unknown>, current: RootState = state()) => {
@@ -82,10 +87,27 @@ describe('handleAppMessage', () => {
 		expect(run({ type: 'pip' })).toEqual([ nativeAppActions.setPip(false) ]);
 	});
 
-	it('mutes an open microphone on hold and does not unmute it afterwards', () => {
-		expect(types(run({ type: 'hold', held: true }))).toEqual([ nativeAppActions.setHeld.type, 'test/pauseMic' ]);
-		expect(types(run({ type: 'hold', held: true }, state({ audioMuted: true })))).toEqual([ nativeAppActions.setHeld.type ]);
-		expect(types(run({ type: 'hold', held: false }, state({ audioMuted: true }, true)))).toEqual([ nativeAppActions.setHeld.type ]);
+	it('closes an open microphone on hold, also a muted one, and does not open it afterwards', () => {
+		expect(run({ type: 'hold', held: true }).slice(0, 2)).toEqual([ nativeAppActions.setHeld(true), nativeAppActions.setMicOffForCall(true) ]);
+		expect(types(run({ type: 'hold', held: true }))[2]).toBe('test/stopMic');
+		expect(types(run({ type: 'hold', held: true }, state({ audioMuted: true })))).toEqual([ nativeAppActions.setHeld.type, 'test/stopMic' ]);
+		expect(types(run({ type: 'hold', held: true }, state({ micEnabled: false, audioMuted: true })))).toEqual([ nativeAppActions.setHeld.type ]);
+		expect(types(run({ type: 'hold', held: false }, state({ micEnabled: false, audioMuted: true }, true)))).toEqual([ nativeAppActions.setHeld.type ]);
+	});
+
+	it('remembers only a microphone that was on, for the note after the phone call', () => {
+		expect(types(run({ type: 'hold', held: true }, state({ audioMuted: true })))).not.toContain(nativeAppActions.setMicOffForCall.type);
+		expect(run({ type: 'hold', held: false }, state({ micEnabled: false, audioMuted: true }, true, 'joined', false, true)))
+			.toEqual([ nativeAppActions.setHeld(false) ]);
+	});
+
+	it('forgets the microphone of the phone call once it is on again or the meeting is left', () => {
+		const { reducer } = nativeAppSlice;
+		const off = reducer(undefined, nativeAppActions.setMicOffForCall(true));
+
+		expect(reducer(off, meActions.setMicEnabled(false)).micOffForCall).toBe(true);
+		expect(reducer(off, meActions.setMicEnabled(true)).micOffForCall).toBe(false);
+		expect(reducer(off, roomActions.setState('left')).micOffForCall).toBe(false);
 	});
 
 	it('keeps the microphone off when a phone call starts in the lobby', () => {
