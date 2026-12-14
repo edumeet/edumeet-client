@@ -706,8 +706,10 @@ export const hiddenActiveSpeakerSelector = createSelector(
 	audioOnlySessionPeersSelector,
 	activeSpeakerIdSelector,
 	(state: RootState) => state.me.id,
-	(hideNonVideo, audioOnlyPeers, activeSpeakerId, myId) => {
-		if (!hideNonVideo || !activeSpeakerId || activeSpeakerId === myId) return undefined;
+	fullscreenConsumerSelector,
+	(hideNonVideo, audioOnlyPeers, activeSpeakerId, myId, fullscreenConsumer) => {
+		// A fullscreened video counts everyone else as hidden; the name would cover it at each speaker.
+		if (!hideNonVideo || !activeSpeakerId || activeSpeakerId === myId || fullscreenConsumer) return undefined;
 
 		return audioOnlyPeers.find((peer) => peer.id === activeSpeakerId);
 	}

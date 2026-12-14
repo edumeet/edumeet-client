@@ -667,7 +667,7 @@
   "room.removeBot": "Odebrat {name}",
   "room.removeBotConfirm": "{name} bude odpojen. Pokračovat?",
   "room.removeBotsConfirm": "Boti pro nahrávání a streamování v této místnosti budou odpojeni. Pokračovat?",
-  "room.participantsWithoutVideo": "{count, plural, one {# účastník} few {# účastníci} other {# účastníků}} bez videa",
+  "room.otherParticipants": "{count, plural, one {# další účastník} few {# další účastníci} other {# dalších účastníků}}",
   "room.isSpeaking": "{displayName} mluví…",
   "room.botsInRoom": "Boti v místnosti",
   "room.botJobStartRecorder": "Spustit nahrávání na serveru",

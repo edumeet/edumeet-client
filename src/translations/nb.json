@@ -667,7 +667,7 @@
   "room.removeBot": "Fjern {name}",
   "room.removeBotConfirm": "{name} blir koblet fra. Fortsette?",
   "room.removeBotsConfirm": "Opptaks- og strømmebotene i dette rommet blir koblet fra. Fortsette?",
-  "room.participantsWithoutVideo": "{count, plural, one {# deltaker} other {# deltakere}} uten video",
+  "room.otherParticipants": "{count, plural, one {# annen deltaker} other {# andre deltakere}}",
   "room.isSpeaking": "{displayName} snakker…",
   "room.botsInRoom": "Boter i rommet",
   "room.botJobStartRecorder": "Start serveropptak",

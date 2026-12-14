@@ -667,7 +667,7 @@
   "room.removeBot": "Αφαίρεση {name}",
   "room.removeBotConfirm": "Το {name} θα αποσυνδεθεί. Συνέχεια;",
   "room.removeBotsConfirm": "Τα bots εγγραφής και μετάδοσης σε αυτή την αίθουσα θα αποσυνδεθούν. Συνέχεια;",
-  "room.participantsWithoutVideo": "{count, plural, one {# συμμετέχων} other {# συμμετέχοντες}} χωρίς βίντεο",
+  "room.otherParticipants": "{count, plural, one {# άλλος συμμετέχων} other {# άλλοι συμμετέχοντες}}",
   "room.isSpeaking": "{displayName} μιλάει…",
   "room.botsInRoom": "Bots στην αίθουσα",
   "room.botJobStartRecorder": "Έναρξη εγγραφής στον διακομιστή",

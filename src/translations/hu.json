@@ -745,7 +745,7 @@
   "room.removeBot": "{name} eltávolítása",
   "room.removeBotConfirm": "{name} kapcsolata megszakad. Folytatja?",
   "room.removeBotsConfirm": "A szobában lévő felvevő és közvetítő botok kapcsolata megszakad. Folytatja?",
-  "room.participantsWithoutVideo": "{count, plural, other {# résztvevő}} videó nélkül",
+  "room.otherParticipants": "{count, plural, other {# további résztvevő}}",
   "room.isSpeaking": "{displayName} beszél…",
   "room.botsInRoom": "Botok a szobában",
   "room.botJobStartRecorder": "Szerveroldali felvétel indítása",

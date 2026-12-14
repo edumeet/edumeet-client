@@ -445,9 +445,9 @@ export const hideNoVideoParticipantsLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Hide participants with no video'
 });
 
-export const participantsWithoutVideoLabel = (count: number): string => intl.formatMessage({
-	id: 'room.participantsWithoutVideo',
-	defaultMessage: '{count, plural, one {# participant} other {# participants}} without video'
+export const otherParticipantsLabel = (count: number): string => intl.formatMessage({
+	id: 'room.otherParticipants',
+	defaultMessage: '{count, plural, one {# other participant} other {# other participants}}'
 }, { count });
 
 export const isSpeakingLabel = (displayName: string): string => intl.formatMessage({

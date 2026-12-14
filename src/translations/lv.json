@@ -667,7 +667,7 @@
   "room.removeBot": null,
   "room.removeBotConfirm": null,
   "room.removeBotsConfirm": null,
-  "room.participantsWithoutVideo": null,
+  "room.otherParticipants": null,
   "room.isSpeaking": null,
   "room.botsInRoom": null,
   "room.botJobStartRecorder": null,

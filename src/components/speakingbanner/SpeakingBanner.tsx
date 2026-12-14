@@ -9,13 +9,13 @@ import { isSpeakingLabel } from '../translated/translatedComponents';
 // words; keep the name up this long after that so it does not blink.
 export const SPEAKING_BANNER_LINGER_MS = 1500;
 
+// Top left of the video area, just under the top bar (40px high, 4px from the top when
+// floating): the side panels are on the right, the audio playback alert is centred.
 const Banner = styled('div')(({ theme }) => ({
 	position: 'fixed',
-	// Just under the top bar (40px high, 4px from the top when floating).
 	top: 52,
-	left: '50%',
-	transform: 'translateX(-50%)',
-	maxWidth: '80vw',
+	left: theme.spacing(1),
+	maxWidth: '50vw',
 	display: 'flex',
 	alignItems: 'center',
 	gap: theme.spacing(0.75),
@@ -35,8 +35,8 @@ const Text = styled('span')({
 });
 
 /**
- * "Name is speaking…" under the top bar, for a speaker no tile shows while
- * participants without video are hidden. Takes no room in the layout and
+ * "Name is speaking…" at the top left under the top bar, for a speaker no tile
+ * shows while participants without video are hidden, not while a video is fullscreen. Takes no room in the layout and
  * catches no clicks. Not a live region: screen readers would announce every
  * change of speaker.
  */

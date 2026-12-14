@@ -667,7 +667,7 @@
   "room.removeBot": "Видалити {name}",
   "room.removeBotConfirm": "{name} буде відключено. Продовжити?",
   "room.removeBotsConfirm": "Боти запису та трансляції в цій кімнаті будуть відключені. Продовжити?",
-  "room.participantsWithoutVideo": "{count, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасника}} без відео",
+  "room.otherParticipants": "{count, plural, one {# інший учасник} few {# інші учасники} many {# інших учасників} other {# іншого учасника}}",
   "room.isSpeaking": "{displayName} говорить…",
   "room.botsInRoom": "Боти в кімнаті",
   "room.botJobStartRecorder": "Розпочати запис на сервері",

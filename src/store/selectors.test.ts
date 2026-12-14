@@ -340,6 +340,15 @@ describe('hiddenActiveSpeakerSelector', () => {
 		expect(hiddenActiveSpeakerSelector(speaking(hidden, 'me'))).toBeUndefined();
 	});
 
+	it('returns nothing while a video is fullscreen', () => {
+		const withShare = { ...hidden, screens: [ 'C1' ] };
+		const fullscreen = speaking(withShare, 'A1');
+
+		fullscreen.roomSessions[SESSION].fullscreenConsumer = 'screen-C1';
+		expect(hiddenActiveSpeakerSelector(fullscreen)).toBeUndefined();
+		expect(hiddenActiveSpeakerSelector(speaking(withShare, 'A1'))?.id).toBe('A1');
+	});
+
 	// Five cameras for three slots: C4 and C5 are cropped and no tile shows them.
 	it('returns a speaker whose camera is cropped by the budget', () => {
 		const cropped = { ...crowded, hideNonVideo: true, spotlights: [ 'C1', 'C2', 'C3', 'C4', 'C5', 'A1', 'A2', 'A3' ] };

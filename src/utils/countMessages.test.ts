@@ -17,10 +17,10 @@ describe.each(localeList.map((entry) => [ entry.file, entry.locale[0] ]))('trans
 		onError: (error) => { throw error; },
 	});
 
-	it.each([ 1, 2, 5, 22 ])('counts %i participants without video', (count) => {
-		if (!messages['room.participantsWithoutVideo']) return;
+	it.each([ 1, 2, 5, 22 ])('counts %i other participants', (count) => {
+		if (!messages['room.otherParticipants']) return;
 
-		expect(intl.formatMessage({ id: 'room.participantsWithoutVideo' }, { count })).toContain(intl.formatNumber(count));
+		expect(intl.formatMessage({ id: 'room.otherParticipants' }, { count })).toContain(intl.formatNumber(count));
 	});
 
 	it('names the speaker', () => {
@@ -32,19 +32,19 @@ describe.each(localeList.map((entry) => [ entry.file, entry.locale[0] ]))('trans
 
 describe('plural forms', () => {
 	const format = (file: string, locale: string, count: number) =>
-		createIntl({ locale, messages: { m: load(file)['room.participantsWithoutVideo'] as string } })
+		createIntl({ locale, messages: { m: load(file)['room.otherParticipants'] as string } })
 			.formatMessage({ id: 'm' }, { count });
 
 	it.each([
-		[ 'en', 'en', 1, '1 participant without video' ],
-		[ 'en', 'en', 3, '3 participants without video' ],
-		[ 'pl', 'pl', 3, '3 uczestnicy bez wideo' ],
-		[ 'pl', 'pl', 5, '5 uczestników bez wideo' ],
-		[ 'cs', 'cs', 3, '3 účastníci bez videa' ],
-		[ 'cs', 'cs', 5, '5 účastníků bez videa' ],
-		[ 'ru', 'ru', 21, '21 участник без видео' ],
-		[ 'ru', 'ru', 3, '3 участника без видео' ],
-		[ 'ru', 'ru', 5, '5 участников без видео' ],
+		[ 'en', 'en', 1, '1 other participant' ],
+		[ 'en', 'en', 3, '3 other participants' ],
+		[ 'pl', 'pl', 3, '3 innych uczestników' ],
+		[ 'pl', 'pl', 5, '5 innych uczestników' ],
+		[ 'cs', 'cs', 3, '3 další účastníci' ],
+		[ 'cs', 'cs', 5, '5 dalších účastníků' ],
+		[ 'ru', 'ru', 21, '21 другой участник' ],
+		[ 'ru', 'ru', 3, '3 других участника' ],
+		[ 'ru', 'ru', 5, '5 других участников' ],
 	])('%s (%s) %i', (file, locale, count, text) => {
 		expect(format(file, locale, count)).toBe(text);
 	});

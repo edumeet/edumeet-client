@@ -745,7 +745,7 @@
 	"room.removeBot": "Remove {name}",
 	"room.removeBotConfirm": "{name} will be disconnected. Continue?",
 	"room.removeBotsConfirm": "The recorders and streamers in this room will be disconnected. Continue?",
-	"room.participantsWithoutVideo": "{count, plural, one {# participant} other {# participants}} without video",
+	"room.otherParticipants": "{count, plural, one {# other participant} other {# other participants}}",
 	"room.isSpeaking": "{displayName} is speaking…",
 	"room.botsInRoom": "Bots in the room",
 	"room.botJobStartRecorder": "Start server recording",

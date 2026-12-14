@@ -146,9 +146,9 @@ Three appearance switches decide what happens to participants who have no video 
 
 | Switch | Config key | Behaviour |
 | :--- | :--- | :--- |
-| Group participants without video (default on) | `groupAudioOnly: true` | Cameras are shown first. One tile is reserved for a box that lists everyone without video by name, side by side in alphabetical order, each with a level meter or a muted microphone. The one speaking is ringed, the tile lights up, and a list too long for the tile scrolls to keep the speaker in view. Clicking it opens the participant list. |
+| Group participants without video (default on) | `groupAudioOnly: true` | Cameras are shown first. One tile is reserved for a box, headed "N other participants", that lists everyone without video by name, side by side in alphabetical order, each with a level meter or a muted microphone. The one speaking is ringed, the tile lights up, and a list too long for the tile scrolls to keep the speaker in view. Clicking it opens the participant list. |
 | Group participants without video off | `groupAudioOnly: false` | Everyone without video gets a tile of their own, counted against the slider like a camera. In a room with more participants than tiles this shows the most recent speakers, whether they have a camera or not; a silent camera can be off screen while a recent speaker without one is on. Turning a camera on or off never moves a tile, it only changes what the tile shows. |
-| Hide participants with no video | `hideNonVideo: true` | Nobody without video gets a tile and the group switch is disabled. Your own tile stays. While one of them speaks, "Name is speaking…" floats under the top bar; it takes no room from the tiles, and headless pages (recorders) never show it. |
+| Hide participants with no video | `hideNonVideo: true` | Nobody without video gets a tile and the group switch is disabled. Your own tile stays. While one of them speaks, "Name is speaking…" floats at the top left under the top bar, not while a video is fullscreen; it takes no room from the tiles, and headless pages (recorders) never show it. |
 | Hide self view | `hideSelfView: true` | Your own tile is removed and its slot goes to another participant. Your own screen share is hidden as well. |
 
 #### Status attributes on the document

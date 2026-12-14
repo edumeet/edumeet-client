@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { Box, styled } from '@mui/material';
 import MicOffIcon from '@mui/icons-material/MicOff';
 import GroupsIcon from '@mui/icons-material/Groups';
@@ -6,11 +6,13 @@ import { useAppSelector, usePeerConsumers } from '../../store/hooks';
 import { activeSpeakerIdSelector, audioOnlySessionPeersSelector } from '../../store/selectors';
 import { Peer } from '../../store/slices/peersSlice';
 import { useConsumerVolume } from '../volume/useConsumerVolume';
-import { participantsWithoutVideoLabel } from '../translated/translatedComponents';
+import { otherParticipantsLabel } from '../translated/translatedComponents';
 import { intl } from '../../utils/intlManager';
 
 // The detection loop in startActions counts a speaker from a scaled volume above 0.5.
 const SPEAKING_VOLUME = 1;
+// The tile is one button, so screen readers read its label and not the names inside it.
+const NAMES_IN_LABEL = 5;
 
 const Panel = styled(Box)(({ theme }) => ({
 	position: 'absolute',
@@ -121,7 +123,8 @@ interface AudioOnlyRowProps {
 	speaking: boolean;
 }
 
-const AudioOnlyRow = ({ peer, speaking }: AudioOnlyRowProps): React.JSX.Element => {
+// Memoized: a change of speaker, up to twice a second, re-renders only the two rows it concerns.
+const AudioOnlyRow = memo(({ peer, speaking }: AudioOnlyRowProps): React.JSX.Element => {
 	const { micConsumer } = usePeerConsumers(peer.id);
 	const volume = useConsumerVolume(micConsumer);
 	const muted = !micConsumer || micConsumer.remotePaused;
@@ -135,7 +138,9 @@ const AudioOnlyRow = ({ peer, speaking }: AudioOnlyRowProps): React.JSX.Element 
 			<Name title={peer.displayName}>{ peer.displayName || peer.id }</Name>
 		</Row>
 	);
-};
+});
+
+AudioOnlyRow.displayName = 'AudioOnlyRow';
 
 interface AudioOnlyGroupProps {
 	onClick: () => void;
@@ -177,13 +182,17 @@ const AudioOnlyGroup = ({ onClick }: AudioOnlyGroupProps): React.JSX.Element => 
 			list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
 	}, [ activeSpeakerId, sortedPeers ]);
 
-	const label = participantsWithoutVideoLabel(peers.length);
+	const label = otherParticipantsLabel(peers.length);
+	const names = sortedPeers.slice(0, NAMES_IN_LABEL)
+		.map((peer) => peer.displayName || peer.id)
+		.join(', ');
+	const ariaLabel = `${label}: ${names}${sortedPeers.length > NAMES_IN_LABEL ? ', …' : ''}`;
 
 	return (
 		<Panel
 			role='button'
 			tabIndex={0}
-			aria-label={label}
+			aria-label={ariaLabel}
 			onClick={onClick}
 			onKeyDown={(event) => {
 				if (event.key !== 'Enter' && event.key !== ' ') return;

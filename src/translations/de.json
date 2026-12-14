@@ -667,7 +667,7 @@
   "room.removeBot": "{name} entfernen",
   "room.removeBotConfirm": "{name} wird getrennt. Fortfahren?",
   "room.removeBotsConfirm": "Die Aufzeichnungs- und Streaming-Bots in diesem Raum werden getrennt. Fortfahren?",
-  "room.participantsWithoutVideo": "{count, plural, one {# Person} other {# Personen}} ohne Video",
+  "room.otherParticipants": "{count, plural, one {# weitere Person} other {# weitere Personen}}",
   "room.isSpeaking": "{displayName} spricht…",
   "room.botsInRoom": "Bots im Raum",
   "room.botJobStartRecorder": "Serveraufzeichnung starten",
