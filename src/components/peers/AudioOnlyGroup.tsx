@@ -7,6 +7,7 @@ import { activeSpeakerIdSelector, audioOnlySessionPeersSelector } from '../../st
 import { Peer } from '../../store/slices/peersSlice';
 import { useConsumerVolume } from '../volume/useConsumerVolume';
 import { participantsWithoutVideoLabel } from '../translated/translatedComponents';
+import { intl } from '../../utils/intlManager';
 
 // The detection loop in startActions counts a speaker from a scaled volume above 0.5.
 const SPEAKING_VOLUME = 1;
@@ -41,33 +42,42 @@ const Header = styled('div')(({ theme }) => ({
 	textOverflow: 'ellipsis',
 }));
 
-const List = styled('ul')({
+// Names flow side by side and wrap only at the edge of the tile.
+const List = styled('ul')(({ theme }) => ({
 	position: 'relative',
 	listStyle: 'none',
 	margin: 0,
 	padding: 0,
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignContent: 'flex-start',
+	gap: theme.spacing(0.5),
 	overflowY: 'auto',
 	scrollbarWidth: 'thin',
 	minHeight: 0,
-});
+}));
 
+// The speaker gets a ring, not bold text: a wider name would make the
+// following names jump to another line.
 const Row = styled('li')<{ speaking: number }>(({ theme, speaking }) => ({
-	display: 'flex',
+	display: 'inline-flex',
 	alignItems: 'center',
-	gap: theme.spacing(0.75),
-	padding: theme.spacing(0.25, 0.75),
-	borderRadius: theme.spacing(0.5),
-	fontSize: '0.875rem',
-	lineHeight: 1.6,
-	transition: 'background-color 0.2s',
+	gap: theme.spacing(0.5),
+	maxWidth: '100%',
+	padding: theme.spacing(0, 0.75, 0, 0.5),
+	borderRadius: 12,
+	fontSize: '0.8125rem',
+	lineHeight: 1.7,
+	backgroundColor: 'rgba(255, 255, 255, 0.08)',
+	transition: 'background-color 0.2s, box-shadow 0.2s',
 	...(speaking && {
-		backgroundColor: 'rgba(255, 255, 255, 0.2)',
-		fontWeight: 600,
+		backgroundColor: 'rgba(255, 255, 255, 0.22)',
+		boxShadow: 'inset 0 0 0 1px rgb(100, 230, 0)',
 	}),
 }));
 
 const Name = styled('span')({
-	flex: 1,
+	maxWidth: '12em',
 	minWidth: 0,
 	whiteSpace: 'nowrap',
 	overflow: 'hidden',
@@ -133,18 +143,21 @@ interface AudioOnlyGroupProps {
 
 /**
  * The content of the tile that groups the participants without video: every
- * one of them by name, with a level meter or a muted icon, the one speaking
- * highlighted. Alphabetical, so a row does not move when someone speaks; the
- * list scrolls to keep the speaker in view.
+ * one of them by name, side by side, with a level meter or a muted icon, the
+ * one speaking highlighted. Alphabetical, so a name does not move when
+ * someone speaks; the list scrolls to keep the speaker in view.
  */
 const AudioOnlyGroup = ({ onClick }: AudioOnlyGroupProps): React.JSX.Element => {
 	const peers = useAppSelector(audioOnlySessionPeersSelector);
 	const activeSpeakerId = useAppSelector(activeSpeakerIdSelector);
 	const listRef = useRef<HTMLUListElement>(null);
 
+	const locale = useAppSelector((state) => state.settings.locale);
+
+	// In the order of the interface language: Æ, Ø and Å come last in Norwegian.
 	const sortedPeers = useMemo(() => [ ...peers ].sort(
-		(a, b) => (a.displayName ?? a.id).localeCompare(b.displayName ?? b.id)
-	), [ peers ]);
+		(a, b) => (a.displayName ?? a.id).localeCompare(b.displayName ?? b.id, intl.locale)
+	), [ peers, locale ]);
 
 	useEffect(() => {
 		const list = listRef.current;
