@@ -47,8 +47,11 @@ export const inviteUrl = (href: string, meetingToken?: string): string => {
 	return `${origin}${roomPathWithMeetingToken(pathname.slice(1), meetingToken)}`;
 };
 
+// The room name comes from the management server, which does not restrict it. Encoded,
+// it stays one path segment: a name like `/other.example` would otherwise make the
+// address `//other.example`, which the browser opens as another site.
 export const meetingJoinPath = (meeting: Meeting): string =>
-	roomPathWithMeetingToken(meeting.room?.name ?? '', meeting.room?.meetingsOnly ? meeting.meetingToken : undefined);
+	roomPathWithMeetingToken(encodeURIComponent(meeting.room?.name ?? ''), meeting.room?.meetingsOnly ? meeting.meetingToken : undefined);
 
 export const storeMeetingTokenRejection = (rejection: StoredMeetingTokenRejection): void => {
 	try {
