@@ -16,6 +16,10 @@ const Banner = styled('div')(({ theme }) => ({
 	top: 52,
 	left: theme.spacing(1),
 	maxWidth: '50vw',
+	// Phones have no side panels next to the video, so the name gets the width.
+	[theme.breakpoints.down('sm')]: {
+		maxWidth: `calc(100vw - ${theme.spacing(2)})`,
+	},
 	display: 'flex',
 	alignItems: 'center',
 	gap: theme.spacing(0.75),
