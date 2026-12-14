@@ -13,7 +13,7 @@ import FloatingMenu from '../floatingmenu/FloatingMenu';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ParticipantList from '../participantlist/ParticipantList';
 import Chat from '../chat/Chat';
-import { styled } from '@mui/material/styles';
+import { styled, useTheme } from '@mui/material/styles';
 import { Box } from '@mui/material';
 import ExtraVideo from '../menuitems/ExtraVideo';
 import Transcription from '../menuitems/Transcription';
@@ -43,6 +43,7 @@ const Container = styled(Box)<ContainerProps>(({ height, width }) => ({
 
 const ControlButtonsBar = (): React.JSX.Element => {
 	const dispatch = useAppDispatch();
+	const theme = useTheme();
 	const phoneLayout = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: false, computer: false }));
 	const showSwitchCamera = useAppSelector(makeDeviceTypeSelector({ phone: true, tablet: true, computer: false }));
 	const alwaysShowScreenShare = useAppSelector(makeDeviceTypeSelector({ phone: false, tablet: false, computer: true }));
@@ -94,6 +95,12 @@ const ControlButtonsBar = (): React.JSX.Element => {
 	const isMoreOpen = Boolean(moreAnchorEl);
 	const handleMoreClose = () => setMoreAnchorEl(null);
 
+	const switchCameraShown = showSwitchCamera && canSwitchCamera;
+	const screenShareShown = alwaysShowScreenShare || canShareScreen;
+	// Buttons are 40 px wide; on a narrow phone the gaps shrink so that all of them fit, with 12 px to spare on each side.
+	const phoneButtons = 4 + Number(switchCameraShown) + Number(screenShareShown) + Number(chatEnabled);
+	const phoneGap = `clamp(${theme.spacing(0.5)}, calc((100vw - ${(phoneButtons * 40) + 24}px) / ${phoneButtons - 1}), ${theme.spacing(2)})`;
+
 	return (
 		<>
 			<MediaControls
@@ -102,11 +109,12 @@ const ControlButtonsBar = (): React.JSX.Element => {
 				verticalPlacement='bottom'
 				autoHide={ false }
 				fullsize={ false }
+				gap={ phoneLayout ? phoneGap : undefined }
 			>
 				<MicButton offColor='error' toolTipLocation='bottom' />
 				<WebcamButton offColor='error' toolTipLocation='bottom' />
-				{ showSwitchCamera && canSwitchCamera && <SwitchCameraButton toolTipLocation='bottom' /> }
-				{ (alwaysShowScreenShare || canShareScreen) && <ScreenshareButton toolTipLocation='bottom' /> }
+				{ switchCameraShown && <SwitchCameraButton toolTipLocation='bottom' /> }
+				{ screenShareShown && <ScreenshareButton toolTipLocation='bottom' /> }
 				{ !phoneLayout && (raiseHandEnabled || reactionsEnabled) && <RaiseHandButton toolTipLocation='bottom' /> }
 				{ !phoneLayout && <ParticipantsButton toolTipLocation='bottom' onColor='primary' /> }
 				{ phoneLayout && <ParticipantsButton onClick={(event) => setParticipantAnchorEl(event.currentTarget)} toolTipLocation='bottom' /> }
