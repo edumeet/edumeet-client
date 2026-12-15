@@ -40,7 +40,7 @@ const LandingPage = (): React.JSX.Element | null => {
 	useAppSelector((state) => state.settings.locale);
 
 	const roomName = roomId.trim();
-	const origin = `${window.location.protocol}//${window.location.hostname}`;
+	const origin = window.location.origin;
 	const roomUrl = `${origin}${roomPath(roomName)}`;
 
 	const onClicked = () => navigate(roomPath(roomName));
