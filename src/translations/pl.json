@@ -193,7 +193,7 @@
   "room.cantJoin": "Brak możliwości dołączenia do pokoju",
   "room.cantLock": "Nie można zakluczyć pokoju",
   "room.cantUnLock": "Nie można odkluczyć pokoju",
-  "room.changeDisplayNameError": "Wyto leave dialog zrób o jeden stopień większystąpił błąd podczas zmiany nazwy użytkownika",
+  "room.changeDisplayNameError": "Wystąpił błąd podczas zmiany nazwy użytkownika",
   "room.changedDisplayName": "Nazwa użytkownika zmieniona na {displayName}",
   "room.chatError": "Nie można wysłać wiadomości",
   "room.clearChat": "Wyczyść czat",

@@ -14,6 +14,7 @@ import { botDisplayName, botIdFromUrl, botSessionFromUrl, botTokenFromUrl, botTy
 import { JOIN_ERROR_KEY } from '../../store/middlewares/roomMiddleware';
 import { connect } from '../../store/actions/roomActions';
 import PrecallTitle from '../../components/precalltitle/PrecallTitle';
+import RoomName from '../../components/roomname/RoomName';
 import LanguageSelector from '../../components/languageselector/LanguageSelector';
 import { ChooserDiv } from '../../components/devicechooser/DeviceChooser';
 import { meActions } from '../../store/slices/meSlice';
@@ -208,7 +209,7 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 							data-edumeet-control='join'
 							size='small'
 						>
-							{ joinLabel() }
+							<Box component='span'>{ joinLabel() }: <RoomName name={roomId} variant='button' /></Box>
 						</Button>
 					</Box>
 					<Box sx={{ display: 'flex', mt: 1 }}>
