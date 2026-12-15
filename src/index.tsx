@@ -19,6 +19,7 @@ import { setLocale } from './store/actions/localeActions';
 import { listenForLocaleRequests } from './utils/localeRequest';
 import { createAutomationApi } from './utils/automationApi';
 import { listenToApp } from './utils/nativeApp';
+import { reloadOnStaleBuild } from './utils/staleBuild';
 import { CssBaseline } from '@mui/material';
 import { Logger } from './utils/Logger';
 import { SnackbarProvider } from 'notistack';
@@ -81,6 +82,7 @@ document.title = edumeetConfig.title || 'edumeet';
 
 window.edumeetAutomation = createAutomationApi(store);
 listenToApp(store.dispatch, store.getState);
+reloadOnStaleBuild(() => Boolean(mediaService.mediasoup?.loaded) || store.getState().room.state === 'lobby');
 
 const router = createBrowserRouter(
 	createRoutesFromElements(
