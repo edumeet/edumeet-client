@@ -6,6 +6,7 @@ import FullscreenVideo from '../../components/fullscreenvideo/FullscreenVideo';
 import WindowedVideo from '../../components/windowedvideo/WindowedVideo';
 import AudioPeers from '../../components/audiopeers/AudioPeers';
 import AudioPlaybackAlert from '../../components/audioplaybackalert/AudioPlaybackAlert';
+import RoomBanner from '../../components/roombanner/RoomBanner';
 import BackgroundSelectDialog from '../../components/backgroundselectdialog/BackgroundSelectDialog';
 import LobbyDialog from '../../components/lobbydialog/LobbyDialog';
 import FilesharingDialog from '../../components/filesharingdialog/FilesharingDialog';
@@ -81,6 +82,7 @@ const Room = (): React.JSX.Element => {
 			<WindowedVideo />
 			<AudioPeers />
 			{ !headless && <AudioPlaybackAlert /> }
+			{ !headless && <RoomBanner /> }
 			<TopBar
 				fullscreenEnabled={fscreen.fullscreenEnabled}
 				fullscreen={isFullscreen}

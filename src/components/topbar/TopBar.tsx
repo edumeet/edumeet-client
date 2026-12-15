@@ -3,6 +3,7 @@ import { styled, useTheme } from '@mui/material/styles';
 import { useEffect, useState } from 'react';
 import { useAppSelector, usePermissionSelector } from '../../store/hooks';
 import { lobbyPeersLengthSelector, roomSessionCreationTimestampSelector, someoneIsRecordingSelector } from '../../store/selectors';
+import RoomInfo from '../roominfo/RoomInfo';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { permissions } from '../../utils/roles';
 import LobbyButton from '../controlbuttons/LobbyButton';
@@ -165,10 +166,11 @@ const TopBar = ({ fullscreenEnabled, fullscreen, onFullscreen }: TopBarProps): R
 				</TopBarDiv>
 				<TopBarDiv grow={1} />
 				{ !headless && <TopBarDiv marginRight={1}>
+					{ !isSm && <RoomInfo /> }
 					{ someoneIsRecording && <RecordIcon color='error' /> }
 					<BotJobIcons />
 					<SavingRecordingIndicator />
-					{ e2eeEnabled && <E2eeIndicator /> }
+					{ !isSm && e2eeEnabled && <E2eeIndicator /> }
 					<ConnectivityIndicator />
 					<OwnProblemIndicator />
 					<ReceiveVideoIndicator />
@@ -197,7 +199,9 @@ const TopBar = ({ fullscreenEnabled, fullscreen, onFullscreen }: TopBarProps): R
 							},
 						}}
 					>
-						<StyledBox sx={{ display: 'flex', gap: 1, padding: 1 }}>
+						<StyledBox sx={{ display: 'flex', alignItems: 'center', gap: 1, padding: 1 }}>
+							<RoomInfo />
+							{ e2eeEnabled && <E2eeIndicator /> }
 							{menuItems}
 						</StyledBox>
 					</Popover>
