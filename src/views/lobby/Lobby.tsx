@@ -14,6 +14,7 @@ import {
 	useNotifier,
 } from '../../store/hooks';
 import PrecallTitle from '../../components/precalltitle/PrecallTitle';
+import RoomName from '../../components/roomname/RoomName';
 import LanguageSelector from '../../components/languageselector/LanguageSelector';
 import { ChooserDiv } from '../../components/devicechooser/DeviceChooser';
 import AudioOutputChooser from '../../components/devicechooser/AudioOutputChooser';
@@ -25,6 +26,7 @@ const Lobby = (): React.JSX.Element | null => {
 
 	const dispatch = useAppDispatch();
 	const headless = useAppSelector((state) => state.room.headless);
+	const roomId = useAppSelector((state) => state.room.roomId);
 	const displayName = useAppSelector((state) => state.settings.displayName);
 	const [ localDisplayName, setLocalDisplayName ] = useState(displayName);
 	const showAudioOutputChooser = useAppSelector(canSelectAudioOutput);
@@ -57,6 +59,7 @@ const Lobby = (): React.JSX.Element | null => {
 						action={<CircularProgress size={20} color='inherit' sx={{ alignSelf: 'center', mr: 1 }} />}
 						sx={{ mb: 1, alignItems: 'center', fontWeight: 'medium' }}
 					>
+						{roomId && <RoomName name={roomId} variant='title' />}
 						{roomLockedLabel()}
 					</Alert>
 					<MediaPreview startAudio={!audioMuted} startVideo={!videoMuted} stopAudio={false} stopVideo={false} />
