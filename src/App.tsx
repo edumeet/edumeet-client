@@ -25,6 +25,7 @@ import { useWakeLock } from './utils/useWakeLock';
 import { useDocumentStatus } from './utils/documentStatus';
 import { useBotStatusHook } from './utils/botStatusHook';
 import PipView from './components/pipview/PipView';
+import { reloadingForUpdate } from './utils/staleBuild';
 
 type AppParams = {
 	id: string;
@@ -79,6 +80,8 @@ const App = (): React.JSX.Element => {
 		if (roomState !== 'joined' && roomState !== 'lobby') return;
 
 		const onBeforeUnload = (event: BeforeUnloadEvent) => {
+			if (reloadingForUpdate()) return;
+
 			event.preventDefault();
 			event.returnValue = '';
 		};
