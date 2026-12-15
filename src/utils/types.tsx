@@ -370,7 +370,8 @@ export interface BackgroundPipelineOptions {
 	canvas: HTMLCanvasElement,
 	backend: TFLite,
 	segmentation: Dimensions,
-	backgroundConfig?: BackgroundConfig
+	backgroundConfig?: BackgroundConfig,
+	backgroundImage?: HTMLImageElement
 }
 
 export type Tenant = {

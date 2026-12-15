@@ -29,6 +29,7 @@ export const createWebGLPipeline = ({
 	backend,
 	segmentation,
 	backgroundConfig,
+	backgroundImage,
 }: BackgroundPipelineOptions): BackgroundEffectPipeline => {
 	const worker = new WebGLWorker();
 
@@ -121,10 +122,6 @@ export const createWebGLPipeline = ({
 		canvas
 	);
 
-	const backgroundImage: HTMLImageElement | null = new Image();
-
-	if (backgroundConfig?.url) backgroundImage.src = backgroundConfig.url;
-
 	const backgroundStage =
 		backgroundConfig?.type === 'blur'
 			? buildBackgroundBlurStage(
@@ -140,7 +137,7 @@ export const createWebGLPipeline = ({
 				positionBuffer,
 				texCoordBuffer,
 				personMaskTexture,
-				backgroundImage,
+				backgroundImage ?? null,
 				canvas
 			);
 
