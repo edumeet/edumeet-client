@@ -1,5 +1,6 @@
-import { Box, Chip, List, ListItem, ListItemText, Popover, Tooltip, Typography } from '@mui/material';
+import { Chip, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material';
 import IndicatorTooltip from '../indicatortooltip/IndicatorTooltip';
+import TopBarPopover from '../topbarpopover/TopBarPopover';
 import { styled } from '@mui/material/styles';
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
 import { memo, useState } from 'react';
@@ -31,11 +32,6 @@ const StyledChip = styled(Chip)(({ theme }) => ({
 	'& .MuiChip-icon': {
 		color: 'white',
 	},
-}));
-
-const Panel = styled(Box)(({ theme }) => ({
-	padding: theme.spacing(2),
-	minWidth: 280,
 }));
 
 const Row = styled(ListItem)(({ theme }) => ({
@@ -103,63 +99,55 @@ const BotsIndicator = (): React.JSX.Element | null => {
 					onClick={(event) => setAnchorEl(event.currentTarget)}
 				/>
 			</Tooltip>
-			<Popover
-				open={Boolean(anchorEl)}
-				anchorEl={anchorEl}
-				onClose={() => setAnchorEl(null)}
-				anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-				transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-			>
-				<Panel>
-					<Typography variant='subtitle2'>{ botsInRoomLabel() }</Typography>
-					<List dense>
-						{ jobs.map((job) => (
-							<Row key={job.id} disableGutters data-bot-job-row={job.type}>
-								<ListItemText primary={botJobKindLabel(job.type)} secondary={`${job.label}, ${botJobStateLabel(job.state)}`} />
-								{ job.state === 'stopping' || !canStop ?
-									kickRows.has(job.id) && <ConfirmButton
-										size='small'
-										variant='outlined'
-										label={kickLabel()}
-										confirmTitle={removeBotLabel(job.label)}
-										confirmContent={<Typography>{ removeBotConfirmLabel(job.label) }</Typography>}
-										onConfirm={() => remove([ job.peerId as string ])}
-									/> :
-									<ConfirmButton
-										size='small'
-										variant='outlined'
-										label={botJobStopLabel()}
-										confirmTitle={botJobStopTitleLabel(job.label)}
-										confirmContent={<Typography>{ botJobStopConfirmLabel(job.label) }</Typography>}
-										onConfirm={() => stop([ job.id ])}
-									/>
-								}
-							</Row>
-						)) }
-						{ plainBots.map((bot) => (
-							<Row key={bot.id} disableGutters>
-								<ListItemText primary={nameOf(bot)} />
-								<ConfirmButton
+			<TopBarPopover anchorEl={anchorEl} onClose={() => setAnchorEl(null)}>
+				<Typography variant='subtitle2'>{ botsInRoomLabel() }</Typography>
+				<List dense>
+					{ jobs.map((job) => (
+						<Row key={job.id} disableGutters data-bot-job-row={job.type}>
+							<ListItemText primary={botJobKindLabel(job.type)} secondary={`${job.label}, ${botJobStateLabel(job.state)}`} />
+							{ job.state === 'stopping' || !canStop ?
+								kickRows.has(job.id) && <ConfirmButton
 									size='small'
 									variant='outlined'
 									label={kickLabel()}
-									confirmTitle={removeBotLabel(nameOf(bot))}
-									confirmContent={<Typography>{ removeBotConfirmLabel(nameOf(bot)) }</Typography>}
-									onConfirm={() => remove([ bot.id ])}
+									confirmTitle={removeBotLabel(job.label)}
+									confirmContent={<Typography>{ removeBotConfirmLabel(job.label) }</Typography>}
+									onConfirm={() => remove([ job.peerId as string ])}
+								/> :
+								<ConfirmButton
+									size='small'
+									variant='outlined'
+									label={botJobStopLabel()}
+									confirmTitle={botJobStopTitleLabel(job.label)}
+									confirmContent={<Typography>{ botJobStopConfirmLabel(job.label) }</Typography>}
+									onConfirm={() => stop([ job.id ])}
 								/>
-							</Row>
-						)) }
-					</List>
-					{ jobs.length + plainBots.length > 1 &&
-						<ConfirmButton
-							size='small'
-							label={removeBotsLabel()}
-							confirmContent={<Typography>{ removeBotsConfirmLabel() }</Typography>}
-							onConfirm={removeAll}
-						/>
-					}
-				</Panel>
-			</Popover>
+							}
+						</Row>
+					)) }
+					{ plainBots.map((bot) => (
+						<Row key={bot.id} disableGutters>
+							<ListItemText primary={nameOf(bot)} />
+							<ConfirmButton
+								size='small'
+								variant='outlined'
+								label={kickLabel()}
+								confirmTitle={removeBotLabel(nameOf(bot))}
+								confirmContent={<Typography>{ removeBotConfirmLabel(nameOf(bot)) }</Typography>}
+								onConfirm={() => remove([ bot.id ])}
+							/>
+						</Row>
+					)) }
+				</List>
+				{ jobs.length + plainBots.length > 1 &&
+					<ConfirmButton
+						size='small'
+						label={removeBotsLabel()}
+						confirmContent={<Typography>{ removeBotsConfirmLabel() }</Typography>}
+						onConfirm={removeAll}
+					/>
+				}
+			</TopBarPopover>
 		</>
 	);
 };

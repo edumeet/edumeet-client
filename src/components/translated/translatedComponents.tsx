@@ -887,6 +887,16 @@ export const openSettingsLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Open settings'
 });
 
+export const aloneInRoomLabel = (): string => intl.formatMessage({
+	id: 'room.aloneInRoom',
+	defaultMessage: 'Nobody else is here yet'
+});
+
+export const roomInformationLabel = (): string => intl.formatMessage({
+	id: 'label.roomInformation',
+	defaultMessage: 'Room information'
+});
+
 export const closeLabel = (): string => intl.formatMessage({
 	id: 'label.close',
 	defaultMessage: 'Close'
