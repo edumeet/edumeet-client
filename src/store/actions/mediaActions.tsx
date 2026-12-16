@@ -788,7 +788,10 @@ export const updateVideoSettings = (settings: VideoSettings = {}): AppThunk<Prom
 
 	dispatch(settingsActions.updateSettings(settings));
 	dispatch(meActions.setWebcamEnabled(false));
-	dispatch(stopPreviewWebcam());
+	if (havePreviewWebcam) dispatch(stopPreviewWebcam());
+
+	const previewWebcamRequest = mediaService.previewWebcamRequest;
+
 	if (webcamEnabled) dispatch(stopWebcam());
 
 	if (extraVideoEnabled) {
@@ -798,7 +801,7 @@ export const updateVideoSettings = (settings: VideoSettings = {}): AppThunk<Prom
 	if (webcamEnabled)
 		await dispatch(updateWebcam());
 
-	if (havePreviewWebcam)
+	if (havePreviewWebcam && previewWebcamRequest === mediaService.previewWebcamRequest)
 		await dispatch(updatePreviewWebcam());
 
 	if (extraVideoEnabled && extraVideoDeviceId) {
