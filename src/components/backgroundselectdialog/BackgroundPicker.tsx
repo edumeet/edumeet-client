@@ -45,8 +45,8 @@ const BackgroundPicker = ({
 		};
 
 		loadThumbnailsOnMount();
-
-		if (selectedBackground?.imageUrl) URL.revokeObjectURL(selectedBackground.imageUrl);
+		// The selected background's address stays valid here: it is still in use, and a video background's address
+		// belongs to clientImageService, which revokes it when it replaces the image.
 	}, []);
 
 	const handleSelectImage = async (item: ThumbnailItem) => {
@@ -56,7 +56,6 @@ const BackgroundPicker = ({
 		const image = await dispatch(getImage(item.imageName));
 
 		if (image) {
-			if (selectedBackground?.imageName) URL.revokeObjectURL(selectedBackground.imageName);
 			const imageUrlRef = URL.createObjectURL(image);
 
 			setSelectedBackground({ imageName: item.imageName, imageUrl: imageUrlRef });
