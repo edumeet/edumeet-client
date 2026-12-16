@@ -142,7 +142,7 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 					<MediaPreview startAudio={!audioMuted} startVideo={!videoMuted} stopAudio={false} stopVideo={false} updateSelection />
 					<AudioInputChooser />
 					{ showAudioOutputChooser && <AudioOutputChooser /> }
-					<VideoInputChooser withBlur withVideoBackground />
+					<VideoInputChooser withBackground />
 					<ChooserDiv>
 						<TextInputField
 							label={yourNameLabel()}

@@ -8,8 +8,7 @@ import { MediaState } from '../../utils/types';
 import {
 	videoUnsupportedLabel,
 	stopVideoLabel,
-	startVideoLabel,
-	backgroundBlurLabel
+	startVideoLabel
 } from '../translated/translatedComponents';
 import VideoIcon from '@mui/icons-material/Videocam';
 import VideoOffIcon from '@mui/icons-material/VideocamOff';
@@ -20,7 +19,7 @@ import { permissions } from '../../utils/roles';
 import FloatingMenu from '../floatingmenu/FloatingMenu';
 import { Box, Divider } from '@mui/material';
 import VideoInputList from '../devicechooser/VideoInputList';
-import { BlurButton } from '../settingsdialog/SettingsSwitches';
+import VideoBackgroundChooser from '../devicechooser/VideoBackgroundChooser';
 import SettingsBadge from '../settingsbadge/SettingsBadge';
 
 const Container = styled(Box)(() => ({
@@ -114,7 +113,9 @@ const WebcamButton = (props: ControlButtonProps): React.JSX.Element => {
 				>
 					<VideoInputList />
 					<Divider/>
-					<BlurButton/>{ backgroundBlurLabel() }
+					<Box sx={{ padding: 1.5 }}>
+						<VideoBackgroundChooser />
+					</Box>
 				</FloatingMenu>
 			</Box>
 		</Container>

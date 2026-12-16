@@ -101,6 +101,55 @@ export class ClientImageService {
 		}
 	}
 
+	/**
+	 * Whether an earmarked image is a copy of an image the user saved. The copy does not record where it came from,
+	 * so the contents are compared.
+	 *
+	 * @param imageName
+	 * @param earmarkedImageName
+	 */
+	public async isEarmarkedCopyOf(imageName: string, earmarkedImageName: ImageKeysType): Promise<boolean> {
+		await this.init();
+
+		try {
+			const image = await (await this.imagesDirHandle.getFileHandle(imageName, { create: false })).getFile();
+			const copy = await (await this.imagesDirHandle.getFileHandle(earmarkedImageName, { create: false })).getFile();
+
+			if (image.size !== copy.size) return false;
+
+			const [ imageBytes, copyBytes ] = await Promise.all([ image.arrayBuffer(), copy.arrayBuffer() ]);
+			const a = new Uint8Array(imageBytes);
+			const b = new Uint8Array(copyBytes);
+
+			return a.every((byte, i) => byte === b[i]);
+		} catch (err) {
+			logger.debug(`#isEarmarkedCopyOf: ${err}`);
+
+			return false;
+		}
+	}
+
+	/**
+	 * Removes an earmarked image from storage and memory.
+	 *
+	 * @param earmarkedImageName
+	 */
+	public async removeEarmarkedImage(earmarkedImageName: ImageKeysType): Promise<void> {
+		await this.init();
+
+		const currentUrl = this.earmarkedImages[earmarkedImageName];
+
+		if (currentUrl) URL.revokeObjectURL(currentUrl);
+
+		this.earmarkedImages[earmarkedImageName] = null;
+
+		try {
+			await this.imagesDirHandle.removeEntry(earmarkedImageName);
+		} catch (err) {
+			logger.debug(`#removeEarmarkedImage: ${err}`);
+		}
+	}
+
 	public async getImage(name: string): Promise<File | undefined> {
 		this.init();
 
