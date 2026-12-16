@@ -1,6 +1,7 @@
 import { Logger } from '../Logger';
 import { BackgroundEffectPipeline, BackgroundPipelineOptions } from '../types';
 import { canvasBlurRadius } from './blurSize';
+import { createMaskSmoother } from './maskSmoothing';
 
 const logger = new Logger('canvasPipeline');
 
@@ -14,6 +15,7 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 	const outputMemoryOffset = backend._getOutputMemoryOffset() / 4;
 	const inputMemoryOffset = backend._getInputMemoryOffset() / 4;
 	const segPixelCount = segmentation.width * segmentation.height;
+	const maskSmoother = createMaskSmoother(segPixelCount);
 
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	const backgroundBlur = `blur(${canvasBlurRadius(source.dimensions.width, source.dimensions.height)}px)`;
@@ -68,10 +70,10 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 
 		if (!segMask) throw new Error('No segmentation mask');
 	
-		for (let i = 0; i < segPixelCount; i++) {
-			const person = backend.HEAPF32[outputMemoryOffset + i];
+		const mask = maskSmoother.smooth(backend.HEAPF32, outputMemoryOffset);
 
-			segMask.data[(i * 4) + 3] = 255 * person;
+		for (let i = 0; i < segPixelCount; i++) {
+			segMask.data[(i * 4) + 3] = 255 * mask[i];
 		}
 	
 		if (!segMaskCtx) throw new Error('No segmentation mask context');
