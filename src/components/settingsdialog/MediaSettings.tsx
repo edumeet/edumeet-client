@@ -21,7 +21,7 @@ const MediaSettings = (): React.JSX.Element => {
 				{showAudioOutputChooser && <AudioOutputChooser /> }
 			</NestedList>
 			<NestedList>
-				<VideoInputChooser withBlur withConfirm withVideoBackground />
+				<VideoInputChooser withBackground withConfirm />
 			</NestedList>
 		</List>
 	);

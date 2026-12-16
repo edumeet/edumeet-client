@@ -65,7 +65,7 @@ const Lobby = (): React.JSX.Element | null => {
 					<MediaPreview startAudio={!audioMuted} startVideo={!videoMuted} stopAudio={false} stopVideo={false} />
 					<AudioInputChooser />
 					{showAudioOutputChooser && <AudioOutputChooser /> }
-					<VideoInputChooser withBlur />
+					<VideoInputChooser withBackground />
 					<ChooserDiv>
 						<TextInputField
 							label={yourNameLabel()}

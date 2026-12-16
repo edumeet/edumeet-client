@@ -12,18 +12,16 @@ import {
 } from '../translated/translatedComponents';
 import DeviceChooser, { ApplyButton, ChooserDiv } from './DeviceChooser';
 import { settingsActions } from '../../store/slices/settingsSlice';
-import { BlurButton, VideoBackgroundButton } from '../settingsdialog/SettingsSwitches';
+import VideoBackgroundChooser from './VideoBackgroundChooser';
 
 interface VideoInputChooserProps {
-	withBlur?: boolean;
+	withBackground?: boolean;
 	withConfirm?: boolean;
-	withVideoBackground?: boolean;
 }
 
 const VideoInputChooser = ({
-	withBlur,
+	withBackground,
 	withConfirm,
-	withVideoBackground,
 }: VideoInputChooserProps): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const webcamEnabled = useAppSelector((state) => state.me.webcamEnabled);
@@ -57,27 +55,32 @@ const VideoInputChooser = ({
 	}, [ videoDevice ]);
 
 	return (
-		<ChooserDiv>
-			<DeviceChooser
-				value={selectedVideoDevice ?? ''}
-				setValue={handleDeviceChange}
-				name={videoDeviceLabel()}
-				devicesLabel={selectVideoDeviceLabel()}
-				noDevicesLabel={noVideoDevicesLabel()}
-				disabled={videoDevices.length < 2 || videoInProgress}
-				devices={videoDevices}
-				extraButtons={<>
-					{ withBlur && <BlurButton disabled={videoDevices.length === 0 || videoInProgress} /> }
-					{ withVideoBackground && <VideoBackgroundButton disabled={videoDevices.length === 0 || videoInProgress} /> }
-					{ withConfirm && (selectedVideoDevice !== videoDevice) && (
-						<ApplyButton
-							onClick={handleConfirm}
-							disabled={videoInProgress}
-						/>
-					)}
-				</>}
-			/>
-		</ChooserDiv>
+		<>
+			<ChooserDiv>
+				<DeviceChooser
+					value={selectedVideoDevice ?? ''}
+					setValue={handleDeviceChange}
+					name={videoDeviceLabel()}
+					devicesLabel={selectVideoDeviceLabel()}
+					noDevicesLabel={noVideoDevicesLabel()}
+					disabled={videoDevices.length < 2 || videoInProgress}
+					devices={videoDevices}
+					extraButtons={<>
+						{ withConfirm && (selectedVideoDevice !== videoDevice) && (
+							<ApplyButton
+								onClick={handleConfirm}
+								disabled={videoInProgress}
+							/>
+						)}
+					</>}
+				/>
+			</ChooserDiv>
+			{ withBackground && (
+				<ChooserDiv sx={{ marginTop: -1 }}>
+					<VideoBackgroundChooser disabled={videoDevices.length === 0} />
+				</ChooserDiv>
+			)}
+		</>
 	);
 };
 

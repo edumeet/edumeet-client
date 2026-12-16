@@ -4,6 +4,8 @@ import { meActions } from '../slices/meSlice';
 import { settingsActions } from '../slices/settingsSlice';
 import { AppThunk } from '../store';
 import edumeetConfig from '../../utils/edumeetConfig';
+import { BackgroundType } from '../../utils/types';
+import { updateVideoSettings } from './mediaActions';
 
 const logger = new Logger('MeActions');
 
@@ -227,10 +229,25 @@ export const getImage = (
 export const deleteImage = (
 	thumbnail: ThumbnailItem,
 ): AppThunk<Promise<void>> => async (dispatch, getState, { clientImageService }) => {
+	// The video background is a copy of the image. Checked before the image is gone, so that the image chosen
+	// as background does not come back when the background is switched to image again.
+	const isVideoBackground = await clientImageService.isEarmarkedCopyOf(thumbnail.imageName, ImageKeys.VIDEO_BACKGROUND);
+
 	await clientImageService.deleteImage(thumbnail);
 	const newThumbnailList = getState().me.thumbnailList.filter((thumb) => thumb.imageName != thumbnail.imageName);
 
 	dispatch(meActions.setThumbnailList(newThumbnailList));
+
+	if (!isVideoBackground) return;
+
+	logger.debug('deleteImage() the image was the video background, removing it');
+
+	await clientImageService.removeEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
+
+	if (getState().me.videoBackgroundEffect?.type === BackgroundType.IMAGE) {
+		dispatch(meActions.setVideoBackgroundEffectDisabled());
+		await dispatch(updateVideoSettings());
+	}
 };
 
 /**
