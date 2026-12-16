@@ -14,6 +14,8 @@ let AppliedEffectTrack: typeof EffectTrack;
 export class EffectsService extends EventEmitter {
 	public effectTracks = new Map<string, EffectTrack>();
 	public webGLSupport = false;
+	// The newer person model was too slow or failed in this page: the selfie segmenter from here on.
+	private preferredModelGivenUp = false;
 
 	public async applyEffect(
 		track: MediaStreamTrack,
@@ -63,6 +65,10 @@ export class EffectsService extends EventEmitter {
 	 * is at hand (in the browser's cache, or loaded in this page), the effect starts with the selfie segmenter, the
 	 * download starts after that, so that the two do not share the line, and the newer model takes over when it has
 	 * arrived.
+	 *
+	 * A machine that was too slow for the newer model, or on which it failed, is not asked again until the page is
+	 * loaded again: every camera track (the preview, the one that is sent, a changed camera) would otherwise pay for
+	 * the measuring with seconds of slow frames.
 	 */
 	private async createSegmenter(): Promise<PersonSegmenter> {
 		const createFallback = async () => {
@@ -75,14 +81,18 @@ export class EffectsService extends EventEmitter {
 		try {
 			const { createLiteRtSegmenter, hasWasmSimd, isLiteRtSegmenterAtHand } = await import('../utils/effectbackground/liteRtSegmenter');
 
-			if (!hasWasmSimd()) {
+			const onGiveUp = () => { this.preferredModelGivenUp = true; };
+
+			if (this.preferredModelGivenUp) {
+				logger.debug('createSegmenter() the newer model was given up in this page');
+			} else if (!hasWasmSimd()) {
 				logger.debug('createSegmenter() no wasm SIMD');
 			} else if (await isLiteRtSegmenterAtHand()) {
-				segmenter = createAdaptiveSegmenter({ first: await createLiteRtSegmenter(), firstIsPreferred: true, createFallback });
+				segmenter = createAdaptiveSegmenter({ first: await createLiteRtSegmenter(), firstIsPreferred: true, createFallback, onGiveUp });
 			} else {
 				const first = await createFallback();
 
-				segmenter = createAdaptiveSegmenter({ first, firstIsPreferred: false, later: createLiteRtSegmenter(), createFallback });
+				segmenter = createAdaptiveSegmenter({ first, firstIsPreferred: false, later: createLiteRtSegmenter(), createFallback, onGiveUp });
 			}
 		} catch (error) {
 			logger.warn('createSegmenter() no LiteRT.js segmenter, using the selfie segmenter [error: %o]', error);

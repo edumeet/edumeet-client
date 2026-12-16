@@ -47,6 +47,8 @@ export interface AdaptiveSegmenterOptions {
 	// The preferred model, still on its way: it takes over when it arrives.
 	later?: Promise<PersonSegmenter>;
 	createFallback: () => Promise<PersonSegmenter>;
+	// Told when the preferred model is given up, too slow or failing: the next track need not try it again.
+	onGiveUp?: () => void;
 	now?: () => number;
 }
 
@@ -55,7 +57,7 @@ export interface AdaptiveSegmenterOptions {
  *
  * - The preferred model can arrive after the effect has started (its first download is large): it takes over then.
  * - While the preferred model runs, its time is measured. When it is too slow (see SLOW_MODEL_MS) or fails, the
- *   fallback takes over, once and for good. Chrome runs wasm about twice as slow while DevTools is open, which can
+ *   fallback takes over, once and for good, and the owner is told (onGiveUp). Chrome runs wasm about twice as slow while DevTools is open, which can
  *   trigger the change on a machine that is otherwise fast enough.
  *
  * A change happens between two frames, never while a frame is with a model.
@@ -65,6 +67,7 @@ export const createAdaptiveSegmenter = ({
 	firstIsPreferred,
 	later,
 	createFallback,
+	onGiveUp,
 	now = () => performance.now(),
 }: AdaptiveSegmenterOptions): PersonSegmenter => {
 	let current = first;
@@ -87,6 +90,7 @@ export const createAdaptiveSegmenter = ({
 
 	const giveUpPreferred = (): void => {
 		watched = undefined;
+		onGiveUp?.();
 		createFallback()
 			.then(takeOver)
 			.catch((error) => logger.error('no fallback, staying with %s [error: %o]', current.name, error));

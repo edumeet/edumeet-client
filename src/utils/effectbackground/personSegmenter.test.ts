@@ -157,6 +157,20 @@ describe('createAdaptiveSegmenter, the preferred model from the start', () => {
 		expect(preferred.state.disposed).toBe(false);
 	});
 
+	it('tells its owner when it gives the preferred model up, once', async () => {
+		const { preferred, createFallback, now } = setup(SLOW_MODEL_MS + 1);
+		let told = 0;
+		const segmenter = createAdaptiveSegmenter({
+			first: preferred.segmenter, firstIsPreferred: true, createFallback, now, onGiveUp: () => { told++; },
+		});
+
+		for (let i = 0; i < WINDOW - 1; i++) await segmenter.segment(frame);
+		expect(told).toBe(0);
+		for (let i = 0; i < WINDOW * 2; i++) await segmenter.segment(frame);
+
+		expect(told).toBe(1);
+	});
+
 	it('changes to the fallback when the preferred model fails', async () => {
 		const { preferred, fallback, asked, createFallback, now } = setup(1);
 		const segmenter = createAdaptiveSegmenter({ first: preferred.segmenter, firstIsPreferred: true, createFallback, now });

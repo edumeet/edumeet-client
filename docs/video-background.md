@@ -31,9 +31,10 @@ Which one runs is decided per camera track, without a setting:
   selfie segmenter.
 - **The machine is too slow, or the model fails:** the client measures the model while it runs. When
   PP-HumanSegV2-Lite takes more than 25 ms per frame on average for two stretches of 90 frames in a row (6 seconds
-  at 30 frames per second), the track changes to the selfie segmenter and stays there until the effect is switched
-  on again. A lower frame rate is worse than a rougher mask. Chrome runs WebAssembly about twice as slow while
-  DevTools is open, so this can happen on a developer's machine that is otherwise fast enough.
+  at 30 frames per second), the track changes to the selfie segmenter, and the page stays with the selfie
+  segmenter until it is loaded again. A lower frame rate is worse than a rougher mask. Chrome runs WebAssembly
+  about twice as slow while DevTools is open, so this can happen on a developer's machine that is otherwise fast
+  enough.
 
 The client's debug log says which model runs and how long it takes
 (`localStorage.debug = 'edumeet-client:*EffectsService*,edumeet-client:*personSegmenter*'`).
