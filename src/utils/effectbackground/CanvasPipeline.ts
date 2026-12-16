@@ -1,6 +1,8 @@
 import { Logger } from '../Logger';
 import { BackgroundEffectPipeline, BackgroundPipelineOptions } from '../types';
 import { canvasBlurRadius } from './blurSize';
+import { createMaskSmoother } from './maskSmoothing';
+import { createMainPersonFilter } from './mainPerson';
 
 const logger = new Logger('canvasPipeline');
 
@@ -9,11 +11,17 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 
 	const segMaskCanvas = document.createElement('canvas');
 	const segMaskCtx = segMaskCanvas.getContext('2d', { willReadFrequently: true });
+
+	// The model sees a 256x144 copy: let the browser average the camera's pixels for it, so camera noise does not
+	// make the person mask jitter.
+	if (segMaskCtx) segMaskCtx.imageSmoothingQuality = 'high';
 	const segMask = new ImageData(segmentation.width, segmentation.height);
 
 	const outputMemoryOffset = backend._getOutputMemoryOffset() / 4;
 	const inputMemoryOffset = backend._getInputMemoryOffset() / 4;
 	const segPixelCount = segmentation.width * segmentation.height;
+	const maskSmoother = createMaskSmoother(segPixelCount);
+	const mainPerson = createMainPersonFilter(segmentation.width, segmentation.height);
 
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	const backgroundBlur = `blur(${canvasBlurRadius(source.dimensions.width, source.dimensions.height)}px)`;
@@ -68,10 +76,10 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 
 		if (!segMask) throw new Error('No segmentation mask');
 	
-		for (let i = 0; i < segPixelCount; i++) {
-			const person = backend.HEAPF32[outputMemoryOffset + i];
+		const mask = mainPerson.filter(maskSmoother.smooth(backend.HEAPF32, outputMemoryOffset));
 
-			segMask.data[(i * 4) + 3] = 255 * person;
+		for (let i = 0; i < segPixelCount; i++) {
+			segMask.data[(i * 4) + 3] = 255 * mask[i];
 		}
 	
 		if (!segMaskCtx) throw new Error('No segmentation mask context');

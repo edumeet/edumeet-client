@@ -1,6 +1,7 @@
 import { TFLite } from '../../../services/effectsService';
 import {
 	compileShader,
+	createMipmapSampler,
 	createPiplelineStageProgram,
 	createTexture,
 	readPixelsAsync,
@@ -41,6 +42,9 @@ export function buildResizingStage(
 	);
 	const inputFrameLocation = gl.getUniformLocation(program, 'u_inputFrame');
 	const outputTexture = createTexture(gl, gl.RGBA8, outputWidth, outputHeight);
+	// The model sees a 256x144 copy: average the camera's pixels for it, or its noise and fine patterns reach the model
+	// as one pixel in five (at 1280x720) and the person mask jitters with them.
+	const inputFrameSampler = createMipmapSampler(gl);
 
 	const frameBuffer = gl.createFramebuffer();
 
@@ -61,7 +65,9 @@ export function buildResizingStage(
 		gl.viewport(0, 0, outputWidth, outputHeight);
 		gl.useProgram(program);
 		gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer);
+		gl.bindSampler(0, inputFrameSampler);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+		gl.bindSampler(0, null);
 
 		const readPixelsPromise = readPixelsAsync(
 			worker,
@@ -88,6 +94,7 @@ export function buildResizingStage(
 	}
 
 	function cleanUp() {
+		gl.deleteSampler(inputFrameSampler);
 		gl.deleteFramebuffer(frameBuffer);
 		gl.deleteTexture(outputTexture);
 		gl.deleteProgram(program);

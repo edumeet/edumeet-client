@@ -155,6 +155,8 @@ export const createWebGLPipeline = ({
 			gl.UNSIGNED_BYTE,
 			source.element,
 		);
+		// For the passes that draw the picture smaller: the model's input and the background blur.
+		gl.generateMipmap(gl.TEXTURE_2D);
 
 		gl.bindVertexArray(vao);
 

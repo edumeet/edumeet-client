@@ -5,6 +5,8 @@ import {
 	createTexture,
 } from '../helpers/WebGL';
 import { shaderSources } from '../shaderSources';
+import { createMaskSmoother } from '../maskSmoothing';
+import { createMainPersonFilter } from '../mainPerson';
 
 export function buildLoadSegmentationStage(
 	gl: WebGL2RenderingContext,
@@ -23,6 +25,8 @@ export function buildLoadSegmentationStage(
 
 	const segmentationWidth = source.width;
 	const segmentationHeight = source.height;
+	const maskSmoother = createMaskSmoother(segmentationWidth * segmentationHeight);
+	const mainPerson = createMainPersonFilter(segmentationWidth, segmentationHeight);
 
 	const fragmentShader = compileShader(
 		gl,
@@ -72,8 +76,7 @@ export function buildLoadSegmentationStage(
 			segmentationHeight,
 			gl.RED,
 			gl.FLOAT,
-			backend.HEAPF32,
-			tfliteOutputMemoryOffset
+			mainPerson.filter(maskSmoother.smooth(backend.HEAPF32, tfliteOutputMemoryOffset))
 		);
 		gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
