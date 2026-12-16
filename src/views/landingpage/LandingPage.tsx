@@ -8,7 +8,6 @@ import GenericDialog from '../../components/genericdialog/GenericDialog';
 import RecoverRecording from '../../components/recoverrecordingdialog/RecoverRecording';
 import StyledBackground from '../../components/StyledBackground';
 import PrecallTitle from '../../components/precalltitle/PrecallTitle';
-import LanguageSelector from '../../components/languageselector/LanguageSelector';
 import { QRCode } from 'react-qrcode-logo';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { startListeners, stopListeners } from '../../store/actions/startActions';
@@ -226,9 +225,6 @@ const LandingPage = (): React.JSX.Element | null => {
 							>
 								{ joinLabel()}
 							</Button>
-						</Box>
-						<Box sx={{ display: 'flex', mt: 1 }}>
-							<LanguageSelector compact />
 						</Box>
 					</Box>
 				}
