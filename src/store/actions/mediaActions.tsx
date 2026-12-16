@@ -447,6 +447,11 @@ export const updatePreviewWebcam = ({
 		mediaService.previewWebcamTrack = track;
 		dispatch(meActions.setPreviewWebcamTrackId(track.id));
 	} catch (error) {
+		if (track) {
+			track.stop();
+			effectsService.stop(track.id);
+		}
+
 		logger.error('updatePreviewWebcam() [error:%o]', error);
 		showMediaErrorToast(dispatch, error, 'camera');
 
@@ -958,7 +963,11 @@ export const updateWebcam = ({ newDeviceId }: UpdateDeviceOptions = {}): AppThun
 		if (getState().me.lostVideo) dispatch(meActions.setLostVideo(false));
 		dispatch(meActions.setWebcamEnabled(true));
 	} catch (error) {
-		if (track && track !== mediaService.mediaSenders['webcam'].track) effectsService.stop(track.id);
+		if (track && track !== mediaService.mediaSenders['webcam'].track) {
+			effectsService.stop(track.id);
+			track.stop();
+			if (mediaService.previewWebcamTrack === track) mediaService.previewWebcamTrack = null;
+		}
 
 		if (replace && !mediaService.mediaSenders['webcam'].running) {
 			// A reconnect or a moderator stopped the camera during the switch; they set its state.

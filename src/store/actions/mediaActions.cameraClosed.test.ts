@@ -10,7 +10,8 @@ import settingsSlice from '../slices/settingsSlice';
 import permissionsSlice, { permissionsActions } from '../slices/permissionsSlice';
 import notificationsSlice from '../slices/notificationsSlice';
 import { permissions } from '../../utils/roles';
-import { stopPreviewWebcam, updateVideoSettings } from './mediaActions';
+import { BackgroundType } from '../../utils/types';
+import { stopPreviewWebcam, updatePreviewWebcam, updateVideoSettings, updateWebcam } from './mediaActions';
 
 type FakeTrack = { id: string; stop: ReturnType<typeof vi.fn>; getSettings: () => { deviceId: string; width: number; height: number } };
 
@@ -18,7 +19,7 @@ const fakeTrack = (id: string): FakeTrack => ({ id, stop: vi.fn(), getSettings: 
 
 const streamOf = (track: FakeTrack) => ({ getVideoTracks: () => [ track ] });
 
-const setup = ({ cameraOn = false, preview = false } = {}) => {
+const setup = ({ cameraOn = false, preview = false, blur = false } = {}) => {
 	const sender = {
 		running: cameraOn,
 		track: cameraOn ? fakeTrack('webcam') : null as FakeTrack | null,
@@ -52,11 +53,12 @@ const setup = ({ cameraOn = false, preview = false } = {}) => {
 	store.dispatch(permissionsActions.setPermissions([ permissions.SHARE_VIDEO ]));
 	if (cameraOn) store.dispatch(meActions.setWebcamEnabled(true));
 	if (preview) store.dispatch(meActions.setPreviewWebcamTrackId('preview'));
+	if (blur) store.dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.BLUR }));
 
 	return { mediaService, effectsService, sender, store, dispatch };
 };
 
-describe('the preview camera after the camera is restarted with new settings', () => {
+describe('the camera is closed when nothing uses it any more', () => {
 	const getUserMedia = vi.fn();
 
 	beforeEach(() => {
@@ -122,5 +124,48 @@ describe('the preview camera after the camera is restarted with new settings', (
 
 		expect(mediaService.previewWebcamTrack).toBe(preview);
 		expect(store.getState().me.previewWebcamTrackId).toBe(preview.id);
+	});
+
+	it('closes the preview camera when its background effect fails to start', async () => {
+		const { mediaService, effectsService, store, dispatch } = setup({ blur: true });
+		const camera = fakeTrack('camera');
+
+		getUserMedia.mockResolvedValueOnce(streamOf(camera));
+		effectsService.applyEffect.mockRejectedValueOnce(new Error('no model'));
+
+		await dispatch(updatePreviewWebcam());
+
+		expect(camera.stop).toHaveBeenCalled();
+		expect(mediaService.previewWebcamTrack).toBeNull();
+		expect(store.getState().me.previewWebcamTrackId).toBeUndefined();
+	});
+
+	it('closes the camera when its background effect fails to start in a room', async () => {
+		const { mediaService, effectsService, sender, store, dispatch } = setup({ blur: true });
+		const camera = fakeTrack('camera');
+
+		getUserMedia.mockResolvedValueOnce(streamOf(camera));
+		effectsService.applyEffect.mockRejectedValueOnce(new Error('no model'));
+
+		await dispatch(updateWebcam());
+
+		expect(camera.stop).toHaveBeenCalled();
+		expect(sender.start).not.toHaveBeenCalled();
+		expect(mediaService.previewWebcamTrack).toBeNull();
+		expect(store.getState().me.webcamEnabled).toBe(false);
+	});
+
+	it('closes the preview camera taken over by the room when its background effect fails to start', async () => {
+		const { mediaService, effectsService, sender, dispatch } = setup({ preview: true, blur: true });
+		const preview = mediaService.previewWebcamTrack as FakeTrack;
+
+		effectsService.applyEffect.mockRejectedValueOnce(new Error('no model'));
+
+		await dispatch(updateWebcam());
+
+		expect(getUserMedia).not.toHaveBeenCalled();
+		expect(preview.stop).toHaveBeenCalled();
+		expect(sender.start).not.toHaveBeenCalled();
+		expect(mediaService.previewWebcamTrack).toBeNull();
 	});
 });
