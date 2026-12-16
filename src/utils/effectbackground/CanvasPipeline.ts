@@ -1,5 +1,6 @@
 import { Logger } from '../Logger';
 import { BackgroundEffectPipeline, BackgroundPipelineOptions } from '../types';
+import { canvasBlurRadius } from './blurSize';
 
 const logger = new Logger('canvasPipeline');
 
@@ -15,6 +16,7 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 	const segPixelCount = segmentation.width * segmentation.height;
 
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
+	const backgroundBlur = `blur(${canvasBlurRadius(source.dimensions.width, source.dimensions.height)}px)`;
 
 	const render = () => {
 		try {
@@ -101,7 +103,7 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 
 		// Draw the background.
 		ctx.globalCompositeOperation = 'destination-over';
-		ctx.filter = 'blur(8px)';
+		ctx.filter = backgroundBlur;
 		ctx.drawImage(source.element, 0, 0);
 	};
 

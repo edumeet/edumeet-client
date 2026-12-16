@@ -5,6 +5,7 @@ import {
 } from '../helpers/WebGL';
 import { shaderSources } from '../shaderSources';
 import { webglConfig } from '../WebGLPipeline';
+import { webglBlurWorkingSize } from '../blurSize';
 
 export type BackgroundBlurStage = {
   render(): void
@@ -54,9 +55,9 @@ function buildBlurPass(
 	canvas: HTMLCanvasElement
 ) {
 
-	const scale = 0.5;
-	const outputWidth = canvas.width * scale;
-	const outputHeight = canvas.height * scale;
+	// The kernel is fixed in pixels of this copy, whose size follows the picture's, so the blur covers the same share
+	// of every picture.
+	const { width: outputWidth, height: outputHeight } = webglBlurWorkingSize(canvas.width, canvas.height);
 	const texelWidth = 1 / outputWidth;
 	const texelHeight = 1 / outputHeight;
 
@@ -92,6 +93,16 @@ function buildBlurPass(
 		gl.LINEAR
 	);
 
+	// A large picture shrinks by up to twelve times for the first pass: read it through its mipmaps, not one pixel in
+	// twelve, or fine patterns in the background flicker through the blur. Only for this pass: the other stages keep
+	// their own filtering of the same texture.
+	const inputFrameSampler = gl.createSampler();
+
+	gl.samplerParameteri(inputFrameSampler, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+	gl.samplerParameteri(inputFrameSampler, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+	gl.samplerParameteri(inputFrameSampler, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.samplerParameteri(inputFrameSampler, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
 	const frameBuffer1 = gl.createFramebuffer();
 
 	gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer1);
@@ -121,6 +132,9 @@ function buildBlurPass(
 		gl.viewport(0, 0, outputWidth, outputHeight);
 		gl.useProgram(program);
 		gl.uniform1i(inputFrameLocation, 0);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.generateMipmap(gl.TEXTURE_2D);
+		gl.bindSampler(0, inputFrameSampler);
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, personMaskTexture);
 
@@ -128,6 +142,8 @@ function buildBlurPass(
 			gl.uniform2f(texelSizeLocation, 0, texelHeight);
 			gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer1);
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+			if (i === 0) gl.bindSampler(0, null);
 
 			gl.activeTexture(gl.TEXTURE2);
 			gl.bindTexture(gl.TEXTURE_2D, texture1);
@@ -142,6 +158,7 @@ function buildBlurPass(
 	}
 
 	function cleanUp() {
+		gl.deleteSampler(inputFrameSampler);
 		gl.deleteFramebuffer(frameBuffer2);
 		gl.deleteFramebuffer(frameBuffer1);
 		gl.deleteTexture(texture2);
