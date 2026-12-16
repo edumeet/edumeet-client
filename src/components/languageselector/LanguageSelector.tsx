@@ -9,7 +9,6 @@ import {
 	Tooltip,
 } from '@mui/material';
 import { Language } from '@mui/icons-material';
-import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
 import { setLocale } from '../../store/actions/localeActions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -20,7 +19,7 @@ import {
 } from '../translated/translatedComponents';
 
 interface LanguageSelectorProps {
-	// A globe icon button that opens the list of languages, for the bottom of a dialog.
+	// A globe icon button that opens the list of languages, for the title bar of the join page, the lobby and the start page.
 	compact?: boolean;
 }
 
@@ -29,7 +28,6 @@ const LanguageSelector = ({ compact = false }: LanguageSelectorProps): React.JSX
 	const locale = useAppSelector((state) => state.settings.locale);
 	const localeInProgress = useAppSelector((state) => state.room.localeInProgress);
 	const [ menuAnchor, setMenuAnchor ] = useState<HTMLElement | null>(null);
-	const theme = useTheme();
 	// Until the language is loaded, the stored value can be a browser tag like cs-cz.
 	const value = (locale && findLocale(locale)?.locale[0]) || 'en';
 
@@ -40,8 +38,7 @@ const LanguageSelector = ({ compact = false }: LanguageSelectorProps): React.JSX
 	if (compact) {
 		return (
 			<>
-				{/* Beside the icon, towards the free end of the row; MUI does not mirror the placement right to left. */}
-				<Tooltip title={selectLanguageLabel()} placement={theme.direction === 'rtl' ? 'left' : 'right'}>
+				<Tooltip title={selectLanguageLabel()} placement='bottom'>
 					<span>
 						<IconButton
 							size='small'
@@ -51,7 +48,7 @@ const LanguageSelector = ({ compact = false }: LanguageSelectorProps): React.JSX
 							disabled={localeInProgress}
 							onClick={(event) => setMenuAnchor(event.currentTarget)}
 						>
-							<Language fontSize='small' />
+							<Language />
 						</IconButton>
 					</span>
 				</Tooltip>

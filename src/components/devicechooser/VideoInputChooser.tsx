@@ -1,3 +1,4 @@
+import { useMediaQuery, useTheme } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { updatePreviewWebcam, updateWebcam } from '../../store/actions/mediaActions';
 import {
@@ -30,6 +31,8 @@ const VideoInputChooser = ({
 	const videoDevice = useAppSelector((state) => state.settings.selectedVideoDevice);
 	const previewWebcamTrackId = useAppSelector((state) => state.me.previewWebcamTrackId);
 	const [ selectedVideoDevice, setSelectedVideoDevice ] = useState(videoDevice);
+	const theme = useTheme();
+	const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
 
 	const handleDeviceChange = (deviceId: string): void => {
 		if (deviceId) {
@@ -74,8 +77,9 @@ const VideoInputChooser = ({
 						)}
 					</>}
 				/>
+				{ withBackground && !isPhone && <VideoBackgroundChooser inline disabled={videoDevices.length === 0} /> }
 			</ChooserDiv>
-			{ withBackground && (
+			{ withBackground && isPhone && (
 				<ChooserDiv sx={{ marginTop: -1 }}>
 					<VideoBackgroundChooser disabled={videoDevices.length === 0} />
 				</ChooserDiv>

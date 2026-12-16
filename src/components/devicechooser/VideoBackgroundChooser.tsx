@@ -1,4 +1,4 @@
-import { ToggleButton, ToggleButtonGroup, Typography, styled } from '@mui/material';
+import { InputLabel, ToggleButton, ToggleButtonGroup, Typography, styled } from '@mui/material';
 import BlockIcon from '@mui/icons-material/Block';
 import BlurOnIcon from '@mui/icons-material/BlurOn';
 import EditIcon from '@mui/icons-material/Edit';
@@ -51,8 +51,21 @@ const ModeText = styled('span')({
 	textOverflow: 'ellipsis'
 });
 
+const InlineBox = styled('div')({
+	position: 'relative',
+	flex: '0 0 auto',
+	height: 56,
+	display: 'flex',
+	alignItems: 'flex-end'
+});
+
+const InlineButton = styled(ToggleButton)({
+	position: 'relative'
+});
+
 interface VideoBackgroundChooserProps {
 	disabled?: boolean;
+	inline?: boolean;
 }
 
 /**
@@ -60,7 +73,7 @@ interface VideoBackgroundChooserProps {
  * Image brings back the image chosen last; pressing it while it is on opens the dialog to choose another,
  * which the pencil on the button hints at.
  */
-const VideoBackgroundChooser = ({ disabled }: VideoBackgroundChooserProps): React.JSX.Element => {
+const VideoBackgroundChooser = ({ disabled, inline }: VideoBackgroundChooserProps): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const videoInProgress = useAppSelector((state) => state.me.videoInProgress);
 	const mode = useAppSelector((state) => state.me.videoBackgroundEffect?.type) ?? BackgroundType.NONE;
@@ -72,6 +85,38 @@ const VideoBackgroundChooser = ({ disabled }: VideoBackgroundChooserProps): Reac
 	const handleClick = (_event: React.MouseEvent<HTMLElement>, value: BackgroundType): void => {
 		dispatch(setVideoBackgroundMode(value));
 	};
+
+	if (inline) return (
+		<InlineBox>
+			<InputLabel id={labelId} shrink variant='outlined' sx={{ position: 'absolute', top: 0, left: 0, transformOrigin: 'top left', transform: 'translate(0, -9px) scale(0.75)' }}>
+				{ videoBackgroundLabel() }
+			</InputLabel>
+			<ToggleButtonGroup
+				exclusive
+				size='small'
+				color='primary'
+				value={mode}
+				disabled={isDisabled}
+				aria-labelledby={labelId}
+			>
+				<InlineButton value={BackgroundType.NONE} onClick={handleClick} aria-label={videoBackgroundOffLabel()} title={videoBackgroundOffLabel()}>
+					<BlockIcon fontSize='small' />
+				</InlineButton>
+				<InlineButton value={BackgroundType.BLUR} onClick={handleClick} aria-label={videoBackgroundBlurLabel()} title={videoBackgroundBlurLabel()}>
+					<BlurOnIcon fontSize='small' />
+				</InlineButton>
+				<InlineButton
+					value={BackgroundType.IMAGE}
+					onClick={handleClick}
+					aria-label={videoBackgroundImageLabel()}
+					title={imageOn ? selectVideoBackgroundLabel() : videoBackgroundImageLabel()}
+				>
+					<ImageIcon fontSize='small' />
+					{ imageOn && <EditIcon sx={{ position: 'absolute', right: 1, bottom: 1, fontSize: '0.7rem' }} /> }
+				</InlineButton>
+			</ToggleButtonGroup>
+		</InlineBox>
+	);
 
 	return (
 		<Row>

@@ -15,7 +15,6 @@ import {
 } from '../../store/hooks';
 import PrecallTitle from '../../components/precalltitle/PrecallTitle';
 import RoomName from '../../components/roomname/RoomName';
-import LanguageSelector from '../../components/languageselector/LanguageSelector';
 import { ChooserDiv } from '../../components/devicechooser/DeviceChooser';
 import AudioOutputChooser from '../../components/devicechooser/AudioOutputChooser';
 import { canSelectAudioOutput } from '../../store/selectors';
@@ -90,9 +89,6 @@ const Lobby = (): React.JSX.Element | null => {
 								<Typography variant="body2">{ privacyLabel() }</Typography>
 							</Link>
 						)}
-					</Box>
-					<Box sx={{ mt: 1 }}>
-						<LanguageSelector compact />
 					</Box>
 				</Box>
 			}
