@@ -1,5 +1,6 @@
 import {
 	acceptAll,
+	contentTypes,
 	createCommit,
 	createGroup,
 	createGroupInfoWithExternalPubAndRatchetTree,
@@ -92,6 +93,11 @@ export class MlsKeyProvider {
 	#keyPackage?: Awaited<ReturnType<typeof generateKeyPackage>>;
 	#state?: ClientState;
 	readonly #pins = new Map<string, string>();
+	// Leaf index -> the identity a relayed commit put there and the server-stamped peer that sent
+	// that commit. The identity is whatever the sending client wrote; the stamp is the server's.
+	// The record is this member's own: one that joined later has none for the leaves before it, so
+	// such a leaf goes with its sender only while a member who saw it arrive is still in the group.
+	readonly #broughtBy = new Map<number, { peerId: string; by: string }>();
 
 	// A member's signature key changed under a peer id we had already seen. Peer ids are not reused
 	// and a returning member keeps its key pair, so this reads as a changed identity: worth a
@@ -116,6 +122,7 @@ export class MlsKeyProvider {
 
 	reset(): void {
 		this.#state = undefined;
+		this.#broughtBy.clear();
 	}
 
 	get joined(): boolean {
@@ -139,6 +146,7 @@ export class MlsKeyProvider {
 	async found(groupId: string): Promise<string> {
 		const { context, keyPackage } = this.#required();
 
+		this.#broughtBy.clear();
 		this.#state = await createGroup({
 			context,
 			groupId: text.encode(groupId),
@@ -163,6 +171,8 @@ export class MlsKeyProvider {
 		const message = this.#decode(groupInfoB64);
 
 		if (message.wireformat !== wireformats.mls_group_info) throw new Error('expected a GroupInfo');
+
+		if (this.#state === undefined) this.#broughtBy.clear();
 
 		// A resync replaces the leaf a previous incarnation of ours left behind, matched by signature
 		// key, so a rejoin after losing the group state reuses the pair generated at init. If nothing
@@ -198,6 +208,7 @@ export class MlsKeyProvider {
 
 		if (message.wireformat !== wireformats.mls_welcome) throw new Error('expected a Welcome');
 
+		this.#broughtBy.clear();
 		this.#state = await joinGroup({
 			context,
 			welcome: message.welcome,
@@ -206,7 +217,7 @@ export class MlsKeyProvider {
 		});
 	}
 
-	async applyCommit(commitB64: string): Promise<void> {
+	async applyCommit(commitB64: string, fromPeerId?: string): Promise<void> {
 		const { context } = this.#required();
 		const state = this.#joinedState();
 		const message = this.#decode(commitB64);
@@ -214,21 +225,60 @@ export class MlsKeyProvider {
 		if (message.wireformat !== wireformats.mls_private_message && message.wireformat !== wireformats.mls_public_message)
 			throw new Error('expected a commit');
 
+		// A proposal or an application message would be processed without an error and leave the
+		// epoch where it was, while the server has counted it as the commit to the next one.
+		const contentType = message.wireformat === wireformats.mls_public_message
+			? message.publicMessage.content.contentType
+			: message.privateMessage.contentType;
+
+		if (contentType !== contentTypes.commit) throw new Error('expected a commit');
+
+		const before = this.#leafPrints();
 		const result = await processMessage({ context, state, message, callback: acceptAll });
 
 		this.#state = result.newState;
+
+		if (fromPeerId === undefined) return;
+
+		const after = this.#leafPrints();
+
+		for (const member of this.members()) {
+			if (before.get(member.leafIndex) !== after.get(member.leafIndex)) this.#broughtBy.set(member.leafIndex, { peerId: member.peerId, by: fromPeerId });
+		}
 	}
 
-	// Leaves that belong to nobody in the room: an identity the room does not list, or one claimed by
-	// more than one leaf. Each client writes its own identity, so a leaf cannot be trusted to carry its
-	// owner's peer id, and only the room's list of peers says who is here.
+	// Identity and signature key per leaf: a commit that puts another key under the same identity at
+	// the same index has brought in a new leaf just as much as one that fills an empty index.
+	#leafPrints(): Map<number, string> {
+		const prints = new Map<number, string>();
+
+		this.#joinedState().ratchetTree.forEach((node, index) => {
+			if (index % 2 !== 0 || node === undefined || node.nodeType !== nodeTypes.leaf || !isBasic(node.leaf.credential)) return;
+
+			prints.set(index / 2, `${utf8.decode(node.leaf.credential.identity)}/${hex(node.leaf.signaturePublicKey)}`);
+		});
+
+		return prints;
+	}
+
+	// Leaves that belong to nobody in the room: an identity the room does not list, one claimed by
+	// more than one leaf, or a leaf brought in by a peer that has left. Each client writes its own
+	// identity, so a leaf cannot be trusted to carry its owner's peer id; only the room's list of
+	// peers says who is here, and only the server's stamp says who brought a leaf in.
 	unaccounted(present: Set<string>): Member[] {
 		const members = this.members();
 		const claims = new Map<string, number>();
 
 		for (const m of members) claims.set(m.peerId, (claims.get(m.peerId) ?? 0) + 1);
 
-		return members.filter((m) => m.leafIndex !== this.myLeafIndex && (!present.has(m.peerId) || (claims.get(m.peerId) ?? 0) > 1));
+		return members.filter((m) => m.leafIndex !== this.myLeafIndex &&
+			(!present.has(m.peerId) || (claims.get(m.peerId) ?? 0) > 1 || this.#broughtInByAbsentPeer(m, present)));
+	}
+
+	#broughtInByAbsentPeer(member: Member, present: Set<string>): boolean {
+		const entry = this.#broughtBy.get(member.leafIndex);
+
+		return entry !== undefined && entry.peerId === member.peerId && !present.has(entry.by);
 	}
 
 	async commitRemove(present: Set<string>): Promise<PendingCommit | undefined> {

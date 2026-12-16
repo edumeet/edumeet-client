@@ -715,6 +715,7 @@
   "room.endToEndEncrypted": "Questa stanza è crittografata end-to-end",
   "room.peerE2eeSecuring": "Protezione in corso, in attesa della chiave di questo partecipante",
   "room.peerIdentityChanged": "Avviso di sicurezza: l'identità di crittografia di {peer} è cambiata. Può accadere durante una riconnessione, ma potrebbe anche indicare che qualcuno sta intercettando la connessione. Verifica con la persona prima di condividere informazioni riservate.",
+  "room.e2eeRemovalStuck": "Avviso di sicurezza: non è stato possibile aggiornare il gruppo di cifratura dopo l'uscita di un partecipante, che potrebbe quindi ancora decifrare questa riunione.",
   "room.peerIdentityChangedShort": "Identità di crittografia cambiata, verifica questo partecipante",
   "device.stopReceivingVideo": "Interrompi la ricezione video",
   "device.startReceivingVideo": "Avvia la ricezione video",

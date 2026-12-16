@@ -715,6 +715,7 @@
   "room.endToEndEncrypted": "Ova soba je end-to-end enkriptirana",
   "room.peerE2eeSecuring": "Osiguravanje, čeka se ključ ovog sudionika",
   "room.peerIdentityChanged": "Sigurnosno upozorenje: identitet enkripcije sudionika {peer} se promijenio. To se može dogoditi pri ponovnom povezivanju, ali može značiti i da netko presreće vezu. Provjerite s tom osobom prije nego što podijelite nešto osjetljivo.",
+  "room.e2eeRemovalStuck": "Sigurnosno upozorenje: grupa za enkripciju nije se mogla ažurirati nakon što je sudionik otišao, pa ta osoba možda još uvijek može dešifrirati ovaj sastanak.",
   "room.peerIdentityChangedShort": "Identitet enkripcije promijenjen, provjerite ovog sudionika",
   "device.stopReceivingVideo": "Zaustavi primanje videa",
   "device.startReceivingVideo": "Pokreni primanje videa",

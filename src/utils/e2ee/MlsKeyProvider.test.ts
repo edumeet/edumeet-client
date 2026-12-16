@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	acceptAll,
+	createApplicationMessage,
 	createCommit,
 	createGroup,
 	decode,
@@ -8,9 +9,11 @@ import {
 	encode,
 	generateKeyPackage,
 	getCiphersuiteImpl,
+	joinGroupExternal,
 	mlsMessageDecoder,
 	mlsMessageEncoder,
 	defaultProposalTypes,
+	createProposal,
 	processMessage,
 	unsafeTestingAuthenticationService,
 	wireformats,
@@ -29,10 +32,11 @@ const provider = async (peerId: string): Promise<MlsKeyProvider> => {
 
 const hex = (bytes: Uint8Array): string => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
-// Applies an accepted commit to every member that did not produce it, as the server relay would.
+// Applies an accepted commit to every member that did not produce it, as the server relay would,
+// with the committer as the server-stamped sender.
 const relay = async (pending: PendingCommit, committer: MlsKeyProvider, others: MlsKeyProvider[]): Promise<void> => {
 	committer.accept(pending);
-	for (const other of others) await other.applyCommit(pending.commit);
+	for (const other of others) await other.applyCommit(pending.commit, committer.peerId);
 };
 
 const inSync = async (members: MlsKeyProvider[]): Promise<void> => {
@@ -446,5 +450,87 @@ describe('MlsKeyProvider', () => {
 		expect(ghost.myLeafIndex).toBe(1);
 		expect(carol.committerRank(new Set([ 'carol' ]))).toBe(0);
 		expect(carol.committerRank(new Set([ 'carol', 'ghost' ]))).toBe(1);
+	});
+
+	it('refuses a proposal or an application message relayed as a commit, stays where it was, and still applies the next commit', async () => {
+		const cipherSuite = await getCiphersuiteImpl(MLS_SUITE);
+		const context: MlsContext = { cipherSuite, authService: unsafeTestingAuthenticationService };
+		const text = new TextEncoder();
+		const aliceKp = await generateKeyPackage({ credential: { credentialType: defaultCredentialTypes.basic, identity: text.encode('alice') }, cipherSuite });
+		const founded = await createGroup({ context, groupId: text.encode('room'), keyPackage: aliceKp.publicPackage, privateKeyPackage: aliceKp.privatePackage });
+		const bob = await provider('bob');
+		const bobKp = decode(mlsMessageDecoder, fromB64(bob.keyPackage()));
+
+		if (bobKp?.wireformat !== wireformats.mls_key_package) throw new Error('key package expected');
+
+		const added = await createCommit({ context, state: founded, extraProposals: [ { proposalType: defaultProposalTypes.add, add: { keyPackage: bobKp.keyPackage } } ], ratchetTreeExtension: true });
+		const alice = added.newState;
+
+		await bob.applyWelcome(toB64(encode(mlsMessageEncoder, added.welcome!) as Bytes));
+
+		const proposal = await createProposal({ context, state: alice, proposal: { proposalType: defaultProposalTypes.remove, remove: { removed: 1 } } });
+		const application = await createApplicationMessage({ context, state: alice, message: text.encode('hello') });
+
+		for (const message of [ proposal.message, application.message ])
+			await expect(bob.applyCommit(toB64(encode(mlsMessageEncoder, message) as Bytes), 'alice')).rejects.toThrow('expected a commit');
+
+		expect(bob.epoch).toBe(1);
+
+		const update = await createCommit({ context, state: alice });
+
+		await bob.applyCommit(toB64(encode(mlsMessageEncoder, update.commit) as Bytes), 'alice');
+		expect(bob.epoch).toBe(2);
+	});
+
+	// A modified client, in the room as 'mallory', writes the identity of 'shadow' into its leaf: a
+	// second connection of its own that stays in the room without joining the group.
+	it('removes a leaf named after a present peer once the peer whose commit brought it in has left', async () => {
+		const alice = await provider('alice');
+		const bob = await provider('bob');
+		const mallory = await provider('shadow');
+
+		await relay(await bob.joinExternal(await alice.found('room')), bob, [ alice ]);
+
+		const join = await mallory.joinExternal(await alice.groupInfo());
+
+		mallory.accept(join);
+		await alice.applyCommit(join.commit, 'mallory');
+		await bob.applyCommit(join.commit, 'mallory');
+
+		expect(alice.unaccounted(new Set([ 'alice', 'bob', 'mallory', 'shadow' ]))).toEqual([]);
+
+		const afterMallory = new Set([ 'alice', 'bob', 'shadow' ]);
+
+		expect(alice.unaccounted(afterMallory)).toEqual([ { peerId: 'shadow', leafIndex: 2 } ]);
+		expect(alice.committerRank(afterMallory)).toBe(0);
+
+		await relay((await alice.commitRemove(afterMallory))!, alice, [ bob ]);
+
+		expect(bob.members().map((m) => m.peerId)).toEqual([ 'alice', 'bob' ]);
+		await inSync([ alice, bob ]);
+	});
+
+	// The same, but taking over the leaf of a present member: a resync under that member's identity
+	// with a key of its own puts the new leaf where the old one was.
+	it('removes a leaf put under a present member\'s identity by a resync once the peer that sent it has left', async () => {
+		const cipherSuite = await getCiphersuiteImpl(MLS_SUITE);
+		const context: MlsContext = { cipherSuite, authService: unsafeTestingAuthenticationService };
+		const alice = await provider('alice');
+		const bob = await provider('bob');
+
+		await relay(await bob.joinExternal(await alice.found('room')), bob, [ alice ]);
+
+		const message = decode(mlsMessageDecoder, fromB64(await alice.groupInfo()));
+
+		if (message?.wireformat !== wireformats.mls_group_info) throw new Error('GroupInfo expected');
+
+		const asBob = await generateKeyPackage({ credential: { credentialType: defaultCredentialTypes.basic, identity: new TextEncoder().encode('bob') }, cipherSuite });
+		const takeover = await joinGroupExternal({ context, groupInfo: message.groupInfo, keyPackage: asBob.publicPackage, privateKeys: asBob.privatePackage, resync: true });
+
+		await alice.applyCommit(toB64(encode(mlsMessageEncoder, takeover.commit) as Bytes), 'mallory');
+
+		expect(alice.members().map((m) => m.peerId)).toEqual([ 'alice', 'bob' ]);
+		expect(alice.unaccounted(new Set([ 'alice', 'bob', 'mallory' ]))).toEqual([]);
+		expect(alice.unaccounted(new Set([ 'alice', 'bob' ])).map((m) => m.peerId)).toEqual([ 'bob' ]);
 	});
 });

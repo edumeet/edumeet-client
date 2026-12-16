@@ -6,7 +6,7 @@ import { roomActions } from '../slices/roomSlice';
 import { e2eeActions } from '../slices/e2eeSlice';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { isInsertableStreamsSupported } from '../selectors';
-import { peerIdentityChangedLabel, roomE2eeFailedLabel } from '../../components/translated/translatedComponents';
+import { e2eeRemovalStuckLabel, peerIdentityChangedLabel, roomE2eeFailedLabel } from '../../components/translated/translatedComponents';
 import { JOIN_ERROR_KEY } from './roomMiddleware';
 import { MlsKeyProvider, PendingCommit } from '../../utils/e2ee/MlsKeyProvider';
 import { Logger } from '../../utils/Logger';
@@ -20,6 +20,9 @@ const COMMITTER_FALLBACK_MS = 3000;
 const FALLBACK_STAGGER_MS = 200;
 const FALLBACK_STAGGER_CAP = 20;
 const EPOCH_CHECK_THROTTLE_MS = 2000;
+const REMOVAL_RETRY_MAX_MS = 30000;
+const REMOVAL_WARNING_MS = 60000;
+const REJECT_GRACE_MS = 2000;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -29,9 +32,14 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOptions): Middleware => {
 	logger.debug('createMlsMiddleware()');
 
-	const departed = new Set<string>();
 	let departureTimer: ReturnType<typeof setTimeout> | undefined;
 	let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+	let retryTimer: ReturnType<typeof setTimeout> | undefined;
+	let retryDelay = COMMITTER_FALLBACK_MS;
+	let warningTimer: ReturnType<typeof setTimeout> | undefined;
+	let warned = false;
+	let rejectCheckTimer: ReturnType<typeof setTimeout> | undefined;
+	let reportPending = false;
 	let joining: Promise<void> | undefined;
 	let resyncing: Promise<void> | undefined;
 	let handlersWired = false;
@@ -85,17 +93,68 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 			dispatch(e2eeActions.setPeerSecured({ peerId: member.peerId }));
 		}
 
-		if (departed.size === 0) return;
+		reconcile(dispatch, myPeerId);
+	};
 
+	// The tree is held against the room's list whenever the list is complete, not only after a
+	// departure this client saw: one can be missed while the socket reconnects.
+	const reconcile = (dispatch: AppDispatch, myPeerId: string): void => {
+		const provider = mls();
 		const present = presentPeers(myPeerId);
 
-		if (present && provider.unaccounted(present).length === 0) departed.clear();
+		if (!provider?.joined || !present) return;
+
+		if (provider.unaccounted(present).length === 0) settle();
 		else scheduleDeparture(dispatch, myPeerId);
+	};
+
+	const settle = (): void => {
+		if (fallbackTimer) clearTimeout(fallbackTimer);
+		if (retryTimer) clearTimeout(retryTimer);
+		if (warningTimer) clearTimeout(warningTimer);
+
+		fallbackTimer = undefined;
+		retryTimer = undefined;
+		warningTimer = undefined;
+		retryDelay = COMMITTER_FALLBACK_MS;
+		warned = false;
+	};
+
+	// A removal the server keeps refusing leaves someone who left able to decrypt. The client keeps
+	// trying and, if that has not worked within a minute, says so rather than staying silent.
+	const armWarning = (dispatch: AppDispatch, myPeerId: string): void => {
+		if (warningTimer || warned) return;
+
+		warningTimer = setTimeout(() => {
+			warningTimer = undefined;
+
+			const provider = mls();
+			const present = presentPeers(myPeerId);
+
+			if (!provider?.joined || !present || provider.unaccounted(present).length === 0) return;
+
+			warned = true;
+			logger.warn('leaves the room does not account for are still in the group [leaves:%d]', provider.unaccounted(present).length);
+			dispatch(notificationsActions.enqueueNotification({
+				message: e2eeRemovalStuckLabel(),
+				options: { variant: 'warning', persist: true }
+			}));
+		}, REMOVAL_WARNING_MS);
+	};
+
+	const retryRemoval = (dispatch: AppDispatch, myPeerId: string): void => {
+		if (retryTimer) return;
+
+		retryTimer = setTimeout(() => {
+			retryTimer = undefined;
+			scheduleDeparture(dispatch, myPeerId);
+		}, retryDelay);
+		retryDelay = Math.min(retryDelay * 2, REMOVAL_RETRY_MAX_MS);
 	};
 
 	// One round trip that can fail while the socket is reconnecting. That is a reason to ask again,
 	// not to leave the room, so the loops below treat a failed request like a request to wait.
-	const askToJoin = async (): Promise<{ role: string; epoch?: number; groupInfo?: string; retryAfterMs?: number } | undefined> => {
+	const askToJoin = async (): Promise<{ role: string; epoch?: number; groupInfo?: string; retryAfterMs?: number; founding?: boolean } | undefined> => {
 		try {
 			return await signalingService.sendRequest('mlsJoin');
 		} catch (error) {
@@ -105,8 +164,8 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		}
 	};
 
-	// Offers a commit to the server. Only an accepted commit changes our state; a refused one means
-	// another commit won the epoch and will reach us as a notification. A request that fails outright
+	// Offers a commit to the server. Only an accepted commit changes our state; a refused one most
+	// often lost the epoch to another commit, which will reach us as a notification. A request that fails outright
 	// is treated as refused: if the server did accept it, the next commit will not apply to the state
 	// we kept and the resync that follows repairs it.
 	const offer = async (provider: MlsKeyProvider, pending: PendingCommit): Promise<boolean> => {
@@ -128,7 +187,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 			return true;
 		}
 
-		logger.debug('commit refused by the server, another commit won the epoch [ours:%d, current:%s]', pending.epoch, String(result?.epoch));
+		logger.debug('commit refused by the server [ours:%d, current:%s]', pending.epoch, String(result?.epoch));
 
 		return false;
 	};
@@ -149,7 +208,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		// Waiting is bounded by time, because the server admits joiners one at a time and frees a
 		// silent one only after its own timeout; refused commits are bounded by count, because each
 		// one means a race with a member's commit was lost.
-		const deadline = Date.now() + JOIN_TIMEOUT_MS;
+		let deadline = Date.now() + JOIN_TIMEOUT_MS;
 		const joinedAtStart = provider.joined;
 
 		for (let refusals = 0; refusals < MAX_REFUSALS && Date.now() < deadline;) {
@@ -163,6 +222,10 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 			const info = await askToJoin();
 
 			if (!info || info.role === 'wait') {
+				// The server hands the founding to the peer that has asked longest; leaving would put
+				// us at the back of the line.
+				if (info?.founding) deadline = Date.now() + JOIN_TIMEOUT_MS;
+
 				await sleep(info?.retryAfterMs ?? 500);
 				continue;
 			}
@@ -193,7 +256,9 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 			if (info.role !== 'joiner' || !info.groupInfo) throw new Error(`unexpected join answer ${JSON.stringify(info)}`);
 
-			const pending = await provider.joinExternal(info.groupInfo);
+			const pending = await joinFrom(provider, info.groupInfo);
+
+			if (!pending) continue;
 
 			if (!joinedAtStart && provider.joined) {
 				logger.debug('joined from a Welcome while preparing a commit, discarding it');
@@ -224,6 +289,10 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 		lastEpochCheck = now;
 
+		await catchUp(dispatch, myPeerId);
+	};
+
+	const catchUp = async (dispatch: AppDispatch, myPeerId: string): Promise<void> => {
 		await inbox;
 
 		const provider = mls();
@@ -240,6 +309,48 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		}
 
 		await e2eeService.applyEpochKeys();
+	};
+
+	// A GroupInfo that no client can use came with a commit the members report, and the server undoes
+	// both; until it has, a GroupInfo that fails is a reason to ask again rather than to leave.
+	const joinFrom = async (provider: MlsKeyProvider, groupInfo: string): Promise<PendingCommit | undefined> => {
+		try {
+			return await provider.joinExternal(groupInfo);
+		} catch (error) {
+			logger.warn('the GroupInfo could not be used, asking again [error:%o]', error);
+			await sleep(500);
+
+			return undefined;
+		}
+	};
+
+	// A commit this member cannot apply is reported, and the server undoes it once more than half of
+	// the other members have. Only if it stands does this member resync, so one participant's broken
+	// commit does not send everyone to a GroupInfo that may be broken as well.
+	const reportUnusable = async (dispatch: AppDispatch, myPeerId: string, epoch: number, seq: unknown): Promise<void> => {
+		let answer: { rolledBack?: boolean } | undefined;
+
+		reportPending = true;
+
+		try {
+			answer = await signalingService.sendRequest('mlsReject', { epoch, seq });
+		} catch (error) {
+			logger.warn('reporting a commit failed [error:%o]', error);
+		}
+
+		if (answer?.rolledBack) {
+			reportPending = false;
+
+			return;
+		}
+
+		if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
+
+		rejectCheckTimer = setTimeout(() => {
+			rejectCheckTimer = undefined;
+			reportPending = false;
+			catchUp(dispatch, myPeerId).catch((error) => logger.error('catching up with the group failed [error:%o]', error));
+		}, REJECT_GRACE_MS);
 	};
 
 	// We fell out of step with the group, most likely a commit we could not apply. Rejoining from the
@@ -261,7 +372,9 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 						continue;
 					}
 
-					if (await offer(provider, await provider.joinExternal(info.groupInfo))) {
+					const pending = await joinFrom(provider, info.groupInfo);
+
+					if (pending && await offer(provider, pending)) {
 						logger.debug('resynced with the group [epoch:%d]', provider.epoch);
 						await synced(dispatch, myPeerId);
 
@@ -279,35 +392,29 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 		return resyncing;
 	};
 
-	// A peer that is back in the room, under the same id, is not departed whatever the set says: the
-	// room can collapse and re-form around a member whose earlier disappearance is still remembered,
-	// and removing it then would throw a present member out of the group. The commit removes every
-	// leaf the room does not account for, not only leaves named after the leavers, so a leaver whose
-	// leaf carries some other identity loses the keys like anyone else.
+	// The commit removes every leaf the room does not account for, so a peer that is back under the
+	// same id stays, and a leaver whose leaf carries some other identity loses the keys like anyone.
+	// A refused removal means another commit won the epoch, which arrives and starts a new check, or
+	// that the server is ahead of us, which the epoch check repairs; failing both, it is tried again.
 	const commitDepartures = async (dispatch: AppDispatch, myPeerId: string): Promise<void> => {
 		const provider = mls();
 		const present = presentPeers(myPeerId);
 
-		if (!provider?.joined || departed.size === 0 || !present) return;
-
-		for (const peerId of [ ...departed ]) {
-			if (present.has(peerId)) departed.delete(peerId);
-		}
-
-		if (departed.size === 0) return;
+		if (!provider?.joined || !present) return;
 
 		const pending = await provider.commitRemove(present);
 
-		if (!pending) {
-			departed.clear();
-
-			return;
-		}
+		if (!pending) return;
 
 		if (await offer(provider, pending)) {
 			logger.debug('committed the removal of departed members [epoch:%d]', provider.epoch);
 			await synced(dispatch, myPeerId);
+
+			return;
 		}
+
+		void checkEpoch(dispatch, myPeerId).catch((error) => logger.error('checking the epoch failed [error:%o]', error));
+		retryRemoval(dispatch, myPeerId);
 	};
 
 	// Departures are batched, then committed by the member with the lowest leaf index still present.
@@ -324,6 +431,14 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 				const present = presentPeers(myPeerId);
 
 				if (!provider?.joined || !present) return;
+
+				if (provider.unaccounted(present).length === 0) {
+					settle();
+
+					return;
+				}
+
+				armWarning(dispatch, myPeerId);
 
 				try {
 					const rank = provider.committerRank(present);
@@ -383,7 +498,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 						switch (notification.method) {
 							case 'mlsCommit': {
-								const { fromPeerId, epoch, commit } = notification.data;
+								const { fromPeerId, epoch, seq, commit } = notification.data;
 
 								if (joining) await joining;
 								if (resyncing) await resyncing;
@@ -402,6 +517,14 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 									return;
 								}
 
+								// A commit built on one this member reported is undone with it if the server
+								// undoes the reported one, which the check after the report finds out.
+								if (Number.isInteger(target) && target > current.epoch + 1 && reportPending) {
+									logger.debug('a commit built on a reported one, waiting for the server [from:%s, epoch:%d, ours:%d]', fromPeerId, target, current.epoch);
+
+									return;
+								}
+
 								if (Number.isInteger(target) && target > current.epoch + 1) {
 									logger.warn('missed a commit, resyncing [from:%s, epoch:%d, ours:%d]', fromPeerId, target, current.epoch);
 									await resync(dispatch, myPeerId);
@@ -410,15 +533,39 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 								}
 
 								try {
-									await current.applyCommit(commit);
+									await current.applyCommit(commit, fromPeerId);
 								} catch (error) {
-									logger.warn('could not apply a commit, resyncing [from:%s, epoch:%s, error:%o]', fromPeerId, String(epoch), error);
-									await resync(dispatch, myPeerId);
+									logger.warn('could not apply a commit, reporting it [from:%s, epoch:%s, error:%o]', fromPeerId, String(epoch), error);
+									void reportUnusable(dispatch, myPeerId, target, seq);
 
 									return;
 								}
 
 								await synced(dispatch, myPeerId);
+
+								break;
+							}
+
+							// The server undid the commit that made the epoch after this one. A member that had
+							// applied it is ahead of the group now and rejoins; the others carry on.
+							case 'mlsRollback': {
+								const { epoch } = notification.data;
+
+								// The commit this member reported is undone, so there is nothing left to check.
+								if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
+
+								rejectCheckTimer = undefined;
+								reportPending = false;
+
+								if (joining) await joining;
+								if (resyncing) await resyncing;
+
+								const current = mls();
+
+								if (!current?.joined || !Number.isInteger(epoch) || current.epoch <= epoch) return;
+
+								logger.warn('a commit was undone, resyncing [ours:%d, back to:%d]', current.epoch, epoch);
+								await resync(dispatch, myPeerId);
 
 								break;
 							}
@@ -457,21 +604,19 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 
 			if (roomActions.setState.match(action) && action.payload === 'left') {
 				if (departureTimer) clearTimeout(departureTimer);
-				if (fallbackTimer) clearTimeout(fallbackTimer);
+
+				if (rejectCheckTimer) clearTimeout(rejectCheckTimer);
 
 				departureTimer = undefined;
-				fallbackTimer = undefined;
-				departed.clear();
+				rejectCheckTimer = undefined;
+				reportPending = false;
+				settle();
 				secured.clear();
 			}
 
-			if (peersActions.addPeer.match(action)) departed.delete(action.payload.id);
-
 			if (peersActions.addPeers.match(action)) {
-				for (const peer of action.payload) departed.delete(peer.id);
-
 				peersListed = true;
-				if (departed.size > 0 && active()) scheduleDeparture(dispatch, getState().me.id);
+				if (active()) scheduleDeparture(dispatch, getState().me.id);
 			}
 
 			if (peersActions.removeAllPeers.match(action) || (roomActions.setEntered.match(action) && !action.payload)) peersListed = false;
@@ -481,10 +626,7 @@ const createMlsMiddleware = ({ signalingService, e2eeService }: MiddlewareOption
 				secured.delete(action.payload.id);
 				dispatch(e2eeActions.removePeer({ peerId: action.payload.id }));
 
-				if (active()) {
-					departed.add(action.payload.id);
-					scheduleDeparture(dispatch, getState().me.id);
-				}
+				if (active()) scheduleDeparture(dispatch, getState().me.id);
 			}
 
 			return next(action);

@@ -793,6 +793,7 @@
 	"room.endToEndEncrypted": "This room is end-to-end encrypted",
 	"room.peerE2eeSecuring": "Securing, waiting for this participant's key",
 	"room.peerIdentityChanged": "Security warning: the encryption identity of {peer} has changed. This can happen on reconnect, but could also indicate someone intercepting the connection. Verify with them before sharing anything sensitive.",
+	"room.e2eeRemovalStuck": "Security warning: the encryption group could not be updated after a participant left, so they may still be able to decrypt this meeting.",
 	"room.peerIdentityChangedShort": "Encryption identity changed, verify this participant",
 	"device.stopReceivingVideo": "Stop receiving video",
 	"device.startReceivingVideo": "Start receiving video",

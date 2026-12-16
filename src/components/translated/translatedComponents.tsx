@@ -1807,6 +1807,10 @@ export const peerIdentityChangedLabel = (peer: string): string => intl.formatMes
 	id: 'room.peerIdentityChanged',
 	defaultMessage: 'Security warning: the encryption identity of {peer} has changed. This can happen on reconnect, but could also indicate someone intercepting the connection. Verify with them before sharing anything sensitive.'
 }, { peer });
+export const e2eeRemovalStuckLabel = (): string => intl.formatMessage({
+	id: 'room.e2eeRemovalStuck',
+	defaultMessage: 'Security warning: the encryption group could not be updated after a participant left, so they may still be able to decrypt this meeting.'
+});
 export const peerIdentityChangedShortLabel = (): string => intl.formatMessage({
 	id: 'room.peerIdentityChangedShort',
 	defaultMessage: 'Encryption identity changed, verify this participant'
