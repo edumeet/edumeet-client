@@ -21,5 +21,6 @@
 		"jsx": "react-jsx",
 		"sourceMap": true
 	},
-	"include": ["src/**/*"]
+	"include": ["src/**/*"],
+	"exclude": ["src/utils/effectbackground/liteRtModule.js"]
 }
