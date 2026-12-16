@@ -31,6 +31,7 @@ export class EffectTrack {
 	#segHeight = 0;
 	#worker: Worker;
 	#pipeline?: BackgroundEffectPipeline;
+	#pipelineOptions?: BackgroundPipelineOptions;
 	#targetFps = 30;
 	#timeoutId = 1;
 	#useWebGL: boolean;
@@ -91,6 +92,13 @@ export class EffectTrack {
 		if (!width || !height) throw new Error('Missing track width and/or height');
 
 		const effectTrack = this.#createEffectTrack(inputTrack);
+		// Loaded once and kept for every rebuild: the background dialog revokes the image's address when it opens.
+		let backgroundImage: HTMLImageElement | undefined;
+
+		if (backgroundConfig.url) {
+			backgroundImage = new Image();
+			backgroundImage.src = backgroundConfig.url;
+		}
 
 		if (!this.#backend) throw new Error('No ML Backend');
 
@@ -103,8 +111,10 @@ export class EffectTrack {
 			backend: this.#backend,
 			segmentation: { width: this.#segWidth, height: this.#segHeight },
 			backgroundConfig,
+			backgroundImage,
 		};
 
+		this.#pipelineOptions = pipelineOptions;
 		this.#createRenderingPipeline(pipelineOptions);
 
 		this.#inputVideo.onloadeddata = () => {
@@ -197,8 +207,31 @@ export class EffectTrack {
 		return this.#outputCanvas.captureStream(frameRate as number).getVideoTracks()[0];
 	}
 
+	// A phone or tablet turned on its side delivers frames of another size; the effect was built for the size the camera
+	// had when it started and would squeeze the turned picture into it.
+	#followInputSize() {
+		const { videoWidth: width, videoHeight: height } = this.#inputVideo;
+		const options = this.#pipelineOptions;
+
+		if (!options || !width || !height) return;
+		if (width === options.source.dimensions.width && height === options.source.dimensions.height) return;
+
+		logger.debug('#followInputSize() [from: %o, to: %dx%d]', options.source.dimensions, width, height);
+
+		this.#outputCanvas.width = width;
+		this.#outputCanvas.height = height;
+		this.#inputVideo.width = width;
+		this.#inputVideo.height = height;
+		this.#pipeline?.cleanup();
+		this.#pipeline = undefined;
+		this.#pipelineOptions = { ...options, source: { ...options.source, dimensions: { width, height } } };
+		this.#createRenderingPipeline(this.#pipelineOptions);
+	}
+
 	#render() {
 		try {
+			this.#followInputSize();
+
 			if (!this.#pipeline) throw new Error('No pipeline');
 
 			const startTime = performance.now();

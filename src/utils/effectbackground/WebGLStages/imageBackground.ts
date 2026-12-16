@@ -103,6 +103,7 @@ export function buildBackgroundImageStage(
 	}
 
 	function updateBackgroundImage(bgImage: HTMLImageElement) {
+		gl.useProgram(program);
 		backgroundTexture = createTexture(
 			gl,
 			gl.RGBA8,
