@@ -10,6 +10,10 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 
 	const segMaskCanvas = document.createElement('canvas');
 	const segMaskCtx = segMaskCanvas.getContext('2d', { willReadFrequently: true });
+
+	// The model sees a 256x144 copy: let the browser average the camera's pixels for it, so camera noise does not
+	// make the person mask jitter.
+	if (segMaskCtx) segMaskCtx.imageSmoothingQuality = 'high';
 	const segMask = new ImageData(segmentation.width, segmentation.height);
 
 	const outputMemoryOffset = backend._getOutputMemoryOffset() / 4;

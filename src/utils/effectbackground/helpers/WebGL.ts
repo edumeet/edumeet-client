@@ -84,6 +84,19 @@ export function createTexture(
 	return texture;
 }
 
+// Reads a texture through its mipmaps: a pass that draws a picture much smaller averages its pixels instead of picking
+// one in many, which would let camera noise and fine patterns through.
+export function createMipmapSampler(gl: WebGL2RenderingContext) {
+	const sampler = gl.createSampler();
+
+	gl.samplerParameteri(sampler, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+	gl.samplerParameteri(sampler, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+	gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+	return sampler;
+}
+
 export async function readPixelsAsync(
 	worker: WebGLWorker, 
 	gl: WebGL2RenderingContext,
