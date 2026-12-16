@@ -8,6 +8,7 @@ import { Logger } from '../../utils/Logger';
 import { nextCamera } from '../../utils/nextCamera';
 import { ImageKeys } from '../../services/clientImageService';
 import { notificationsActions } from '../slices/notificationsSlice';
+import { uiActions } from '../slices/uiSlice';
 // The room server rejects a produce request for a source the peer's role is not
 // allowed to share. The permissions arrive (as permissionAdded notifications)
 // before roomReady, so they are already in the store by the time we auto-start
@@ -1405,5 +1406,60 @@ export const setVideoBackground = (
 	} else {
 		dispatch(meActions.setVideoBackgroundEffectDisabled());
 	}
-	dispatch(updateVideoSettings());
+
+	// Awaited: the dialog closes when the camera has been restarted with the image.
+	await dispatch(updateVideoSettings());
+};
+
+// A second press while the first is still being carried out would start a second restart of the camera.
+let videoBackgroundModeInProgress = false;
+
+/**
+ * Switches the video background between off, blur and the chosen image.
+ * Choosing image brings back the image that was chosen last. The dialog for choosing one opens
+ * when there is none yet, and when image is chosen while it is already on.
+ */
+export const setVideoBackgroundMode = (
+	mode: BackgroundType,
+): AppThunk<Promise<void>> => async (
+	dispatch,
+	getState,
+	{ clientImageService }
+) => {
+	const currentMode = getState().me.videoBackgroundEffect?.type ?? BackgroundType.NONE;
+
+	logger.debug('setVideoBackgroundMode() [mode:%s, currentMode:%s]', mode, currentMode);
+
+	if (videoBackgroundModeInProgress) return;
+
+	videoBackgroundModeInProgress = true;
+
+	try {
+		if (mode === BackgroundType.IMAGE) {
+			if (currentMode === BackgroundType.IMAGE) {
+				dispatch(uiActions.setUi({ videoBackgroundDialogOpen: true }));
+
+				return;
+			}
+
+			// Read from storage, not from memory: the image may have been removed since it was chosen.
+			const url = await clientImageService.loadEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
+
+			if (!url) {
+				dispatch(uiActions.setUi({ videoBackgroundDialogOpen: true }));
+
+				return;
+			}
+
+			dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.IMAGE, url }));
+		} else {
+			if (mode === currentMode) return;
+
+			dispatch(meActions.setVideoBackgroundEffect({ type: mode }));
+		}
+
+		await dispatch(updateVideoSettings());
+	} finally {
+		videoBackgroundModeInProgress = false;
+	}
 };

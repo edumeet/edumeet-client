@@ -1132,6 +1132,26 @@ export const backgroundBlurLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Background blur'
 });
 
+export const videoBackgroundLabel = (): string => intl.formatMessage({
+	id: 'settings.videoBackground',
+	defaultMessage: 'Background'
+});
+
+export const videoBackgroundOffLabel = (): string => intl.formatMessage({
+	id: 'settings.videoBackgroundOff',
+	defaultMessage: 'Off'
+});
+
+export const videoBackgroundBlurLabel = (): string => intl.formatMessage({
+	id: 'settings.videoBackgroundBlur',
+	defaultMessage: 'Blur'
+});
+
+export const videoBackgroundImageLabel = (): string => intl.formatMessage({
+	id: 'settings.videoBackgroundImage',
+	defaultMessage: 'Image'
+});
+
 export const videoContainLabel = (): string => intl.formatMessage({
 	id: 'settings.containVideo',
 	defaultMessage: 'Uncrop my video'

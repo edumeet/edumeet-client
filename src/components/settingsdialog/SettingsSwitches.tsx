@@ -1,4 +1,4 @@
-import { Button, FormControlLabel, Switch, Tooltip } from '@mui/material';
+import { FormControlLabel, Switch } from '@mui/material';
 import {
 	updateVideoSettings,
 	updateAudioSettings,
@@ -12,14 +12,8 @@ import {
 	enableOpusDtxLabel,
 	enableOpusFecLabel,
 	noiseSuppressionLabel,
-	selectVideoBackgroundLabel,
 	enableBackgroundEffectsOnExtraVideoLabel
 } from '../translated/translatedComponents';
-import BlurOnIcon from '@mui/icons-material/BlurOn';
-import BlurOffIcon from '@mui/icons-material/BlurOff';
-import ImageIcon from '@mui/icons-material/Image';
-import HideImageIcon from '@mui/icons-material/HideImage';
-import { uiActions } from '../../store/slices/uiSlice';
 import { BackgroundType } from '../../utils/types';
 import { meActions } from '../../store/slices/meSlice';
 
@@ -144,67 +138,6 @@ export const BlurSwitch = (): React.JSX.Element => {
 			}
 			label={ backgroundBlurLabel() }
 		/>
-	);
-};
-
-export const BlurButton = ({ disabled }: { disabled?: boolean } = {}): React.JSX.Element => {
-	const dispatch = useAppDispatch();
-	const blurSwitchDisabled = useAppSelector((state) => state.me.videoInProgress);
-	const videoBackgroundEffectType = useAppSelector((state) => state.me.videoBackgroundEffect?.type);
-	const blurEnabled = videoBackgroundEffectType === BackgroundType.BLUR;
-
-	const isDisabled = disabled || blurSwitchDisabled;
-
-	return (
-		<Tooltip title={ isDisabled ? '' : backgroundBlurLabel() } disableInteractive>
-			<span>
-				<Button
-					onClick={() => {
-						dispatch(meActions.setVideoBackgroundEffect({ type: blurEnabled ? BackgroundType.NONE : BackgroundType.BLUR }));
-						dispatch(updateVideoSettings());
-					}}
-					disabled={isDisabled}>
-					{!blurEnabled && <BlurOnIcon />}
-					{blurEnabled && <BlurOffIcon />}
-				</Button>
-			</span>
-		</Tooltip>
-
-	);
-};
-
-export const VideoBackgroundButton = ({ disabled }: { disabled?: boolean } = {}): React.JSX.Element => {
-	const dispatch = useAppDispatch();
-	const videoBackgroundSwitchDisabled = useAppSelector((state) => state.me.videoInProgress);
-	const videoBackgroundEffectType = useAppSelector((state) => state.me.videoBackgroundEffect?.type);
-	const backgroundEnabled = videoBackgroundEffectType === BackgroundType.IMAGE;
-
-	const handleClick = () => {
-		if (backgroundEnabled) {
-			// was enabled, so disable
-			dispatch(meActions.setVideoBackgroundEffectDisabled());
-			dispatch(updateVideoSettings());
-		} else {
-			// was disabled, so open dialog
-			dispatch(uiActions.setUi({ videoBackgroundDialogOpen: true }));
-		}
-	};
-
-	const isDisabled = disabled || videoBackgroundSwitchDisabled;
-
-	return (
-		<Tooltip title={ isDisabled ? '' : selectVideoBackgroundLabel() } disableInteractive>
-			<span>
-				{backgroundEnabled}
-				<Button
-					onClick={handleClick}
-					disabled={isDisabled}>
-					{!backgroundEnabled && <ImageIcon />}
-					{backgroundEnabled && <HideImageIcon />}
-				</Button>
-			</span>
-		</Tooltip>
-		
 	);
 };
 
