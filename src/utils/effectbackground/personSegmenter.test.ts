@@ -6,7 +6,9 @@ import {
 	SLOW_MODEL_STRETCHES,
 	SLOW_MODEL_WARMUP_FRAMES,
 	createAdaptiveSegmenter,
+	createPersonSegmenter,
 	fillModelInput,
+	reasonForFallbackOnly,
 } from './personSegmenter';
 
 describe('fillModelInput', () => {
@@ -186,6 +188,44 @@ describe('createAdaptiveSegmenter, the preferred model from the start', () => {
 		expect(fallback.state.calls).toBe(1);
 	});
 
+	it('marks nobody when the preferred model fails and there is no fallback: no frozen picture', async () => {
+		const { preferred, now } = setup(1);
+		const createFallback = async (): Promise<PersonSegmenter> => { throw new Error('no fallback'); };
+		const segmenter = createAdaptiveSegmenter({ first: preferred.segmenter, firstIsPreferred: true, createFallback, now });
+
+		await segmenter.segment(frame);
+		preferred.state.fail = true;
+		await expect(segmenter.segment(frame)).rejects.toThrow('new fails');
+		await settle();
+
+		// Every frame after the failing one has a mask, with nothing marked as person.
+		const mask = await segmenter.segment(frame);
+
+		expect(Array.from(mask)).toEqual([ 0, 0 ]);
+		expect(segmenter.name).toBe('no model');
+		expect(preferred.state.disposed).toBe(true);
+		await expect(segmenter.segment(frame)).resolves.toBeDefined();
+	});
+
+	it('marks nobody while the fallback is still on its way after a failure', async () => {
+		const { preferred, fallback, now } = setup(1);
+		let deliver: (() => void) | undefined;
+		const createFallback = () => new Promise<PersonSegmenter>((resolve) => { deliver = () => resolve(fallback.segmenter); });
+		const segmenter = createAdaptiveSegmenter({ first: preferred.segmenter, firstIsPreferred: true, createFallback, now });
+
+		preferred.state.fail = true;
+		await expect(segmenter.segment(frame)).rejects.toThrow('new fails');
+		await segmenter.segment(frame);
+		expect(segmenter.name).toBe('no model');
+
+		deliver?.();
+		await settle();
+		await segmenter.segment(frame);
+
+		expect(segmenter.name).toBe('old');
+		expect(fallback.state.calls).toBe(1);
+	});
+
 	it('does not free a model while a frame is with it', async () => {
 		const { clock, fallback, now } = setup(1);
 		let finishFrame: (() => void) | undefined;
@@ -329,5 +369,189 @@ describe('createAdaptiveSegmenter, the preferred model arrives later', () => {
 
 		expect(segmenter.name).toBe('old');
 		expect(disposed).toBe(true);
+	});
+});
+
+describe('createPersonSegmenter', () => {
+	// The waiting time is over when the test says so.
+	const start = (options: {
+		atHand: Promise<boolean>;
+		preferred: Promise<PersonSegmenter>;
+		fallback?: Promise<PersonSegmenter>;
+		waitForPreferred?: boolean;
+	}) => {
+		const late: Promise<unknown>[] = [];
+		const clock = { ms: 0 };
+		const fallback = fake('old', 1, clock);
+		const made = { preferred: 0, fallback: 0 };
+		let timeIsUp: (() => void) | undefined;
+		const result = createPersonSegmenter({
+			isPreferredAtHand: () => options.atHand,
+			createPreferred: () => {
+				made.preferred++;
+
+				return options.preferred;
+			},
+			createFallback: () => {
+				made.fallback++;
+
+				return options.fallback ?? Promise.resolve(fallback.segmenter);
+			},
+			waitForPreferred: options.waitForPreferred,
+			onLate: (arrival) => late.push(arrival),
+			wait: () => new Promise<void>((resolve) => { timeIsUp = resolve; }),
+		});
+
+		return { result, made, late, fallback, clock, timeIsUp: () => timeIsUp?.() };
+	};
+	const never = <T>() => new Promise<T>(() => {});
+
+	it('starts with the preferred model when it is at hand, and does not load the fallback', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		const { result, made } = start({ atHand: Promise.resolve(true), preferred: Promise.resolve(preferred.segmenter) });
+
+		expect((await result).name).toBe('new');
+		expect(made).toEqual({ preferred: 1, fallback: 0 });
+	});
+
+	it('starts with the fallback when the preferred model is not at hand, and asks for the preferred one after that', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		const old = fake('old', 1, { ms: 0 });
+		let deliverFallback: (() => void) | undefined;
+		const { result, made } = start({
+			atHand: Promise.resolve(false),
+			preferred: Promise.resolve(preferred.segmenter),
+			fallback: new Promise((resolve) => { deliverFallback = () => resolve(old.segmenter); }),
+		});
+
+		await settle();
+		// The two downloads do not share the line.
+		expect(made).toEqual({ preferred: 0, fallback: 1 });
+
+		deliverFallback?.();
+		const segmenter = await result;
+
+		expect(segmenter.name).toBe('old');
+		expect(made).toEqual({ preferred: 1, fallback: 1 });
+
+		await settle();
+		await segmenter.segment(frame);
+		expect(segmenter.name).toBe('new');
+	});
+
+	it('does not wait for a question that hangs', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		const { result, made, timeIsUp } = start({ atHand: never(), preferred: Promise.resolve(preferred.segmenter) });
+
+		await settle();
+		expect(made).toEqual({ preferred: 0, fallback: 0 });
+
+		timeIsUp();
+
+		expect((await result).name).toBe('old');
+		expect(made).toEqual({ preferred: 1, fallback: 1 });
+	});
+
+	it('does not wait for a load that hangs, and takes the preferred model when it still arrives', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		let deliver: (() => void) | undefined;
+		const { result, made, timeIsUp } = start({
+			atHand: Promise.resolve(true),
+			preferred: new Promise((resolve) => { deliver = () => resolve(preferred.segmenter); }),
+		});
+
+		await settle();
+		expect(made).toEqual({ preferred: 1, fallback: 0 });
+
+		timeIsUp();
+		const segmenter = await result;
+
+		expect(segmenter.name).toBe('old');
+		// The load that hangs is the one that is waited for: no second one.
+		expect(made).toEqual({ preferred: 1, fallback: 1 });
+
+		deliver?.();
+		await settle();
+		await segmenter.segment(frame);
+		expect(segmenter.name).toBe('new');
+	});
+
+	it('tells its owner when the preferred model was late, and not when it was only not at hand', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		const hanging = start({ atHand: Promise.resolve(true), preferred: never() });
+
+		await settle();
+		hanging.timeIsUp();
+		await hanging.result;
+		expect(hanging.late.length).toBe(1);
+
+		const notAtHand = start({ atHand: Promise.resolve(false), preferred: Promise.resolve(preferred.segmenter) });
+
+		await notAtHand.result;
+		expect(notAtHand.late.length).toBe(0);
+	});
+
+	it('starts with the fallback at once when told not to wait', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		// Neither the question nor the time limit is waited for.
+		const { result, made } = start({ atHand: never(), preferred: Promise.resolve(preferred.segmenter), waitForPreferred: false });
+		const segmenter = await result;
+
+		expect(segmenter.name).toBe('old');
+		expect(made).toEqual({ preferred: 1, fallback: 1 });
+
+		await settle();
+		await segmenter.segment(frame);
+		expect(segmenter.name).toBe('new');
+	});
+
+	it('uses the fallback alone when the preferred model is at hand but cannot be loaded', async () => {
+		const { result, made } = start({ atHand: Promise.resolve(true), preferred: Promise.reject(new Error('broken')) });
+		const segmenter = await result;
+
+		expect(segmenter.name).toBe('old');
+		expect(made).toEqual({ preferred: 1, fallback: 1 });
+	});
+
+	it('frees a late preferred model when the fallback cannot be loaded either', async () => {
+		const preferred = fake('new', 1, { ms: 0 });
+		let deliver: (() => void) | undefined;
+		const { result, timeIsUp } = start({
+			atHand: Promise.resolve(true),
+			preferred: new Promise((resolve) => { deliver = () => resolve(preferred.segmenter); }),
+			fallback: Promise.reject(new Error('no fallback')),
+		});
+
+		await settle();
+		timeIsUp();
+		await expect(result).rejects.toThrow('no fallback');
+
+		deliver?.();
+		await settle();
+		expect(preferred.state.disposed).toBe(true);
+	});
+});
+
+describe('reasonForFallbackOnly', () => {
+	const laptop = { givenUp: false, platform: 'desktop', width: 1280, height: 720 };
+
+	it('lets a laptop with a wide picture try the newer model', () => {
+		expect(reasonForFallbackOnly(laptop)).toBeUndefined();
+		expect(reasonForFallbackOnly({ ...laptop, width: 480, height: 480 })).toBeUndefined();
+		// A camera that does not say its size.
+		expect(reasonForFallbackOnly({ ...laptop, width: undefined, height: undefined })).toBeUndefined();
+	});
+
+	it('keeps phones and tablets on the fallback', () => {
+		expect(reasonForFallbackOnly({ ...laptop, platform: 'mobile' })).toBe('phone or tablet');
+		expect(reasonForFallbackOnly({ ...laptop, platform: 'tablet' })).toBe('phone or tablet');
+	});
+
+	it('keeps an upright picture on the fallback', () => {
+		expect(reasonForFallbackOnly({ ...laptop, width: 360, height: 640 })).toBe('upright picture');
+	});
+
+	it('does not try again in a page where the newer model was given up', () => {
+		expect(reasonForFallbackOnly({ ...laptop, givenUp: true })).toBe('the newer model was given up in this page');
 	});
 });

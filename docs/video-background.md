@@ -25,12 +25,20 @@ Which one runs is decided per camera track, without a setting:
   the selfie segmenter is not loaded at all. Where the browser does not keep the 11 MB file (Chrome's private
   windows), every visit starts like the first one. So does the first visit after the files on the server have
   changed: the client compares its copy with the server's `ETag` (or `Last-Modified`) before it counts on it.
+- **Phones and tablets:** the selfie segmenter, and nothing of LiteRT.js is downloaded. Measured on a flagship
+  phone of 2020 (join page, blur), PP-HumanSegV2-Lite took a quarter more of the processor and the preview fell
+  from 28 to 24 frames per second. The runtime is also larger than what the cache of an Android WebView keeps.
+- **An upright picture** (higher than wide, on any device): the selfie segmenter. The picture is squeezed into the
+  model's wide input, and PP-HumanSegV2-Lite then loses shoulders or the whole body.
 - **No WebAssembly SIMD** (browsers from before about 2021, Safari before 16.4): the selfie segmenter. Nothing of
   LiteRT.js is downloaded.
 - **LiteRT.js or the model cannot be loaded** (blocked download, a page that is older than the server's files): the
-  selfie segmenter.
-- **The machine is too slow, or the model fails:** the client measures the model while it runs. When
-  PP-HumanSegV2-Lite takes more than 25 ms per frame on average for two stretches of 90 frames in a row (6 seconds
+  selfie segmenter. The effect waits at most 3 seconds for LiteRT.js from the cache, then it starts with the selfie
+  segmenter, and PP-HumanSegV2-Lite takes over if it still arrives.
+- **The model fails while it runs:** the selfie segmenter. Until it is loaded, and if it cannot be loaded either,
+  the whole picture is blurred or replaced: no frozen picture, and the room is not shown.
+- **The machine is too slow:** the client measures the model while it runs. When
+  PP-HumanSegV2-Lite takes more than 20 ms per frame on average for two stretches of 90 frames in a row (6 seconds
   at 30 frames per second), the track changes to the selfie segmenter, and the page stays with the selfie
   segmenter until it is loaded again. A lower frame rate is worse than a rougher mask. Chrome runs WebAssembly
   about twice as slow while DevTools is open, so this can happen on a developer's machine that is otherwise fast

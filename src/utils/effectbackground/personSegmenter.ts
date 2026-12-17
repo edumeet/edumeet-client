@@ -32,7 +32,8 @@ export const fillModelInput = (rgba: Uint8Array | Uint8ClampedArray, input: Floa
 // camera frames, the old model gives the better picture: slower frames are worse than a rougher mask.
 // Too slow means: more than SLOW_MODEL_MS per frame on average, for SLOW_MODEL_STRETCHES stretches of SLOW_MODEL_FRAMES
 // frames in a row (6 seconds at 30 frames per second). One busy moment, such as joining a room, does not count.
-export const SLOW_MODEL_MS = 25;
+// 20 ms is 60% of the time between two frames at 30 frames per second, on the thread that also draws the page.
+export const SLOW_MODEL_MS = 20;
 export const SLOW_MODEL_FRAMES = 90;
 export const SLOW_MODEL_STRETCHES = 2;
 // The first calls are slower than the rest (the browser is still compiling the wasm).
@@ -57,11 +58,27 @@ export interface AdaptiveSegmenterOptions {
  *
  * - The preferred model can arrive after the effect has started (its first download is large): it takes over then.
  * - While the preferred model runs, its time is measured. When it is too slow (see SLOW_MODEL_MS) or fails, the
- *   fallback takes over, once and for good, and the owner is told (onGiveUp). Chrome runs wasm about twice as slow while DevTools is open, which can
- *   trigger the change on a machine that is otherwise fast enough.
+ *   fallback takes over, once and for good, and the owner is told (onGiveUp). Chrome runs wasm about twice as slow
+ *   while DevTools is open, which can trigger the change on a machine that is otherwise fast enough.
+ * - A model that fails gives no picture. Until the fallback is there, and if it never comes, nothing is marked as
+ *   person: the whole picture is blurred or replaced. That is better than a frozen picture, and it does not show
+ *   the room of someone who asked for it to be hidden.
  *
  * A change happens between two frames, never while a frame is with a model.
  */
+// Marks nothing as person.
+const createNobodySegmenter = (width: number, height: number): PersonSegmenter => {
+	const mask = new Float32Array(width * height);
+
+	return {
+		name: 'no model',
+		width,
+		height,
+		segment: async () => mask.fill(0),
+		dispose() {},
+	};
+};
+
 export const createAdaptiveSegmenter = ({
 	first,
 	firstIsPreferred,
@@ -88,12 +105,13 @@ export const createAdaptiveSegmenter = ({
 		next = segmenter;
 	};
 
-	const giveUpPreferred = (): void => {
+	const giveUpPreferred = (failed: boolean): void => {
 		watched = undefined;
 		onGiveUp?.();
+		if (failed) takeOver(createNobodySegmenter(first.width, first.height));
 		createFallback()
 			.then(takeOver)
-			.catch((error) => logger.error('no fallback, staying with %s [error: %o]', current.name, error));
+			.catch((error) => logger.error('no fallback, staying with %s [error: %o]', (next ?? current).name, error));
 	};
 
 	later?.then((preferred) => {
@@ -126,7 +144,7 @@ export const createAdaptiveSegmenter = ({
 			try {
 				mask = await current.segment(rgba);
 			} catch (error) {
-				giveUpPreferred();
+				giveUpPreferred(true);
 
 				throw error;
 			}
@@ -135,13 +153,12 @@ export const createAdaptiveSegmenter = ({
 			if (frames > SLOW_MODEL_WARMUP_FRAMES) totalMs += now() - start;
 			if (frames === SLOW_MODEL_WARMUP_FRAMES + SLOW_MODEL_FRAMES) {
 				const averageMs = totalMs / SLOW_MODEL_FRAMES;
-
 				const slow = averageMs > SLOW_MODEL_MS;
 
 				if (!reported || slow) logger.debug('%s takes %s ms per frame', current.name, averageMs.toFixed(1));
 				reported = true;
 				slowStretches = slow ? slowStretches + 1 : 0;
-				if (slowStretches === SLOW_MODEL_STRETCHES) giveUpPreferred();
+				if (slowStretches === SLOW_MODEL_STRETCHES) giveUpPreferred(false);
 				frames = SLOW_MODEL_WARMUP_FRAMES;
 				totalMs = 0;
 			}
@@ -155,4 +172,113 @@ export const createAdaptiveSegmenter = ({
 			next = undefined;
 		},
 	};
+};
+
+// How long the effect waits for the preferred model before it starts with the fallback. From the browser's cache the
+// preferred model is there in well under a second.
+export const PREFERRED_START_MS = 3000;
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+// eslint-disable-next-line no-unused-vars
+type LateHandler = (arrival: Promise<unknown>) => void;
+
+export interface PersonSegmenterOptions {
+	// Whether the preferred model can start without a large download.
+	isPreferredAtHand: () => Promise<boolean>;
+	createPreferred: () => Promise<PersonSegmenter>;
+	createFallback: () => Promise<PersonSegmenter>;
+	onGiveUp?: () => void;
+	// False: do not wait for the preferred model, start with the fallback at once.
+	waitForPreferred?: boolean;
+	// Told when the preferred model was not there in time, with its arrival: until then the next track should not
+	// wait for it again.
+	onLate?: LateHandler;
+	wait?: typeof sleep;
+}
+
+/**
+ * Starts the effect's segmenter without making the effect wait for the preferred model.
+ *
+ * - At hand and there within PREFERRED_START_MS: the preferred model from the first frame.
+ * - Not at hand: the fallback first. The preferred model is asked for after that, so that the two downloads do not
+ *   share the line, and takes over when it arrives.
+ * - At hand but not there in time (the question or the load hangs): the fallback first, and the preferred model takes
+ *   over if it still arrives. The owner is told (onLate), so that the next track does not wait again.
+ * - At hand but it cannot be loaded: the fallback alone.
+ */
+export const createPersonSegmenter = async ({
+	isPreferredAtHand,
+	createPreferred,
+	createFallback,
+	onGiveUp,
+	waitForPreferred = true,
+	onLate,
+	wait = sleep,
+}: PersonSegmenterOptions): Promise<PersonSegmenter> => {
+	let loading: Promise<PersonSegmenter> | undefined;
+	let wasLate = false;
+
+	try {
+		if (waitForPreferred) {
+			const late = wait(PREFERRED_START_MS).then(() => 'late' as const);
+			const atHand = await Promise.race([ isPreferredAtHand(), late ]);
+
+			if (atHand === true) {
+				loading = createPreferred();
+
+				const first = await Promise.race([ loading, late ]);
+
+				if (first !== 'late') return createAdaptiveSegmenter({ first, firstIsPreferred: true, createFallback, onGiveUp });
+			}
+
+			wasLate = atHand === 'late' || Boolean(loading);
+			if (wasLate) logger.warn('createPersonSegmenter() the preferred model is not there in time, starting with the fallback');
+		}
+	} catch (error) {
+		logger.warn('createPersonSegmenter() no preferred model, using the fallback [error: %o]', error);
+
+		return createFallback();
+	}
+
+	let first: PersonSegmenter;
+
+	try {
+		first = await createFallback();
+	} catch (error) {
+		// Nothing to show the preferred model in: free it when it arrives.
+		loading?.then((preferred) => preferred.dispose()).catch(() => {});
+
+		throw error;
+	}
+
+	const later = loading ?? createPreferred();
+
+	if (wasLate) onLate?.(later);
+
+	return createAdaptiveSegmenter({ first, firstIsPreferred: false, later, createFallback, onGiveUp });
+};
+
+/**
+ * Why a camera track gets the fallback without the preferred model being tried, or undefined when it is tried.
+ *
+ * - Phones and tablets: measured on a 2020 flagship phone, the preferred model took a quarter more of the processor
+ *   and the frame rate fell from 28 to 24; slower phones would do worse. The runtime is also larger than what the
+ *   cache of an Android WebView keeps.
+ * - An upright picture: the picture is squeezed into the model's wide input, and the preferred model then loses
+ *   shoulders or the whole body. The fallback copes with it.
+ */
+export const reasonForFallbackOnly = ({ givenUp, platform, width, height }: {
+	givenUp: boolean;
+	// Of deviceInfo(): mobile, tablet, desktop.
+	platform: string;
+	// Of the camera track.
+	width?: number;
+	height?: number;
+}): string | undefined => {
+	if (givenUp) return 'the newer model was given up in this page';
+	if (platform === 'mobile' || platform === 'tablet') return 'phone or tablet';
+	if (width && height && height > width) return 'upright picture';
+
+	return undefined;
 };
