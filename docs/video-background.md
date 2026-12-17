@@ -47,7 +47,21 @@ Which one runs is decided per camera track, without a setting:
   about twice as slow while DevTools is open, so this can happen on a developer's machine that is otherwise fast
   enough.
 
-The client's debug log says which model runs and how long it takes
+### Choosing the model by hand
+
+For comparing the two models there is a selector in a room under Settings, Advanced, Advanced video settings:
+"Person detection of the background effect (for testing)".
+
+- **Automatic** (the default): the rules above.
+- **Old model (selfie segmenter):** always, and nothing of LiteRT.js is loaded.
+- **New model (PP-HumanSegV2-Lite):** on every device and for every picture shape, and it stays however slow it is.
+  It still gives way to the selfie segmenter when it cannot be loaded or fails. On a phone held upright its mask is
+  wrong (the face is blurred); that is what the rule for upright pictures is for.
+
+The line below the selector shows which model runs at that moment, its time per frame and, for the selfie
+segmenter, why it is the one. The choice is kept in the browser. Its texts are English only.
+
+The client's debug log also says which model runs and how long it takes
 (`localStorage.debug = 'edumeet-client:*EffectsService*,edumeet-client:*personSegmenter*'`).
 
 Around the model, both pipelines (WebGL 2, and 2D canvas where WebGL 2 is missing) do the same: the camera picture is

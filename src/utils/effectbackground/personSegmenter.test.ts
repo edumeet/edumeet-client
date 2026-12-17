@@ -6,9 +6,12 @@ import {
 	SLOW_MODEL_STRETCHES,
 	SLOW_MODEL_WARMUP_FRAMES,
 	createAdaptiveSegmenter,
+	STATUS_FRAMES,
+	SegmenterStatus,
 	createPersonSegmenter,
 	fillModelInput,
 	reasonForFallbackOnly,
+	withStatus,
 } from './personSegmenter';
 
 describe('fillModelInput', () => {
@@ -94,6 +97,30 @@ describe('createAdaptiveSegmenter, the preferred model from the start', () => {
 		// For good: the fallback is not measured and nothing else is asked for.
 		for (let i = 0; i < WINDOW * 2; i++) await segmenter.segment(frame);
 		expect(asked.times).toBe(1);
+	});
+
+	it('keeps a slow preferred model that was asked for by name, and still gives a failing one up', async () => {
+		const { preferred, asked, createFallback, now } = setup(SLOW_MODEL_MS * 3);
+		let givenUp = 0;
+		const segmenter = createAdaptiveSegmenter({
+			first: preferred.segmenter, firstIsPreferred: true, createFallback, keepWhenSlow: true, onGiveUp: () => { givenUp++; }, now
+		});
+
+		for (let i = 0; i < WINDOW * 3; i++) await segmenter.segment(frame);
+		await settle();
+		await segmenter.segment(frame);
+
+		expect(asked.times).toBe(0);
+		expect(givenUp).toBe(0);
+		expect(segmenter.name).toBe('new');
+
+		preferred.state.fail = true;
+		await expect(segmenter.segment(frame)).rejects.toThrow('new fails');
+		await settle();
+		await segmenter.segment(frame);
+
+		expect(givenUp).toBe(1);
+		expect(segmenter.name).toBe('old');
 	});
 
 	it('does not count the first frames, while the browser still compiles', async () => {
@@ -555,7 +582,67 @@ describe('reasonForFallbackOnly', () => {
 		expect(reasonForFallbackOnly({ ...laptop, width: 360, height: 640 })).toBe('upright picture');
 	});
 
+	it('follows a model that is asked for by name', () => {
+		const phone = { ...laptop, platform: 'mobile', touchLinux: true, width: 360, height: 640, givenUp: true };
+
+		expect(reasonForFallbackOnly({ ...phone, choice: 'pphumanseg' })).toBeUndefined();
+		expect(reasonForFallbackOnly({ ...laptop, choice: 'selfie' })).toBe('chosen in the settings');
+		expect(reasonForFallbackOnly({ ...phone, choice: 'auto' })).toBe('the newer model was given up in this page');
+		expect(reasonForFallbackOnly({ ...laptop, choice: 'auto' })).toBeUndefined();
+	});
+
 	it('does not try again in a page where the newer model was given up', () => {
 		expect(reasonForFallbackOnly({ ...laptop, givenUp: true })).toBe('the newer model was given up in this page');
+	});
+});
+
+describe('withStatus', () => {
+	const watch = (segmenter: PersonSegmenter, clock: { ms: number }) => {
+		const seen: SegmenterStatus[] = [];
+
+		return { seen, watched: withStatus(segmenter, (status) => seen.push(status), () => clock.ms) };
+	};
+
+	it('names the model at its first answer and gives its average time after every stretch', async () => {
+		const clock = { ms: 0 };
+		const { segmenter } = fake('old', 4, clock);
+		const { seen, watched } = watch(segmenter, clock);
+
+		await watched.segment(frame);
+		expect(seen).toEqual([ { name: 'old' } ]);
+
+		for (let i = 0; i < STATUS_FRAMES * 2; i++) await watched.segment(frame);
+		expect(seen).toEqual([ { name: 'old' }, { name: 'old', ms: 4 }, { name: 'old', ms: 4 } ]);
+	});
+
+	it('says so at once when an adaptive segmenter changes its model', async () => {
+		const { preferred, createFallback, now, clock } = setup(SLOW_MODEL_MS + 1);
+		const adaptive = createAdaptiveSegmenter({ first: preferred.segmenter, firstIsPreferred: true, createFallback, now });
+		const { seen, watched } = watch(adaptive, clock);
+
+		for (let i = 0; i < WINDOW; i++) await watched.segment(frame);
+		await settle();
+		await watched.segment(frame);
+
+		expect(seen[0]).toEqual({ name: 'new' });
+		expect(seen[1]).toEqual({ name: 'new', ms: SLOW_MODEL_MS + 1 });
+		expect(seen[seen.length - 1]).toEqual({ name: 'old' });
+		expect(watched.name).toBe('old');
+	});
+
+	it('passes size, mask and dispose on, and says nothing after dispose', async () => {
+		const clock = { ms: 0 };
+		const { segmenter, state } = fake('old', 4, clock);
+		const { seen, watched } = watch(segmenter, clock);
+
+		expect([ watched.width, watched.height ]).toEqual([ 2, 1 ]);
+		expect(await watched.segment(frame)).toBeInstanceOf(Float32Array);
+
+		const pending = watched.segment(frame);
+
+		watched.dispose();
+		expect(state.disposed).toBe(true);
+		await pending.catch(() => {});
+		expect(seen).toEqual([ { name: 'old' } ]);
 	});
 });

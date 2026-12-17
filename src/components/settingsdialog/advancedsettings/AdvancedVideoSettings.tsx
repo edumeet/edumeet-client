@@ -12,6 +12,7 @@ import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import {
 	FrameRateSelector,
 	MimeTypeSelector,
+	PersonModelSelector,
 	ResolutionSelector
 } from '../SettingsSelectors';
 import { Resolution } from '../../../utils/types';
@@ -57,6 +58,7 @@ const AdvancedVideoSettings = (): React.JSX.Element => {
 					<ResolutionSelector resolutions={ resolutions } />
 					<FrameRateSelector device='webcam' frameRates={ frameRates } />
 					<FrameRateSelector device='screen' frameRates={ frameRates } />
+					<PersonModelSelector />
 					{ supportedRecordingMimeTypes().length > 0 && <MimeTypeSelector /> }
 				</List>
 			</Collapse>

@@ -1,4 +1,5 @@
 import { Logger } from '../Logger';
+import type { PersonModelChoice } from '../types';
 
 const logger = new Logger('personSegmenter');
 
@@ -50,6 +51,8 @@ export interface AdaptiveSegmenterOptions {
 	createFallback: () => Promise<PersonSegmenter>;
 	// Told when the preferred model is given up, too slow or failing: the next track need not try it again.
 	onGiveUp?: () => void;
+	// True: the preferred model stays however slow it is (it was asked for by name). A failing one is still given up.
+	keepWhenSlow?: boolean;
 	now?: () => number;
 }
 
@@ -85,6 +88,7 @@ export const createAdaptiveSegmenter = ({
 	later,
 	createFallback,
 	onGiveUp,
+	keepWhenSlow = false,
 	now = () => performance.now(),
 }: AdaptiveSegmenterOptions): PersonSegmenter => {
 	let current = first;
@@ -158,7 +162,7 @@ export const createAdaptiveSegmenter = ({
 				if (!reported || slow) logger.debug('%s takes %s ms per frame', current.name, averageMs.toFixed(1));
 				reported = true;
 				slowStretches = slow ? slowStretches + 1 : 0;
-				if (slowStretches === SLOW_MODEL_STRETCHES) giveUpPreferred(false);
+				if (slowStretches === SLOW_MODEL_STRETCHES && !keepWhenSlow) giveUpPreferred(false);
 				frames = SLOW_MODEL_WARMUP_FRAMES;
 				totalMs = 0;
 			}
@@ -194,6 +198,8 @@ export interface PersonSegmenterOptions {
 	// Told when the preferred model was not there in time, with its arrival: until then the next track should not
 	// wait for it again.
 	onLate?: LateHandler;
+	// See AdaptiveSegmenterOptions.
+	keepWhenSlow?: boolean;
 	wait?: typeof sleep;
 }
 
@@ -214,6 +220,7 @@ export const createPersonSegmenter = async ({
 	onGiveUp,
 	waitForPreferred = true,
 	onLate,
+	keepWhenSlow,
 	wait = sleep,
 }: PersonSegmenterOptions): Promise<PersonSegmenter> => {
 	let loading: Promise<PersonSegmenter> | undefined;
@@ -229,7 +236,7 @@ export const createPersonSegmenter = async ({
 
 				const first = await Promise.race([ loading, late ]);
 
-				if (first !== 'late') return createAdaptiveSegmenter({ first, firstIsPreferred: true, createFallback, onGiveUp });
+				if (first !== 'late') return createAdaptiveSegmenter({ first, firstIsPreferred: true, createFallback, onGiveUp, keepWhenSlow });
 			}
 
 			wasLate = atHand === 'late' || Boolean(loading);
@@ -256,7 +263,7 @@ export const createPersonSegmenter = async ({
 
 	if (wasLate) onLate?.(later);
 
-	return createAdaptiveSegmenter({ first, firstIsPreferred: false, later, createFallback, onGiveUp });
+	return createAdaptiveSegmenter({ first, firstIsPreferred: false, later, createFallback, onGiveUp, keepWhenSlow });
 };
 
 /**
@@ -269,7 +276,9 @@ export const createPersonSegmenter = async ({
  * - An upright picture: the picture is squeezed into the model's wide input, and the preferred model then loses
  *   shoulders or the whole body. The fallback copes with it.
  */
-export const reasonForFallbackOnly = ({ givenUp, platform, touchLinux, width, height }: {
+export const reasonForFallbackOnly = ({ choice = 'auto', givenUp, platform, touchLinux, width, height }: {
+	// Of the settings. A model that is asked for by name is not second-guessed.
+	choice?: PersonModelChoice;
 	givenUp: boolean;
 	// Of deviceInfo(): mobile, tablet, desktop.
 	platform: string;
@@ -279,10 +288,71 @@ export const reasonForFallbackOnly = ({ givenUp, platform, touchLinux, width, he
 	width?: number;
 	height?: number;
 }): string | undefined => {
+	if (choice === 'selfie') return 'chosen in the settings';
+	if (choice === 'pphumanseg') return undefined;
 	if (givenUp) return 'the newer model was given up in this page';
 	if (platform === 'mobile' || platform === 'tablet') return 'phone or tablet';
 	if (touchLinux) return 'Linux with a touch screen';
 	if (width && height && height > width) return 'upright picture';
 
 	return undefined;
+};
+
+// Which model a track runs and what it costs, for showing it to the person who compares the models.
+export interface SegmenterStatus {
+	name: string;
+	// Average time of one call. Missing right after a model has taken over.
+	ms?: number;
+}
+
+// eslint-disable-next-line no-unused-vars
+type StatusHandler = (status: SegmenterStatus) => void;
+
+export const STATUS_FRAMES = 30;
+
+/**
+ * Passes every call on to the segmenter and tells onStatus which model answered: at once when it is another one than
+ * before (an adaptive segmenter changes its model while it runs), and after every STATUS_FRAMES calls with the
+ * average time. Says nothing after dispose().
+ */
+export const withStatus = (segmenter: PersonSegmenter, onStatus: StatusHandler, now: () => number = () => performance.now()): PersonSegmenter => {
+	let name: string | undefined;
+	let frames = 0;
+	let totalMs = 0;
+	let disposed = false;
+
+	return {
+		get name() { return segmenter.name; },
+		width: segmenter.width,
+		height: segmenter.height,
+		async segment(rgba) {
+			const start = now();
+			const mask = await segmenter.segment(rgba);
+			const ms = now() - start;
+
+			if (disposed) return mask;
+
+			if (segmenter.name !== name) {
+				// The first call of a model is not typical, so it is not counted.
+				name = segmenter.name;
+				frames = 0;
+				totalMs = 0;
+				onStatus({ name });
+			} else {
+				frames++;
+				totalMs += ms;
+				if (frames === STATUS_FRAMES) {
+					onStatus({ name, ms: totalMs / frames });
+					frames = 0;
+					totalMs = 0;
+				}
+			}
+
+			return mask;
+		},
+		dispose() {
+			disposed = true;
+			segmenter.dispose();
+		},
+	};
 };

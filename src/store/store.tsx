@@ -108,7 +108,7 @@ export const mediaService = new MediaService({ signalingService }, monitor);
 mediaService.e2eeService = e2eeService;
 export const fileService = new FileService();
 export const clientImageService = new ClientImageService();
-const effectsService = new EffectsService();
+export const effectsService = new EffectsService();
 
 /**
  * The entire App is wrapped in this context, so that all
@@ -118,8 +118,9 @@ const effectsService = new EffectsService();
  */
 export const ServiceContext = createContext<{
 	mediaService: MediaService,
-	fileService: FileService
-}>({ mediaService, fileService });
+	fileService: FileService,
+	effectsService: EffectsService
+}>({ mediaService, fileService, effectsService });
 
 const middlewareOptions = {
 	config: edumeetConfig,

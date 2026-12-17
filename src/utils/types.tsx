@@ -357,6 +357,10 @@ export const BackgroundType = {
 
 export type BackgroundType = typeof BackgroundType[keyof typeof BackgroundType];
 
+// Which person model the background effect uses. Automatic follows the rules in EffectsService.createSegmenter.
+// The other two are for comparing the models by hand.
+export type PersonModelChoice = 'auto' | 'selfie' | 'pphumanseg';
+
 export type BackgroundConfig = {
 	type: BackgroundType;
 	url?: string;

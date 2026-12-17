@@ -1,11 +1,17 @@
 import EventEmitter from 'events';
 import type { EffectTrack } from '../utils/effectbackground/EffectTrack';
-import { createPersonSegmenter, PersonSegmenter, reasonForFallbackOnly } from '../utils/effectbackground/personSegmenter';
+import { createPersonSegmenter, PersonSegmenter, reasonForFallbackOnly, SegmenterStatus, withStatus } from '../utils/effectbackground/personSegmenter';
 import { deviceInfo, isTouchDeviceWithLinuxUserAgent } from '../utils/deviceInfo';
 import { Logger } from '../utils/Logger';
-import { BackgroundConfig } from '../utils/types';
+import { BackgroundConfig, PersonModelChoice } from '../utils/types';
 
 const logger = new Logger('EffectsService');
+
+// What the settings show about the person model: the model that answered last, and why it is the selfie segmenter
+// when the newer one was not tried or was given up.
+export interface PersonModelStatus extends SegmenterStatus {
+	reason?: string;
+}
 
 let AppliedEffectTrack: typeof EffectTrack;
 
@@ -20,15 +26,19 @@ export class EffectsService extends EventEmitter {
 	// The newer person model was not there in time and has not arrived yet: tracks do not wait for it again.
 	private preferredModelLate = false;
 
+	// Of the track that reported last, undefined while no effect runs. 'personModelStatus' is emitted when it changes.
+	public personModelStatus: PersonModelStatus | undefined;
+
 	public async applyEffect(
 		track: MediaStreamTrack,
 		backgroundConfig: BackgroundConfig,
+		personModel: PersonModelChoice = 'auto',
 	): Promise<MediaStreamTrack> {
 		logger.debug('applyEffect() [track.id %s, kind: %s]', track.id, track.kind);
 		if (track.kind !== 'video')
 			throw new Error('Audio effects are not yet implemented.');
 
-		const segmenter = await this.createSegmenter(track);
+		const segmenter = await this.createSegmenter(track, personModel);
 
 		let effectTrack: EffectTrack;
 
@@ -56,6 +66,7 @@ export class EffectsService extends EventEmitter {
 		if (track) {
 			track.stop();
 			this.effectTracks.delete(trackId);
+			if (this.effectTracks.size === 0) this.setPersonModelStatus(undefined);
 		}
 	}
 
@@ -73,7 +84,12 @@ export class EffectsService extends EventEmitter {
 	 * loaded again: every camera track (the preview, the one that is sent, a changed camera) would otherwise pay for
 	 * the measuring with seconds of slow frames.
 	 */
-	private async createSegmenter(track: MediaStreamTrack): Promise<PersonSegmenter> {
+	private setPersonModelStatus(status: PersonModelStatus | undefined): void {
+		this.personModelStatus = status;
+		this.emit('personModelStatus', status);
+	}
+
+	private async createSegmenter(track: MediaStreamTrack, choice: PersonModelChoice): Promise<PersonSegmenter> {
 		const createFallback = async () => {
 			const { createTFLiteSegmenter } = await import('../utils/effectbackground/tfliteSegmenter');
 
@@ -82,6 +98,7 @@ export class EffectsService extends EventEmitter {
 		const { width, height } = track.getSettings();
 		// Decided before anything of LiteRT.js is loaded.
 		let reason = reasonForFallbackOnly({
+			choice,
 			givenUp: this.preferredModelGivenUp,
 			platform: deviceInfo().platform,
 			touchLinux: isTouchDeviceWithLinuxUserAgent(),
@@ -99,7 +116,11 @@ export class EffectsService extends EventEmitter {
 						isPreferredAtHand: isLiteRtSegmenterAtHand,
 						createPreferred: createLiteRtSegmenter,
 						createFallback,
-						onGiveUp: () => { this.preferredModelGivenUp = true; },
+						onGiveUp: () => {
+							this.preferredModelGivenUp = true;
+							reason = 'too slow or failing on this device';
+						},
+						keepWhenSlow: choice === 'pphumanseg',
 						waitForPreferred: !this.preferredModelLate,
 						onLate: (arrival) => {
 							this.preferredModelLate = true;
@@ -112,6 +133,7 @@ export class EffectsService extends EventEmitter {
 			}
 		} catch (error) {
 			logger.warn('createSegmenter() using the selfie segmenter [error: %o]', error);
+			reason = 'the newer model could not be loaded';
 		}
 
 		if (reason) logger.debug('createSegmenter() %s: the selfie segmenter', reason);
@@ -119,6 +141,7 @@ export class EffectsService extends EventEmitter {
 
 		logger.debug('createSegmenter() [segmenter: %s]', segmenter.name);
 
-		return segmenter;
+		// A reason is only ever set when the selfie segmenter runs or is about to take over.
+		return withStatus(segmenter, (status) => this.setPersonModelStatus({ ...status, reason }));
 	}
 }

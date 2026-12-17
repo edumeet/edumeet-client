@@ -9,19 +9,28 @@ import {
 	Stack,
 	Typography
 } from '@mui/material';
-import { useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
 	updateVideoSettings,
 	updateAudioSettings,
 	updateScreenshareSettings,
 } from '../../store/actions/mediaActions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { Resolution } from '../../utils/types';
+import { ServiceContext } from '../../store/store';
+import type { PersonModelStatus } from '../../services/effectsService';
+import { PersonModelChoice, Resolution } from '../../utils/types';
 import {
 	selectAudioChannelCountLabel,
 	selectAudioSampleRateLabel,
 	selectAudioSampleSizeLabel,
 	manualRecordingMimeTypeLabel,
+	personModelAutoLabel,
+	personModelLabel,
+	personModelNewLabel,
+	personModelNotRunningLabel,
+	personModelRunningLabel,
+	personModelSelfieLabel,
+	personModelTimeLabel,
 	recordingBrowserDefaultLabel,
 	selectOpusPtimeLabel,
 	selectRecordingsPreferredMimeTypeLabel,
@@ -69,6 +78,69 @@ export const ResolutionSelector = ({
 			</Select>
 			<FormHelperText>
 				{ selectResolutionLabel() }
+			</FormHelperText>
+		</FormControl>
+	);
+};
+
+const personModels: Array<{ value: PersonModelChoice, label: () => string }> = [
+	{ value: 'auto', label: personModelAutoLabel },
+	{ value: 'selfie', label: personModelSelfieLabel },
+	{ value: 'pphumanseg', label: personModelNewLabel }
+];
+
+/**
+ * For comparing the two person models of the background effect by hand: which one to use, and below it which one
+ * is running at this moment and what a frame costs. Automatic is what everybody gets without this selector.
+ */
+export const PersonModelSelector = (): React.JSX.Element => {
+	const dispatch = useAppDispatch();
+	const { effectsService } = useContext(ServiceContext);
+	const personModel = useAppSelector((state) => state.settings.personModel) ?? 'auto';
+	const [ status, setStatus ] = useState<PersonModelStatus | undefined>(effectsService.personModelStatus);
+
+	useEffect(() => {
+		setStatus(effectsService.personModelStatus);
+		effectsService.on('personModelStatus', setStatus);
+
+		return () => {
+			effectsService.off('personModelStatus', setStatus);
+		};
+	}, [ effectsService ]);
+
+	const handleChange = (event: SelectChangeEvent<string>): void => {
+		dispatch(updateVideoSettings({ personModel: event.target.value as PersonModelChoice }));
+	};
+
+	let running = personModelNotRunningLabel();
+
+	if (status) {
+		running = personModelRunningLabel(status.name);
+		if (status.ms !== undefined) running += `, ${personModelTimeLabel(status.ms.toFixed(1))}`;
+		// The reason is debug text and stays English.
+		if (status.reason) running += ` (${status.reason})`;
+	}
+
+	return (
+		<FormControl fullWidth>
+			<Select
+				value={ personModel }
+				onChange={ handleChange }
+				displayEmpty
+				autoWidth
+				inputProps={{ 'aria-label': personModelLabel() }}
+			>
+				{ personModels.map(({ value, label }) => (
+					<MenuItem key={value} value={value} >
+						{ label() }
+					</MenuItem>
+				)) }
+			</Select>
+			<FormHelperText>
+				{ personModelLabel() }
+			</FormHelperText>
+			<FormHelperText data-testid='person-model-status' aria-live='polite'>
+				{ running }
 			</FormHelperText>
 		</FormControl>
 	);
