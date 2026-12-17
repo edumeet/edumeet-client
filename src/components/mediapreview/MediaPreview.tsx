@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTheme } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { previewMirroredSelector } from '../../store/selectors';
 import MicPreviewButton from '../controlbuttons/MicPreviewButton';
 import WebcamPreviewButton from '../controlbuttons/WebcamPreviewButton';
 import MediaControls from '../mediacontrols/MediaControls';
@@ -36,9 +37,7 @@ const MediaPreview = ({
 	// We do not send it so the state is different on join dialog.
 	const micEnabled = useAppSelector((state) => state.me.previewMicTrackId);
 
-	const {
-		mirroredSelfView
-	} = useAppSelector((state) => state.settings);
+	const mirroredSelfView = useAppSelector(previewMirroredSelector);
 
 	useEffect(() => {
 		if (startAudio) dispatch(updatePreviewMic({ newDeviceId: audioDevice, updateSelection }));

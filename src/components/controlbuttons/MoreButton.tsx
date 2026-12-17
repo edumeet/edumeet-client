@@ -2,6 +2,7 @@ import MoreIcon from '@mui/icons-material/MoreVert';
 import ControlButton, { ControlButtonProps } from './ControlButton';
 import PulsingBadge from '../pulsingbadge/PulsingBadge';
 import { useAppSelector } from '../../store/hooks';
+import { moreActionsLabel } from '../translated/translatedComponents';
 
 const MoreButton = ({
 	size,
@@ -12,6 +13,7 @@ const MoreButton = ({
 	return (
 		<ControlButton
 			aria-haspopup
+			toolTip={moreActionsLabel()}
 			size={size}
 			{ ...props }
 		>

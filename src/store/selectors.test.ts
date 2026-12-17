@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../utils/edumeetConfig', () => ({ default: { theme: {}, p2penabled: true } }));
 
-import { activeSpeakerIdSelector, botsSelector, hiddenActiveSpeakerSelector, DeviceType, makeDeviceTypeSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
+import { activeSpeakerIdSelector, botsSelector, hiddenActiveSpeakerSelector, DeviceType, makeDeviceTypeSelector, p2pModeSelector, parentParticipantListSelector, peersArraySelector, previewMirroredSelector, selfViewMirroredSelector, spotlightAudioOnlyPeersSelector, spotlightPeersSelector, videoBoxesSelector } from './selectors';
 import { RootState } from './store';
 import { StateConsumer } from './slices/consumersSlice';
 import { Peer } from './slices/peersSlice';
@@ -292,6 +292,51 @@ describe('device types', () => {
 		for (const candidate of [ 'phone', 'tablet', 'computer' ] as const) {
 			expect(only(candidate)(on(platform))).toBe(candidate === type);
 		}
+	});
+});
+
+describe('selfViewMirroredSelector', () => {
+	const cameras = [
+		{ deviceId: 'front', label: 'camera 1, facing front', kind: 'videoinput' },
+		{ deviceId: 'back', label: 'camera 0, facing back', kind: 'videoinput' },
+		{ deviceId: 'usb', label: 'HD Pro Webcam C920', kind: 'videoinput' },
+		{ deviceId: 'mic', label: 'Back microphone', kind: 'audioinput' },
+	];
+	const stateWith = (mirroredSelfView: boolean, selectedVideoDevice?: string, devices = cameras, platform = 'mobile', previewWebcamDeviceId?: string): RootState =>
+		({ settings: { mirroredSelfView, selectedVideoDevice }, me: { devices, browser: { platform }, previewWebcamDeviceId } }) as unknown as RootState;
+
+	it('mirrors cameras that face the user and cameras without facing', () => {
+		expect(selfViewMirroredSelector(stateWith(true, 'front'))).toBe(true);
+		expect(selfViewMirroredSelector(stateWith(true, 'usb'))).toBe(true);
+	});
+
+	it('does not mirror the back camera of a phone or tablet', () => {
+		expect(selfViewMirroredSelector(stateWith(true, 'back'))).toBe(false);
+		expect(selfViewMirroredSelector(stateWith(true, 'back', cameras, 'tablet'))).toBe(false);
+		expect(selfViewMirroredSelector(stateWith(true, undefined, [ cameras[1], cameras[0] ]))).toBe(false);
+	});
+
+	it('leaves computers as they were: every camera follows the setting', () => {
+		expect(selfViewMirroredSelector(stateWith(true, 'back', cameras, 'desktop'))).toBe(true);
+		expect(selfViewMirroredSelector(stateWith(false, 'front', cameras, 'desktop'))).toBe(false);
+	});
+
+	it('looks at cameras only', () => {
+		expect(selfViewMirroredSelector(stateWith(true, 'mic'))).toBe(true);
+	});
+
+	it('mirrors the preview by the camera it shows, before the choice is applied', () => {
+		expect(previewMirroredSelector(stateWith(true, 'back', cameras, 'mobile', 'front'))).toBe(true);
+		expect(previewMirroredSelector(stateWith(true, 'front', cameras, 'mobile', 'back'))).toBe(false);
+		expect(previewMirroredSelector(stateWith(true, 'back'))).toBe(false);
+		expect(selfViewMirroredSelector(stateWith(true, 'front', cameras, 'mobile', 'back'))).toBe(true);
+	});
+
+	it('takes the first camera when none is chosen, and follows the setting', () => {
+		expect(selfViewMirroredSelector(stateWith(true, undefined))).toBe(true);
+		expect(selfViewMirroredSelector(stateWith(true, 'gone'))).toBe(true);
+		expect(selfViewMirroredSelector(stateWith(false, 'front'))).toBe(false);
+		expect(selfViewMirroredSelector(stateWith(true, undefined, []))).toBe(true);
 	});
 });
 

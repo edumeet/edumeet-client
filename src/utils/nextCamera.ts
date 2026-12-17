@@ -1,4 +1,4 @@
-const cameraFacing = (label: string): 'front' | 'back' | undefined => {
+export const cameraFacing = (label: string): 'front' | 'back' | undefined => {
 	if (/front|user|selfie/i.test(label)) return 'front';
 	if (/back|rear|environment/i.test(label)) return 'back';
 };

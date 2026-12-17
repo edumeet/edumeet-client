@@ -11,6 +11,7 @@ import { MeState } from './slices/meSlice';
 import edumeetConfig from './../utils/edumeetConfig';
 import { DrawingState } from './slices/drawingSlice';
 import { DirectMessageThread } from './slices/directMessagesSlice';
+import { cameraFacing } from '../utils/nextCamera';
 
 // eslint-disable-next-line no-unused-vars
 type Selector<S> = (state: RootState) => S;
@@ -70,6 +71,37 @@ export const isSinkIdSupported = (): boolean => {
 };
 
 export const canSelectAudioOutput: Selector<boolean> = () => isSinkIdSupported();
+
+const backCameraUnmirroredSelect = makeDeviceTypeSelector({ phone: true, tablet: true, computer: false });
+
+// The self view is a mirror for cameras that face the user; the back camera of a phone or tablet shows the room, so
+// it is not mirrored.
+const mirroredFor = (mirrored: boolean, backCameraUnmirrored: boolean, devices: MeState['devices'], deviceId?: string): boolean => {
+	if (!mirrored) return false;
+	if (!backCameraUnmirrored) return true;
+
+	const cameras = devices.filter((device) => device.kind === 'videoinput');
+	const camera = cameras.find((device) => device.deviceId === deviceId) ?? cameras[0];
+
+	return cameraFacing(camera?.label ?? '') !== 'back';
+};
+
+export const selfViewMirroredSelector: Selector<boolean> = createSelector(
+	(state: RootState) => state.settings.mirroredSelfView,
+	backCameraUnmirroredSelect,
+	(state: RootState) => state.me.devices,
+	(state: RootState) => state.settings.selectedVideoDevice,
+	mirroredFor
+);
+
+// The settings dialog previews a camera before it is applied, so the preview follows the camera it shows.
+export const previewMirroredSelector: Selector<boolean> = createSelector(
+	(state: RootState) => state.settings.mirroredSelfView,
+	backCameraUnmirroredSelect,
+	(state: RootState) => state.me.devices,
+	(state: RootState) => state.me.previewWebcamDeviceId ?? state.settings.selectedVideoDevice,
+	mirroredFor
+);
 
 // Whether this browser can do E2EE (WebRTC Encoded Transform). Used to gate the feature and to refuse
 // admission to a room that mandates E2EE. Chrome, Edge and Firefox all encrypt and interoperate
