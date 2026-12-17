@@ -533,7 +533,7 @@ describe('createPersonSegmenter', () => {
 });
 
 describe('reasonForFallbackOnly', () => {
-	const laptop = { givenUp: false, platform: 'desktop', width: 1280, height: 720 };
+	const laptop = { givenUp: false, platform: 'desktop', touchLinux: false, width: 1280, height: 720 };
 
 	it('lets a laptop with a wide picture try the newer model', () => {
 		expect(reasonForFallbackOnly(laptop)).toBeUndefined();
@@ -545,6 +545,10 @@ describe('reasonForFallbackOnly', () => {
 	it('keeps phones and tablets on the fallback', () => {
 		expect(reasonForFallbackOnly({ ...laptop, platform: 'mobile' })).toBe('phone or tablet');
 		expect(reasonForFallbackOnly({ ...laptop, platform: 'tablet' })).toBe('phone or tablet');
+	});
+
+	it('keeps a tablet that looks like a Linux desktop on the fallback', () => {
+		expect(reasonForFallbackOnly({ ...laptop, touchLinux: true })).toBe('Linux with a touch screen');
 	});
 
 	it('keeps an upright picture on the fallback', () => {

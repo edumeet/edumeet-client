@@ -1,7 +1,7 @@
 import EventEmitter from 'events';
 import type { EffectTrack } from '../utils/effectbackground/EffectTrack';
 import { createPersonSegmenter, PersonSegmenter, reasonForFallbackOnly } from '../utils/effectbackground/personSegmenter';
-import { deviceInfo } from '../utils/deviceInfo';
+import { deviceInfo, isTouchDeviceWithLinuxUserAgent } from '../utils/deviceInfo';
 import { Logger } from '../utils/Logger';
 import { BackgroundConfig } from '../utils/types';
 
@@ -81,7 +81,13 @@ export class EffectsService extends EventEmitter {
 		};
 		const { width, height } = track.getSettings();
 		// Decided before anything of LiteRT.js is loaded.
-		let reason = reasonForFallbackOnly({ givenUp: this.preferredModelGivenUp, platform: deviceInfo().platform, width, height });
+		let reason = reasonForFallbackOnly({
+			givenUp: this.preferredModelGivenUp,
+			platform: deviceInfo().platform,
+			touchLinux: isTouchDeviceWithLinuxUserAgent(),
+			width,
+			height
+		});
 		let segmenter: PersonSegmenter | undefined;
 
 		try {

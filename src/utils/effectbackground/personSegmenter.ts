@@ -262,22 +262,26 @@ export const createPersonSegmenter = async ({
 /**
  * Why a camera track gets the fallback without the preferred model being tried, or undefined when it is tried.
  *
- * - Phones and tablets: measured on a 2020 flagship phone, the preferred model took a quarter more of the processor
- *   and the frame rate fell from 28 to 24; slower phones would do worse. The runtime is also larger than what the
- *   cache of an Android WebView keeps.
+ * - Phones and tablets: measured on a 2020 flagship phone, the preferred model took 19% more of the processor in
+ *   total (41% more for the effect itself) and the frame rate fell from 28 to 24; slower phones would do worse.
+ * - Linux with a touch screen: Chrome on a large Android tablet asks for the desktop site and then looks like a
+ *   Linux desktop. A Linux laptop with a touch screen cannot be told apart from it and keeps the fallback too.
  * - An upright picture: the picture is squeezed into the model's wide input, and the preferred model then loses
  *   shoulders or the whole body. The fallback copes with it.
  */
-export const reasonForFallbackOnly = ({ givenUp, platform, width, height }: {
+export const reasonForFallbackOnly = ({ givenUp, platform, touchLinux, width, height }: {
 	givenUp: boolean;
 	// Of deviceInfo(): mobile, tablet, desktop.
 	platform: string;
+	// Of isTouchDeviceWithLinuxUserAgent().
+	touchLinux: boolean;
 	// Of the camera track.
 	width?: number;
 	height?: number;
 }): string | undefined => {
 	if (givenUp) return 'the newer model was given up in this page';
 	if (platform === 'mobile' || platform === 'tablet') return 'phone or tablet';
+	if (touchLinux) return 'Linux with a touch screen';
 	if (width && height && height > width) return 'upright picture';
 
 	return undefined;

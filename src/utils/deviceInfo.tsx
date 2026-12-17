@@ -26,6 +26,10 @@ export const supportedBrowsers = {
 // Safari on an iPad sends a Mac user agent; a Mac has no touch screen.
 export const isIpadWithMacUserAgent = (): boolean => browserInfo.getOSName(true) === 'macos' && navigator.maxTouchPoints > 1;
 
+// Chrome on an Android tablet with a large screen asks for the desktop site and sends the user agent of a Linux
+// desktop. A Linux laptop with a touch screen answers true here as well. Not part of deviceInfo().platform.
+export const isTouchDeviceWithLinuxUserAgent = (): boolean => browserInfo.getOSName(true) === 'linux' && navigator.maxTouchPoints > 1;
+
 export const deviceInfo = (): DeviceInfo => {
 	let flag;
 
