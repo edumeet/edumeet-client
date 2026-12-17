@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { styled } from '@mui/material/styles';
 import { Typography } from '@mui/material';
 import { useAppSelector } from '../../store/hooks';
-import { activeSpeakerIdSelector, spotlightWebcamConsumerSelector } from '../../store/selectors';
+import { activeSpeakerIdSelector, selfViewMirroredSelector, spotlightWebcamConsumerSelector } from '../../store/selectors';
 import edumeetConfig from '../../utils/edumeetConfig';
 import VideoView from '../videoview/VideoView';
 
@@ -22,7 +22,7 @@ const PipView = (): React.JSX.Element => {
 	const webcams = useAppSelector(spotlightWebcamConsumerSelector);
 	const activeSpeakerId = useAppSelector(activeSpeakerIdSelector);
 	const webcamEnabled = useAppSelector((state) => state.me.webcamEnabled);
-	const mirrored = useAppSelector((state) => state.settings.mirroredSelfView);
+	const mirrored = useAppSelector(selfViewMirroredSelector);
 	const myId = useAppSelector((state) => state.me.id);
 	const lastSpeakerId = useRef<string | undefined>(undefined);
 

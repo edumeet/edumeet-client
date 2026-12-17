@@ -19,6 +19,7 @@ export interface MeState {
 	sessionId: string;
 	browser: Omit<DeviceInfo, 'bowser'>;
 	previewWebcamTrackId?: string;
+	previewWebcamDeviceId?: string;
 	previewMicTrackId?: string;
 	picture?: string;
 	canSendMic: boolean;
@@ -128,6 +129,9 @@ const meSlice = createSlice({
 		}),
 		setPreviewWebcamTrackId: ((state, action: PayloadAction<string | undefined>) => {
 			state.previewWebcamTrackId = action.payload;
+		}),
+		setPreviewWebcamDeviceId: ((state, action: PayloadAction<string | undefined>) => {
+			state.previewWebcamDeviceId = action.payload;
 		}),
 		setPreviewMicTrackId: ((state, action: PayloadAction<string | undefined>) => {
 			state.previewMicTrackId = action.payload;

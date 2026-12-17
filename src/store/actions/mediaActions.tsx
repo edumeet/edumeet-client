@@ -445,6 +445,7 @@ export const updatePreviewWebcam = ({
 		}
 
 		mediaService.previewWebcamTrack = track;
+		dispatch(meActions.setPreviewWebcamDeviceId(gotDeviceId));
 		dispatch(meActions.setPreviewWebcamTrackId(track.id));
 	} catch (error) {
 		if (track) {

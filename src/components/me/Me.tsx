@@ -1,7 +1,7 @@
 import React from 'react';
 import { useEffect } from 'react';
 import { useAppSelector, useIsActiveSpeaker, useAppDispatch } from '../../store/hooks';
-import { makeDeviceTypeSelector } from '../../store/selectors';
+import { makeDeviceTypeSelector, selfViewMirroredSelector } from '../../store/selectors';
 import { styled } from '@mui/material/styles';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ClapIcon from '@mui/icons-material/SignLanguage';
@@ -44,7 +44,7 @@ const reactionIcons: Record<Reaction, React.JSX.Element> = {
 
 const Me = ({ style }: MeProps): React.JSX.Element => {
 	const dispatch = useAppDispatch();
-	const mirroredSelfView = useAppSelector((state) => state.settings.mirroredSelfView);
+	const mirroredSelfView = useAppSelector(selfViewMirroredSelector);
 	const displayName = useAppSelector((state) => state.settings.displayName);
 	const hideSelfView = useAppSelector((state) => state.settings.hideSelfView);
 	const contain = useAppSelector((state) => state.settings.videoContainEnabled);

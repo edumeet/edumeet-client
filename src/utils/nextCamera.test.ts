@@ -32,6 +32,18 @@ describe('nextCamera', () => {
 		expect(nextCamera(cameras, 'unknown')?.deviceId).toBe('b');
 	});
 
+	it('never lands on a camera without facing while front and back alternate on a phone', () => {
+		const cameras = [
+			camera('1', 'camera 1, facing front'),
+			camera('0', 'camera 0, facing back'),
+			camera('usb', 'HD Pro Webcam C920')
+		];
+
+		expect(nextCamera(cameras, '1')?.deviceId).toBe('0');
+		expect(nextCamera(cameras, '0')?.deviceId).toBe('1');
+		expect(nextCamera(cameras, 'usb')?.deviceId).toBe('1');
+	});
+
 	it('needs two cameras', () => {
 		expect(nextCamera([ camera('a', 'Front') ], 'a')).toBeUndefined();
 		expect(nextCamera([], undefined)).toBeUndefined();
