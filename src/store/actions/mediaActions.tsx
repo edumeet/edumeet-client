@@ -29,6 +29,22 @@ const UNAVAILABLE_DEVICE_ERRORS = [ 'NotReadableError', 'TrackStartError', 'NotF
 const isUnavailableDevice = (error: unknown): boolean =>
 	UNAVAILABLE_DEVICE_ERRORS.includes(String((error as { name?: unknown } | null)?.name));
 
+const hasEnded = (track: MediaStreamTrack | null | undefined): boolean => track?.readyState === 'ended';
+
+const PAGE_SHOWN_GRACE_MS = 3000;
+
+let pageShownAt = 0;
+let watchingPageShown = false;
+
+const watchPageShown = (): void => {
+	if (watchingPageShown) return;
+
+	watchingPageShown = true;
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible') pageShownAt = Date.now();
+	});
+};
+
 function showMediaErrorToast(
 	// eslint-disable-next-line no-unused-vars
 	dispatch: (...args: unknown[]) => unknown,
@@ -415,6 +431,7 @@ export const updatePreviewWebcam = ({
 
 		if (!track) throw new Error('no webcam track');
 
+		const camera = track;
 		const { deviceId: gotDeviceId, width: gotWidth, height: gotHeight, frameRate: gotFrameRate, aspectRatio: gotAspectRatio, facingMode: gotFacingMode } = track.getSettings();
 
 		logger.debug('updatePreviewWebcam() getUserMedia actual track %o', { deviceId: gotDeviceId, width: gotWidth, height: gotHeight, frameRate: gotFrameRate, aspectRatio: gotAspectRatio, facingMode: gotFacingMode });
@@ -447,6 +464,7 @@ export const updatePreviewWebcam = ({
 		mediaService.previewWebcamTrack = track;
 		dispatch(meActions.setPreviewWebcamDeviceId(gotDeviceId));
 		dispatch(meActions.setPreviewWebcamTrackId(track.id));
+		dispatch(watchPreviewCamera(camera, track));
 	} catch (error) {
 		if (track) {
 			track.stop();
@@ -455,6 +473,8 @@ export const updatePreviewWebcam = ({
 
 		logger.error('updatePreviewWebcam() [error:%o]', error);
 		showMediaErrorToast(dispatch, error, 'camera');
+
+		if (request === mediaService.previewWebcamRequest && getState().room.state !== 'joined') dispatch(meActions.setVideoMuted(true));
 
 		deviceService.updateMediaDevices();
 	} finally {
@@ -493,6 +513,47 @@ export const stopPreviewWebcam = (): AppThunk<Promise<void>> => async (
 
 		dispatch(meActions.setVideoInProgress(false));
 	}
+};
+
+const watchPreviewCamera = (camera: MediaStreamTrack, preview: MediaStreamTrack): AppThunk<void> => (
+	dispatch,
+	getState,
+	{ mediaService }
+): void => {
+	watchPageShown();
+
+	const restart = (): void => {
+		if (mediaService.previewWebcamTrack !== preview) return;
+		if (getState().room.state === 'joined') {
+			dispatch(stopPreviewWebcam());
+
+			return;
+		}
+
+		logger.debug('watchPreviewCamera() the camera ended while the page was in the background, starting the preview again');
+		dispatch(updatePreviewWebcam({ newDeviceId: getState().me.previewWebcamDeviceId }));
+	};
+
+	camera.addEventListener('ended', () => {
+		if (mediaService.previewWebcamTrack !== preview) return;
+
+		if (document.visibilityState === 'hidden') {
+			const onShown = (): void => {
+				if (document.visibilityState !== 'visible') return;
+
+				document.removeEventListener('visibilitychange', onShown);
+				restart();
+			};
+
+			document.addEventListener('visibilitychange', onShown);
+		} else if (Date.now() - pageShownAt < PAGE_SHOWN_GRACE_MS) {
+			restart();
+		} else {
+			logger.debug('watchPreviewCamera() the camera ended, stopping the preview');
+			dispatch(stopPreviewWebcam());
+			if (getState().room.state !== 'joined') dispatch(meActions.setVideoMuted(true));
+		}
+	}, { once: true });
 };
 
 /**
@@ -577,6 +638,13 @@ export const updateMic = ({ newDeviceId, startMuted = false }: UpdateMicOptions 
 
 		if (start || replace) {
 			if (start) track = mediaService.previewMicTrack;
+
+			if (hasEnded(track)) {
+				logger.debug('updateMic() the preview microphone has ended, opening the microphone again');
+				mediaService.previewMicTrack = null;
+				dispatch(meActions.setPreviewMicTrackId());
+				track = null;
+			}
 
 			if (!track) {
 				const audioConstraints = {
@@ -861,6 +929,15 @@ export const updateWebcam = ({ newDeviceId }: UpdateDeviceOptions = {}): AppThun
 
 		if (start || replace) {
 			if (start) track = mediaService.previewWebcamTrack;
+
+			if (track && hasEnded(effectsService.effectTracks.get(track.id)?.inputTrack ?? track)) {
+				logger.debug('updateWebcam() the preview camera has ended, opening the camera again');
+				effectsService.stop(track.id);
+				track.stop();
+				mediaService.previewWebcamTrack = null;
+				dispatch(meActions.setPreviewWebcamTrackId());
+				track = null;
+			}
 
 			if (!track) {
 				const videoConstraints = {

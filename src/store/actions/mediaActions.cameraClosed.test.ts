@@ -9,13 +9,14 @@ import meSlice, { meActions } from '../slices/meSlice';
 import settingsSlice from '../slices/settingsSlice';
 import permissionsSlice, { permissionsActions } from '../slices/permissionsSlice';
 import notificationsSlice from '../slices/notificationsSlice';
+import roomSlice from '../slices/roomSlice';
 import { permissions } from '../../utils/roles';
 import { BackgroundType } from '../../utils/types';
 import { stopPreviewWebcam, updatePreviewWebcam, updateVideoSettings, updateWebcam } from './mediaActions';
 
-type FakeTrack = { id: string; stop: ReturnType<typeof vi.fn>; getSettings: () => { deviceId: string; width: number; height: number } };
+type FakeTrack = EventTarget & { id: string; stop: ReturnType<typeof vi.fn>; getSettings: () => { deviceId: string; width: number; height: number } };
 
-const fakeTrack = (id: string): FakeTrack => ({ id, stop: vi.fn(), getSettings: () => ({ deviceId: 'camera', width: 640, height: 360 }) });
+const fakeTrack = (id: string): FakeTrack => Object.assign(new EventTarget(), { id, stop: vi.fn(), getSettings: () => ({ deviceId: 'camera', width: 640, height: 360 }) });
 
 const streamOf = (track: FakeTrack) => ({ getVideoTracks: () => [ track ] });
 
@@ -40,7 +41,7 @@ const setup = ({ cameraOn = false, preview = false, blur = false } = {}) => {
 	const deviceService = { updateMediaDevices: vi.fn(async () => undefined), getDeviceId: () => 'camera' };
 	const effectsService = { effectTracks: new Map(), stop: vi.fn(), applyEffect: vi.fn() };
 	const store = configureStore({
-		reducer: { me: meSlice.reducer, settings: settingsSlice.reducer, permissions: permissionsSlice.reducer, notifications: notificationsSlice.reducer },
+		reducer: { me: meSlice.reducer, settings: settingsSlice.reducer, permissions: permissionsSlice.reducer, notifications: notificationsSlice.reducer, room: roomSlice.reducer },
 		middleware: (getDefaultMiddleware) => getDefaultMiddleware({
 			thunk: { extraArgument: { mediaService, deviceService, effectsService, config: {} } },
 			serializableCheck: false,
@@ -63,6 +64,7 @@ describe('the camera is closed when nothing uses it any more', () => {
 
 	beforeEach(() => {
 		vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+		vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }));
 	});
 	afterEach(() => {
 		vi.unstubAllGlobals();
