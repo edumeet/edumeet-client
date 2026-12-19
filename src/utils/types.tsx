@@ -1,6 +1,6 @@
 import { ThemeOptions } from '@mui/material';
 import { ClientMonitorConfig } from '@observertc/client-monitor-js';
-import { TFLite } from '../services/effectsService';
+import type { PersonSegmenter } from './effectbackground/personSegmenter';
 
 export const defaultEdumeetConfig: EdumeetConfig = {
 	showRoomNameInTitle: true,
@@ -345,7 +345,7 @@ export interface Dimensions {
 }
 
 export interface BackgroundEffectPipeline {
-	render: () => void;
+	render: () => void | Promise<void>;
 	cleanup: () => void;
 }
 
@@ -356,6 +356,10 @@ export const BackgroundType = {
 } as const;
 
 export type BackgroundType = typeof BackgroundType[keyof typeof BackgroundType];
+
+// Which person model the background effect uses. Automatic follows the rules in EffectsService.createSegmenter.
+// The other two are for comparing the models by hand.
+export type PersonModelChoice = 'auto' | 'selfie' | 'pphumanseg';
 
 export type BackgroundConfig = {
 	type: BackgroundType;
@@ -368,8 +372,7 @@ export interface BackgroundPipelineOptions {
 		dimensions: Dimensions
 	},
 	canvas: HTMLCanvasElement,
-	backend: TFLite,
-	segmentation: Dimensions,
+	segmenter: PersonSegmenter,
 	backgroundConfig?: BackgroundConfig,
 	backgroundImage?: HTMLImageElement
 }

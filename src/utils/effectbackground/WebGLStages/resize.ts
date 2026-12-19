@@ -1,4 +1,3 @@
-import { TFLite } from '../../../services/effectsService';
 import {
 	compileShader,
 	createMipmapSampler,
@@ -18,11 +17,8 @@ export function buildResizingStage(
 	source: {
     width: number,
     height: number
-  },
-	backend: TFLite
+  }
 ) {
-
-	const tfliteInputMemoryOffset = backend._getInputMemoryOffset() / 4;
 
 	const outputWidth = source.width;
 	const outputHeight = source.height;
@@ -61,7 +57,8 @@ export function buildResizingStage(
 	gl.useProgram(program);
 	gl.uniform1i(inputFrameLocation, 0);
 
-	async function render() {
+	// Draws the camera picture at the model's size and returns its pixels (RGBA).
+	async function render(): Promise<Uint8Array> {
 		gl.viewport(0, 0, outputWidth, outputHeight);
 		gl.useProgram(program);
 		gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer);
@@ -83,14 +80,7 @@ export function buildResizingStage(
 
 		await readPixelsPromise;
 
-		for (let i = 0; i < outputPixelCount; i++) {
-			const tfliteIndex = tfliteInputMemoryOffset + (i * 3);
-			const outputIndex = i * 4;
-
-			backend.HEAPF32[tfliteIndex] = outputPixels[outputIndex] / 255;
-			backend.HEAPF32[tfliteIndex + 1] = outputPixels[outputIndex + 1] / 255;
-			backend.HEAPF32[tfliteIndex + 2] = outputPixels[outputIndex + 2] / 255;
-		}
+		return outputPixels;
 	}
 
 	function cleanUp() {

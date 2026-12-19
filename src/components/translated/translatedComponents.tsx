@@ -1167,6 +1167,41 @@ export const advancedVideoSettingsLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Advanced video settings'
 });
 
+export const personModelLabel = (): string => intl.formatMessage({
+	id: 'settings.personModel',
+	defaultMessage: 'Person detection of the background effect (for testing)'
+});
+
+export const personModelAutoLabel = (): string => intl.formatMessage({
+	id: 'settings.personModelAuto',
+	defaultMessage: 'Automatic'
+});
+
+export const personModelSelfieLabel = (): string => intl.formatMessage({
+	id: 'settings.personModelSelfie',
+	defaultMessage: 'Old model (selfie segmenter)'
+});
+
+export const personModelNewLabel = (): string => intl.formatMessage({
+	id: 'settings.personModelNew',
+	defaultMessage: 'New model (PP-HumanSegV2-Lite)'
+});
+
+export const personModelRunningLabel = (name: string): string => intl.formatMessage({
+	id: 'settings.personModelRunning',
+	defaultMessage: 'Running now: {name}'
+}, { name });
+
+export const personModelTimeLabel = (ms: string): string => intl.formatMessage({
+	id: 'settings.personModelTime',
+	defaultMessage: '{ms} ms per frame'
+}, { ms });
+
+export const personModelNotRunningLabel = (): string => intl.formatMessage({
+	id: 'settings.personModelNotRunning',
+	defaultMessage: 'Not running: the background effect is off'
+});
+
 export const selectResolutionLabel = (): string => intl.formatMessage({
 	id: 'settings.resolution',
 	defaultMessage: 'Select your video resolution'

@@ -1,7 +1,7 @@
 import { createCanvasPipeline } from './CanvasPipeline';
 import { BackgroundConfig, BackgroundEffectPipeline, BackgroundPipelineOptions } from '../types';
 import { createWebGLPipeline } from './WebGLPipeline';
-import { TFLite, modelConfig } from '../../services/effectsService';
+import type { PersonSegmenter } from './personSegmenter';
 import { Logger } from '../Logger';
 
 const logger = new Logger('EffectTrack');
@@ -24,12 +24,12 @@ export class EffectBackgroundNotSupportedError extends Error {
 }
 
 export class EffectTrack {
-	#backend?: TFLite;
-	#model?: ArrayBuffer;
+	#segmenter: PersonSegmenter;
 	#stream?: MediaStream;
-	#segWidth = 0;
-	#segHeight = 0;
 	#worker: Worker;
+	#stopped = false;
+	// The frame being worked on, if any.
+	#rendering?: Promise<void>;
 	#pipeline?: BackgroundEffectPipeline;
 	#pipelineOptions?: BackgroundPipelineOptions;
 	#targetFps = 30;
@@ -43,40 +43,41 @@ export class EffectTrack {
 	#outputCanvas = document.createElement('canvas');
 
 	private constructor(
-		backend: TFLite,
-		model: ArrayBuffer,
+		segmenter: PersonSegmenter,
 		inputTrack: MediaStreamTrack,
 		useWebGL: boolean,
 		backgroundConfig: BackgroundConfig,
 	) {
 		logger.debug('constructor() [inputTrack.id %s, useWebGL: %s', inputTrack.id, useWebGL);
-		this.#backend = backend;
-		this.#model = model;
-		this.#backend.HEAPU8.set(new Uint8Array(this.#model), this.#backend._getModelBufferMemoryOffset());
-		this.#backend._loadModel(this.#model.byteLength);
+		this.#segmenter = segmenter;
 		this.#worker = this.#createWebWorker(backgroundConfig.type);
 		this.#useWebGL = useWebGL;
 		this.inputTrack = inputTrack;
 		this.outputTrack = this.#startEffect(inputTrack, backgroundConfig);
 	}
 
-	public static createTrack(backend: TFLite, model: ArrayBuffer, inputTrack: MediaStreamTrack, useWebGL: boolean, backgroundConfig: BackgroundConfig): EffectTrack {
-		return new EffectTrack(backend, model, inputTrack, useWebGL, backgroundConfig);
+	// The track owns the segmenter from here on and disposes of it when it stops.
+	public static createTrack(segmenter: PersonSegmenter, inputTrack: MediaStreamTrack, useWebGL: boolean, backgroundConfig: BackgroundConfig): EffectTrack {
+		return new EffectTrack(segmenter, inputTrack, useWebGL, backgroundConfig);
 	}
 
 	public async stop() {
 		logger.debug('stop()');
 
+		if (this.#stopped) return;
+		this.#stopped = true;
+
 		try {
 			this.inputTrack.stop();
 			this.outputTrack.stop();
-
 			this.#stream = undefined;
-
 			this.#inputVideo.srcObject = null;
 			this.#worker.postMessage({ timeoutId: this.#timeoutId });
 			this.#worker.terminate();
+			// A frame that is still with the model finishes first: it uses what is freed below.
+			await this.#rendering;
 			this.#pipeline?.cleanup();
+			this.#segmenter.dispose();
 		} catch (e) {
 			logger.error(e);
 		}
@@ -84,8 +85,6 @@ export class EffectTrack {
 
 	#startEffect(inputTrack: MediaStreamTrack, backgroundConfig: BackgroundConfig) {
 		this.#inputVideo = document.createElement('video');
-		this.#segWidth = modelConfig.width;
-		this.#segHeight = modelConfig.height;
 
 		const { width, height } = inputTrack.getSettings();
 
@@ -100,16 +99,13 @@ export class EffectTrack {
 			backgroundImage.src = backgroundConfig.url;
 		}
 
-		if (!this.#backend) throw new Error('No ML Backend');
-
 		const pipelineOptions = {
 			source: {
 				element: this.#inputVideo,
 				dimensions: { width, height }
 			},
 			canvas: this.#outputCanvas,
-			backend: this.#backend,
-			segmentation: { width: this.#segWidth, height: this.#segHeight },
+			segmenter: this.#segmenter,
 			backgroundConfig,
 			backgroundImage,
 		};
@@ -228,26 +224,31 @@ export class EffectTrack {
 		this.#createRenderingPipeline(this.#pipelineOptions);
 	}
 
+	// One frame after the other: the next one is asked for when this one is done, so that two frames never work on the
+	// pipeline's buffers at the same time. A frame that takes longer than the camera's interval lowers the frame rate.
 	#render() {
+		if (this.#stopped) return;
+
+		const startTime = performance.now();
+
 		try {
 			this.#followInputSize();
-
 			if (!this.#pipeline) throw new Error('No pipeline');
 
-			const startTime = performance.now();
+			this.#rendering = Promise.resolve(this.#pipeline.render())
+				.catch((error) => logger.error('#render() %o', error))
+				.then(() => {
+					this.#rendering = undefined;
+					if (this.#stopped) return;
 
-			this.#pipeline.render();
-
-			this.#worker.postMessage({
-				timeoutId: this.#timeoutId,
-				timeoutMs: Math.max(0, (1000 / this.#targetFps) - (performance.now() - startTime))
-			});
-
-			this.#timeoutId++;
-
+					this.#worker.postMessage({
+						timeoutId: this.#timeoutId,
+						timeoutMs: Math.max(0, (1000 / this.#targetFps) - (performance.now() - startTime))
+					});
+					this.#timeoutId++;
+				});
 		} catch (error) {
 			logger.error('#render() %o', error);
-
 			this.stop();
 		}
 	}

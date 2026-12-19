@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { detect } from '../../utils/intlManager';
-import { AudioPreset, Resolution } from '../../utils/types';
+import { AudioPreset, PersonModelChoice, Resolution } from '../../utils/types';
 
 export interface SettingsState {
 	displayName: string;
@@ -49,6 +49,8 @@ export interface SettingsState {
 	locale?: string;
 	videoContainEnabled?: boolean;
 	applyEffectsToExtraVideo: boolean;
+	// The person model of the background effect. Undefined means automatic.
+	personModel?: PersonModelChoice;
 }
 
 type SettingsUpdate = Partial<SettingsState>;

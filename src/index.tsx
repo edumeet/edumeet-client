@@ -4,7 +4,7 @@ import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider } 
 import { RawIntlProvider } from 'react-intl';
 import './index.css';
 import debug from 'debug';
-import { persistor, store, mediaService, fileService, ServiceContext } from './store/store';
+import { persistor, store, mediaService, fileService, effectsService, ServiceContext } from './store/store';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ThemeProvider, createTheme, type Theme } from '@mui/material/styles';
@@ -135,7 +135,7 @@ root.render(
 			<PersistGate persistor={persistor}>
 				<ThemedRoot>
 					<RawIntlProvider value={intl}>
-						<ServiceContext.Provider value={{ mediaService, fileService }}>
+						<ServiceContext.Provider value={{ mediaService, fileService, effectsService }}>
 							<RootComponent />
 						</ServiceContext.Provider>
 					</RawIntlProvider>

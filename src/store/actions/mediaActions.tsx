@@ -1,5 +1,5 @@
 import { getEncodings, getScreenshareVideoConstrains, getVideoConstrains } from '../../utils/encodingsHandler';
-import { BackgroundConfig, BackgroundType, Resolution } from '../../utils/types';
+import { BackgroundConfig, BackgroundType, PersonModelChoice, Resolution } from '../../utils/types';
 import { meActions } from '../slices/meSlice';
 import { settingsActions } from '../slices/settingsSlice';
 import { AppThunk } from '../store';
@@ -171,6 +171,7 @@ interface AudioSettings {
 interface VideoSettings {
 	resolution?: Resolution;
 	frameRate?: number;
+	personModel?: PersonModelChoice;
 }
 
 interface ScreenshareSettings {
@@ -443,7 +444,7 @@ export const updatePreviewWebcam = ({
 		const { videoBackgroundEffect } = getState().me;
 
 		if (videoBackgroundEffect && videoBackgroundEffect?.type !== BackgroundType.NONE) {
-			track = await effectsService.applyEffect(track, videoBackgroundEffect);
+			track = await effectsService.applyEffect(track, videoBackgroundEffect, getState().settings.personModel);
 		}
 
 		if (!hasPostVideoUpdatedDevices) {
@@ -973,7 +974,7 @@ export const updateWebcam = ({ newDeviceId }: UpdateDeviceOptions = {}): AppThun
 			const { videoBackgroundEffect } = getState().me;
 
 			if (videoBackgroundEffect && videoBackgroundEffect?.type !== BackgroundType.NONE && !inputTrack) {
-				track = await effectsService.applyEffect(track, videoBackgroundEffect);
+				track = await effectsService.applyEffect(track, videoBackgroundEffect, getState().settings.personModel);
 			}
 
 			// If we are taking the preview track we need to remove it from the media service
@@ -1340,7 +1341,7 @@ export const startExtraVideo = ({ newDeviceId }: UpdateDeviceOptions = {}): AppT
 				videoBackgroundEffect &&
 				videoBackgroundEffect.type !== BackgroundType.NONE
 			) {
-				track = await effectsService.applyEffect(track, videoBackgroundEffect);
+				track = await effectsService.applyEffect(track, videoBackgroundEffect, getState().settings.personModel);
 			}
 
 			if (!track) throw new Error('no webcam track after effect');
