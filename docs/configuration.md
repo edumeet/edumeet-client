@@ -99,7 +99,7 @@ overriding either map.
 | buttonControlBar | Show media control buttons in separate control bar. | `boolean` | `true` |
 | title | Application title. | `string` | `edumeet` |
 | showRoomNameInTitle | Add the current room name to the browser tab title. | `boolean` | `true` |
-| qrCodeEnabled | Show the room QR-code option. | `boolean` | `false` |
+| qrCodeEnabled | Show the QR code of the meeting link on the start page and in room information. | `boolean` | `false` |
 | myRoomsTabEnabled | Show the My rooms tab when the user is logged in and has rooms. | `boolean` | `true` |
 | myMeetingsTabEnabled | Allow the My meetings tab when calendar invites are available. | `boolean` | `true` |
 | countdownTimerEnabled | Show the countdown timer controls. | `boolean` | `false` |
