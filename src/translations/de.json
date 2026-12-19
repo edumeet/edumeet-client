@@ -842,5 +842,5 @@
 	"room.timeLimitReached": "Das Meeting wurde beendet, weil sein Zeitlimit erreicht ist",
 	"room.timeLimitInfo": "Zeitlimit: {minutes} Min. Das Meeting endet um {end}.",
 	"label.managementservice.meetingTimeLimit": "Zeitlimit für Meetings (Minuten)",
-	"label.managementservice.meetingTimeLimitTooltip": "Längste Dauer eines Meetings in einem nicht verwalteten Raum, gezählt ab dem Öffnen des Raums. Ist die Zeit um, endet das Meeting für alle; die Teilnehmenden werden eine Minute vorher gewarnt. 0: kein Limit. Leer: die Einstellung des Raum-Servers. Höchstens 1440 Minuten (24 Stunden)."
+	"label.managementservice.meetingTimeLimitTooltip": "Längste Dauer eines Meetings in einem nicht verwalteten Raum, gezählt ab dem Öffnen des Raums. Ist die Zeit um, endet das Meeting für alle; die Teilnehmenden werden eine Minute vorher gewarnt. 0: kein Limit. Leer: die Einstellung des Raum-Servers. Höchstens 1440 Minuten (24 Stunden). Eine angemeldete Person hebt das Limit für dieses Meeting auf."
 }

@@ -103,3 +103,13 @@ describe('roomMiddleware leave reasons', () => {
 		expect(types.indexOf(roomActions.setLeaveReason.type)).toBeLessThan(types.indexOf(roomActions.setState.type));
 	});
 });
+
+describe('roomMiddleware time limit', () => {
+	it('clears the limit when a signed-in participant lifts it', () => {
+		const { calls, deliver } = setup();
+
+		deliver('timeLimitLifted');
+
+		expect(calls()).toEqual([ roomActions.updateRoom({ timeLimitMinutes: undefined, timeLimitEndsAt: undefined }) ]);
+	});
+});

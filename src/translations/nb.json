@@ -842,5 +842,5 @@
 	"room.timeLimitReached": "Møtet ble avsluttet fordi det nådde tidsgrensen",
 	"room.timeLimitInfo": "Tidsgrense: {minutes} min. Møtet avsluttes kl. {end}.",
 	"label.managementservice.meetingTimeLimit": "Tidsgrense for møter (minutter)",
-	"label.managementservice.meetingTimeLimitTooltip": "Lengste møte i et uadministrert rom, regnet fra rommet åpnes. Når tiden er ute, avsluttes møtet for alle; deltakerne får en advarsel ett minutt før. 0: ingen grense. Tom: romserverens innstilling. Høyst 1440 minutter (24 timer)."
+	"label.managementservice.meetingTimeLimitTooltip": "Lengste møte i et uadministrert rom, regnet fra rommet åpnes. Når tiden er ute, avsluttes møtet for alle; deltakerne får en advarsel ett minutt før. 0: ingen grense. Tom: romserverens innstilling. Høyst 1440 minutter (24 timer). En innlogget deltaker fjerner grensen for det møtet."
 }
