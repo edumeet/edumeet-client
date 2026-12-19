@@ -842,5 +842,5 @@
 	"room.timeLimitReached": "Schůzka skončila, protože dosáhla časového limitu",
 	"room.timeLimitInfo": "Časový limit: {minutes} min. Schůzka končí v {end}.",
 	"label.managementservice.meetingTimeLimit": "Časový limit schůzky (minuty)",
-	"label.managementservice.meetingTimeLimitTooltip": "Nejdelší trvání schůzky v nespravované místnosti, počítané od otevření místnosti. Po uplynutí času schůzka skončí pro všechny; účastníci dostanou varování minutu předem. 0: bez limitu. Prázdné: nastavení serveru pokoje. Nejvýše 1440 minut (24 hodin)."
+	"label.managementservice.meetingTimeLimitTooltip": "Nejdelší trvání schůzky v nespravované místnosti, počítané od otevření místnosti. Po uplynutí času schůzka skončí pro všechny; účastníci dostanou varování minutu předem. 0: bez limitu. Prázdné: nastavení serveru pokoje. Nejvýše 1440 minut (24 hodin). Přihlášený účastník limit pro danou schůzku zruší."
 }

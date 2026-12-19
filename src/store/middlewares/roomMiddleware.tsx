@@ -265,6 +265,12 @@ const createRoomMiddleware = ({
 							break;
 						}
 
+						case 'timeLimitLifted': {
+							dispatch(roomActions.updateRoom({ timeLimitMinutes: undefined, timeLimitEndsAt: undefined }));
+
+							break;
+						}
+
 						case 'newBreakoutRoom': {
 							const { name, roomSessionId, creationTimestamp } = notification.data;
 

@@ -842,5 +842,5 @@
 	"room.timeLimitReached": "Sastanak je završio jer je dosegnuo vremensko ograničenje",
 	"room.timeLimitInfo": "Vremensko ograničenje: {minutes} min. Sastanak završava u {end}.",
 	"label.managementservice.meetingTimeLimit": "Vremensko ograničenje sastanka (minute)",
-	"label.managementservice.meetingTimeLimitTooltip": "Najdulje trajanje sastanka u neupravljanoj sobi, računano od otvaranja sobe. Kad vrijeme istekne, sastanak završava za sve; sudionici dobivaju upozorenje minutu ranije. 0: bez ograničenja. Prazno: postavka poslužitelja sobe. Najviše 1440 minuta (24 sata)."
+	"label.managementservice.meetingTimeLimitTooltip": "Najdulje trajanje sastanka u neupravljanoj sobi, računano od otvaranja sobe. Kad vrijeme istekne, sastanak završava za sve; sudionici dobivaju upozorenje minutu ranije. 0: bez ograničenja. Prazno: postavka poslužitelja sobe. Najviše 1440 minuta (24 sata). Prijavljeni sudionik uklanja ograničenje za taj sastanak."
 }

@@ -842,5 +842,5 @@
 	"room.timeLimitReached": "The meeting ended because it reached its time limit",
 	"room.timeLimitInfo": "Time limit: {minutes} min. The meeting ends at {end}.",
 	"label.managementservice.meetingTimeLimit": "Meeting time limit (minutes)",
-	"label.managementservice.meetingTimeLimitTooltip": "Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours)."
+	"label.managementservice.meetingTimeLimitTooltip": "Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours). A signed-in participant removes the limit for that meeting."
 }

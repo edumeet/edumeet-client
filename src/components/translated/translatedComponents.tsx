@@ -3022,5 +3022,5 @@ export const meetingTimeLimitMgmtLabel = (): string => intl.formatMessage({
 
 export const meetingTimeLimitMgmtTooltipLabel = (): string => intl.formatMessage({
 	id: 'label.managementservice.meetingTimeLimitTooltip',
-	defaultMessage: 'Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours).'
+	defaultMessage: 'Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours). A signed-in participant removes the limit for that meeting.'
 });

@@ -842,5 +842,5 @@
 	"room.timeLimitReached": "Reuniunea s-a încheiat deoarece a atins limita de timp",
 	"room.timeLimitInfo": "Limită de timp: {minutes} min. Reuniunea se încheie la {end}.",
 	"label.managementservice.meetingTimeLimit": "Limita de timp a reuniunii (minute)",
-	"label.managementservice.meetingTimeLimitTooltip": "Durata maximă a unei reuniuni într-o sală negestionată, socotită de la deschiderea sălii. Când timpul expiră, reuniunea se încheie pentru toți; participanții sunt avertizați cu un minut înainte. 0: fără limită. Gol: setarea serverului de sală. Cel mult 1440 de minute (24 de ore)."
+	"label.managementservice.meetingTimeLimitTooltip": "Durata maximă a unei reuniuni într-o sală negestionată, socotită de la deschiderea sălii. Când timpul expiră, reuniunea se încheie pentru toți; participanții sunt avertizați cu un minut înainte. 0: fără limită. Gol: setarea serverului de sală. Cel mult 1440 de minute (24 de ore). Un participant autentificat elimină limita pentru acea reuniune."
 }
