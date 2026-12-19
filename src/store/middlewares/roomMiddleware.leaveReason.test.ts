@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../utils/edumeetConfig', () => ({ default: { theme: {}, askForMediaOnJoin: true, simulcast: true, simulcastSharing: true, browserWarnings: [] } }));
 vi.mock('../../utils/deviceInfo', () => ({ deviceInfo: () => ({ name: 'test', version: '1', platform: 'test' }) }));
@@ -9,9 +9,9 @@ vi.mock('../actions/roomActions', () => ({ joinRoom: vi.fn(() => ({ type: 'joinR
 vi.mock('../actions/meActions', () => ({ setDisplayName: vi.fn(), setPicture: vi.fn() }));
 vi.mock('../actions/mediaActions', () => ({ pauseMic: vi.fn(), startExtraVideo: vi.fn(), updateMic: vi.fn(), updateWebcam: vi.fn() }));
 vi.mock('../actions/meetingTokenActions', () => ({ meetingTokenRejected: vi.fn((reason: string) => ({ type: 'meetingTokenRejected', payload: reason })) }));
-vi.mock('../../components/translated/translatedComponents', () => ({ roomE2eeUnsupportedLabel: () => 'e2ee unsupported' }));
+vi.mock('../../components/translated/translatedComponents', () => ({ roomE2eeUnsupportedLabel: () => 'e2ee unsupported', meetingTimeLimitReachedLabel: () => 'time limit reached' }));
 
-import createRoomMiddleware from './roomMiddleware';
+import createRoomMiddleware, { JOIN_ERROR_KEY } from './roomMiddleware';
 import { signalingActions } from '../slices/signalingSlice';
 import { roomActions } from '../slices/roomSlice';
 
@@ -40,6 +40,10 @@ const setup = () => {
 };
 
 describe('roomMiddleware leave reasons', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
 	it('names a kick before leaving', () => {
 		const { calls, deliver } = setup();
 
@@ -52,6 +56,29 @@ describe('roomMiddleware leave reasons', () => {
 		const { calls, deliver } = setup();
 
 		deliver('escapeMeeting');
+
+		expect(calls()).toEqual([ roomActions.setLeaveReason('meetingEnded'), { type: 'leaveRoom' } ]);
+	});
+
+	it('ends the meeting at its time limit and keeps the reason for the page after the reload', () => {
+		const storage = new Map<string, string>();
+
+		vi.stubGlobal('sessionStorage', { setItem: (key: string, value: string) => storage.set(key, value) });
+
+		const { calls, deliver } = setup();
+
+		deliver('timeLimitReached');
+
+		expect(calls()).toEqual([ roomActions.setLeaveReason('meetingEnded'), { type: 'leaveRoom' } ]);
+		expect(storage.get(JOIN_ERROR_KEY)).toBe('time limit reached');
+	});
+
+	it('leaves at the time limit also when the reason cannot be kept', () => {
+		vi.stubGlobal('sessionStorage', { setItem: () => { throw new Error('blocked'); } });
+
+		const { calls, deliver } = setup();
+
+		deliver('timeLimitReached');
 
 		expect(calls()).toEqual([ roomActions.setLeaveReason('meetingEnded'), { type: 'leaveRoom' } ]);
 	});

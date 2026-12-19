@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Invită la întâlnire",
   "label.minimize": "Minimizează",
 	"devices.microphoneOffAfterPhoneCall": "Microfonul e oprit după apelul telefonic",
-	"label.turnOn": "Pornește"
+	"label.turnOn": "Pornește",
+	"room.timeLimitWarning": "Această reuniune se va încheia în cel mult 1 minut din cauza limitei de timp",
+	"room.timeLimitReached": "Reuniunea s-a încheiat deoarece a atins limita de timp",
+	"room.timeLimitInfo": "Limită de timp: {minutes} min. Reuniunea se încheie la {end}.",
+	"label.managementservice.meetingTimeLimit": "Limita de timp a reuniunii (minute)",
+	"label.managementservice.meetingTimeLimitTooltip": "Durata maximă a unei reuniuni într-o sală negestionată, socotită de la deschiderea sălii. Când timpul expiră, reuniunea se încheie pentru toți; participanții sunt avertizați cu un minut înainte. 0: fără limită. Gol: setarea serverului de sală. Cel mult 1440 de minute (24 de ore)."
 }

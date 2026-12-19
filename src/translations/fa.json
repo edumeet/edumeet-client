@@ -837,5 +837,10 @@
 	"label.inviteToMeeting": null,
 	"label.minimize": null,
 	"devices.microphoneOffAfterPhoneCall": null,
-	"label.turnOn": null
+	"label.turnOn": null,
+	"room.timeLimitWarning": null,
+	"room.timeLimitReached": null,
+	"room.timeLimitInfo": null,
+	"label.managementservice.meetingTimeLimit": null,
+	"label.managementservice.meetingTimeLimitTooltip": null
 }

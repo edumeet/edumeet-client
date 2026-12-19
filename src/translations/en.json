@@ -837,5 +837,10 @@
 	"label.inviteToMeeting": "Invite to the meeting",
 	"label.minimize": "Minimize",
 	"devices.microphoneOffAfterPhoneCall": "Microphone is off after the phone call",
-	"label.turnOn": "Turn on"
+	"label.turnOn": "Turn on",
+	"room.timeLimitWarning": "This meeting will end within 1 minute because of its time limit",
+	"room.timeLimitReached": "The meeting ended because it reached its time limit",
+	"room.timeLimitInfo": "Time limit: {minutes} min. The meeting ends at {end}.",
+	"label.managementservice.meetingTimeLimit": "Meeting time limit (minutes)",
+	"label.managementservice.meetingTimeLimitTooltip": "Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours)."
 }
