@@ -2999,3 +2999,28 @@ export const sipSignOutDoneLabel = (): string => intl.formatMessage({
 	id: 'sipSignOut.done',
 	defaultMessage: 'You are logged out. You can close this tab.'
 });
+
+export const meetingTimeLimitWarningLabel = (): string => intl.formatMessage({
+	id: 'room.timeLimitWarning',
+	defaultMessage: 'This meeting will end within 1 minute because of its time limit'
+});
+
+export const meetingTimeLimitReachedLabel = (): string => intl.formatMessage({
+	id: 'room.timeLimitReached',
+	defaultMessage: 'The meeting ended because it reached its time limit'
+});
+
+export const meetingTimeLimitInfoLabel = (minutes: number, endsAt: number): string => intl.formatMessage({
+	id: 'room.timeLimitInfo',
+	defaultMessage: 'Time limit: {minutes} min. The meeting ends at {end}.'
+}, { minutes, end: intl.formatTime(endsAt, { timeStyle: 'short' }) });
+
+export const meetingTimeLimitMgmtLabel = (): string => intl.formatMessage({
+	id: 'label.managementservice.meetingTimeLimit',
+	defaultMessage: 'Meeting time limit (minutes)'
+});
+
+export const meetingTimeLimitMgmtTooltipLabel = (): string => intl.formatMessage({
+	id: 'label.managementservice.meetingTimeLimitTooltip',
+	defaultMessage: 'Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours).'
+});

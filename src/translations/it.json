@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Invita alla riunione",
   "label.minimize": "Riduci a icona",
 	"devices.microphoneOffAfterPhoneCall": "Microfono disattivato dopo la telefonata",
-	"label.turnOn": "Attiva"
+	"label.turnOn": "Attiva",
+	"room.timeLimitWarning": "Questa riunione terminerà entro 1 minuto per il suo limite di tempo",
+	"room.timeLimitReached": "La riunione è terminata perché ha raggiunto il suo limite di tempo",
+	"room.timeLimitInfo": "Limite di tempo: {minutes} min. La riunione termina alle {end}.",
+	"label.managementservice.meetingTimeLimit": "Limite di tempo della riunione (minuti)",
+	"label.managementservice.meetingTimeLimitTooltip": "Durata massima di una riunione in una stanza non gestita, contata dall'apertura della stanza. Allo scadere del tempo la riunione termina per tutti; i partecipanti vengono avvisati un minuto prima. 0: nessun limite. Vuoto: l'impostazione del server della stanza. Al massimo 1440 minuti (24 ore)."
 }

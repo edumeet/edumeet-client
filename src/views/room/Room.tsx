@@ -19,6 +19,7 @@ import MainContent from '../../components/maincontent/MainContent';
 import SpeakingBanner from '../../components/speakingbanner/SpeakingBanner';
 import HelpButton from '../../components/controlbuttons/HelpButton';
 import PhoneCallNote from '../../components/phonecallnote/PhoneCallNote';
+import TimeLimitNote from '../../components/timelimitnote/TimeLimitNote';
 import { useNotifier, useAppSelector, useAppDispatch } from '../../store/hooks';
 import { makeDeviceTypeSelector } from '../../store/selectors';
 import moment from 'moment';
@@ -102,6 +103,7 @@ const Room = (): React.JSX.Element => {
 			{ !headless && <BotJobDialog /> }
 			{ !headless && !phoneLayout && <HelpButton type='iconbutton' /> }
 			{ inApp && <PhoneCallNote /> }
+			{ !headless && <TimeLimitNote /> }
 		</>
 	);
 };

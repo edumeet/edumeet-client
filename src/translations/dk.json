@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Inviter til mødet",
   "label.minimize": "Minimer",
 	"devices.microphoneOffAfterPhoneCall": "Mikrofonen er slået fra efter telefonopkaldet",
-	"label.turnOn": "Slå til"
+	"label.turnOn": "Slå til",
+	"room.timeLimitWarning": "Dette møde slutter inden for 1 minut på grund af dets tidsgrænse",
+	"room.timeLimitReached": "Mødet sluttede, fordi det nåede sin tidsgrænse",
+	"room.timeLimitInfo": "Tidsgrænse: {minutes} min. Mødet slutter kl. {end}.",
+	"label.managementservice.meetingTimeLimit": "Tidsgrænse for møder (minutter)",
+	"label.managementservice.meetingTimeLimitTooltip": "Længste møde i et uadministreret rum, regnet fra rummet åbnes. Når tiden er gået, slutter mødet for alle; deltagerne får en advarsel et minut før. 0: ingen grænse. Tom: rumserverens indstilling. Højst 1440 minutter (24 timer)."
 }

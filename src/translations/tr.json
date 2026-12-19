@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Toplantıya davet et",
   "label.minimize": "Küçült",
 	"devices.microphoneOffAfterPhoneCall": "Telefon görüşmesinden sonra mikrofon kapalı",
-	"label.turnOn": "Aç"
+	"label.turnOn": "Aç",
+	"room.timeLimitWarning": "Bu toplantı süre sınırı nedeniyle en geç 1 dakika içinde sona erecek",
+	"room.timeLimitReached": "Toplantı süre sınırına ulaştığı için sona erdi",
+	"room.timeLimitInfo": "Süre sınırı: {minutes} dk. Toplantı {end} saatinde sona eriyor.",
+	"label.managementservice.meetingTimeLimit": "Toplantı süre sınırı (dakika)",
+	"label.managementservice.meetingTimeLimitTooltip": "Yönetilmeyen bir odadaki toplantının en uzun süresi, odanın açıldığı andan itibaren. Süre dolduğunda toplantı herkes için sona erer; katılımcılar bir dakika önce uyarılır. 0: sınır yok. Boş: oda sunucusunun ayarı. En fazla 1440 dakika (24 saat)."
 }

@@ -635,6 +635,8 @@ export type Default = {
 	chatEnabledLock: boolean | undefined,
 	breakoutsEnabledLock: boolean | undefined,
 	filesharingEnabledLock: boolean | undefined,
+	maxMeetingMinutesUnmanaged?: number | null,
+	maxMeetingMinutesLock?: boolean | number | null,
 	tracker: string,
 	maxFileSize: string, // number,
 	background: string,

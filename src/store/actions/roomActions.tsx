@@ -80,12 +80,20 @@ const enterRoom = (fromPrecall: boolean): AppThunk<Promise<void>> => async (
 		sessionId: joinedSessionId,
 		botProviders,
 		botJobs,
+		timeLimit,
 	} = await signalingService.sendRequest('join', {
 		displayName,
 		picture,
 	});
 
 	dispatch(roomActions.setEntered(true));
+
+	const limited = Number.isFinite(timeLimit?.remaining);
+
+	dispatch(roomActions.updateRoom({
+		timeLimitMinutes: limited ? timeLimit.minutes : undefined,
+		timeLimitEndsAt: limited ? Date.now() + timeLimit.remaining : undefined
+	}));
 
 	fileService.tracker = tracker;
 	if (maxFileSize)

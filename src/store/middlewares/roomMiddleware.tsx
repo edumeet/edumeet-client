@@ -18,7 +18,7 @@ import { lobbyPeersActions } from '../slices/lobbyPeersSlice';
 import { drawingActions } from '../slices/drawingSlice';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { isInsertableStreamsSupported } from '../selectors';
-import { botJobBusyLabel, botJobFailedLabel, roomE2eeUnsupportedLabel } from '../../components/translated/translatedComponents';
+import { botJobBusyLabel, botJobFailedLabel, meetingTimeLimitReachedLabel, roomE2eeUnsupportedLabel } from '../../components/translated/translatedComponents';
 import { Logger } from '../../utils/Logger';
 import { safeImageUrl } from '../../utils/imageUrl';
 
@@ -249,6 +249,16 @@ const createRoomMiddleware = ({
 						}
 
 						case 'escapeMeeting': {
+							dispatch(roomActions.setLeaveReason('meetingEnded'));
+							dispatch(leaveRoom());
+
+							break;
+						}
+
+						case 'timeLimitReached': {
+							try {
+								sessionStorage.setItem(JOIN_ERROR_KEY, meetingTimeLimitReachedLabel());
+							} catch { /* sessionStorage may be unavailable (private mode), still leave */ }
 							dispatch(roomActions.setLeaveReason('meetingEnded'));
 							dispatch(leaveRoom());
 

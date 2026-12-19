@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Zaproś do spotkania",
   "label.minimize": "Minimalizuj",
 	"devices.microphoneOffAfterPhoneCall": "Mikrofon wyłączony po rozmowie telefonicznej",
-	"label.turnOn": "Włącz"
+	"label.turnOn": "Włącz",
+	"room.timeLimitWarning": "To spotkanie zakończy się w ciągu 1 minuty z powodu limitu czasu",
+	"room.timeLimitReached": "Spotkanie zakończyło się, ponieważ osiągnęło limit czasu",
+	"room.timeLimitInfo": "Limit czasu: {minutes} min. Spotkanie kończy się o {end}.",
+	"label.managementservice.meetingTimeLimit": "Limit czasu spotkania (minuty)",
+	"label.managementservice.meetingTimeLimitTooltip": "Najdłuższy czas spotkania w pokoju niezarządzanym, liczony od otwarcia pokoju. Po upływie czasu spotkanie kończy się dla wszystkich; uczestnicy dostają ostrzeżenie minutę wcześniej. 0: bez limitu. Puste: ustawienie serwera pokoi. Najwyżej 1440 minut (24 godziny)."
 }

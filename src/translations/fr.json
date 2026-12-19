@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Inviter à la réunion",
   "label.minimize": "Réduire",
 	"devices.microphoneOffAfterPhoneCall": "Microphone désactivé après l'appel téléphonique",
-	"label.turnOn": "Activer"
+	"label.turnOn": "Activer",
+	"room.timeLimitWarning": "Cette réunion se terminera d'ici 1 minute en raison de sa limite de durée",
+	"room.timeLimitReached": "La réunion est terminée, car elle a atteint sa limite de durée",
+	"room.timeLimitInfo": "Limite de durée : {minutes} min. La réunion se termine à {end}.",
+	"label.managementservice.meetingTimeLimit": "Limite de durée des réunions (minutes)",
+	"label.managementservice.meetingTimeLimitTooltip": "Durée maximale d'une réunion dans une salle non gérée, comptée à partir de l'ouverture de la salle. Une fois le temps écoulé, la réunion se termine pour tout le monde ; les participants sont avertis une minute avant. 0 : pas de limite. Vide : le réglage du serveur de salle. Au maximum 1440 minutes (24 heures)."
 }

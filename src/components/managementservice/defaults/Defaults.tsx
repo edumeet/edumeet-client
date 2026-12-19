@@ -9,7 +9,7 @@ import { Roles, Tenant, TenantOptionTypes, RoleOptionTypes, DefaultOptionTypes, 
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { createData, deleteData, getData, patchData } from '../../../store/actions/managementActions';
 import { notificationsActions } from '../../../store/slices/notificationsSlice';
-import { addNewLabel, applyLabel, breakoutRoomsServiceLabel, cancelLabel, chatServiceLabel, configurationLockLabel, defaultRoleIdLabel, deleteLabel, disableUnmanagedRoomsLabel, disableUnmanagedRoomsTooltipLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, filesharingServiceLabel, genericItemDescLabel, liveNumberLimitLabel, localRecordingMgmtLabel, manageItemLabel, managerManagedRoomNumberLimitLabel, maxFileSizedLabel, nameCannotBeEmptyLabel, numberLimitLabel, raiseHandMgmtLabel, reactionsEnabledLabel, roomBackgroundURLLabel, roomLockedMgmtLabel, roomLockedTooltipLabel, roomLogoURLLabel, roomOptionStateLabel, roomTrackerLabel, tenantLabel, trackerHelperTextLabel, unmanagedLabel, userManagedRoomNumberLimitLabel } from '../../translated/translatedComponents';
+import { addNewLabel, applyLabel, breakoutRoomsServiceLabel, cancelLabel, chatServiceLabel, configurationLockLabel, defaultRoleIdLabel, deleteLabel, disableUnmanagedRoomsLabel, disableUnmanagedRoomsTooltipLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, filesharingServiceLabel, genericItemDescLabel, liveNumberLimitLabel, localRecordingMgmtLabel, manageItemLabel, managerManagedRoomNumberLimitLabel, maxFileSizedLabel, meetingTimeLimitMgmtLabel, meetingTimeLimitMgmtTooltipLabel, nameCannotBeEmptyLabel, numberLimitLabel, raiseHandMgmtLabel, reactionsEnabledLabel, roomBackgroundURLLabel, roomLockedMgmtLabel, roomLockedTooltipLabel, roomLogoURLLabel, roomOptionStateLabel, roomTrackerLabel, tenantLabel, trackerHelperTextLabel, unmanagedLabel, userManagedRoomNumberLimitLabel } from '../../translated/translatedComponents';
 import { managamentActions } from '../../../store/slices/managementSlice';
 import { getTenantName } from '../../../utils/management';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
@@ -76,6 +76,8 @@ const DefaultTable = () => {
 	const [ chatEnabledLock, setChatEnabledLock ] = useState(false);
 	const [ breakoutsEnabledLock, setBreakoutsEnabledLock ] = useState(false);
 	const [ filesharingEnabledLock, setFilesharingEnabledLock ] = useState(false);
+	const [ maxMeetingMinutesUnmanaged, setMaxMeetingMinutesUnmanaged ] = useState('');
+	const [ maxMeetingMinutesLock, setMaxMeetingMinutesLock ] = useState(false);
 	const [ tracker, setTracker ] = useState('');
 	const [ maxFileSize, setMaxFileSize ] = useState(0);
 	const [ background, setBackground ] = useState('');
@@ -170,6 +172,8 @@ const DefaultTable = () => {
 		setChatEnabledLock(false);
 		setBreakoutsEnabledLock(false);
 		setFilesharingEnabledLock(false);
+		setMaxMeetingMinutesUnmanaged('');
+		setMaxMeetingMinutesLock(false);
 		setTracker('');
 		setMaxFileSize(100);
 		setBackground('');
@@ -308,6 +312,8 @@ const DefaultTable = () => {
 					chatEnabledLock: chatEnabledLock,
 					breakoutsEnabledLock: breakoutsEnabledLock,
 					filesharingEnabledLock: filesharingEnabledLock,
+					maxMeetingMinutesUnmanaged: maxMeetingMinutesUnmanaged.trim() === '' ? null : Number(maxMeetingMinutesUnmanaged),
+					maxMeetingMinutesLock: maxMeetingMinutesLock,
 					tracker: tracker,
 					maxFileSize: maxFileSize,
 					background: background,
@@ -478,6 +484,22 @@ const DefaultTable = () => {
 									<td><Checkbox disabled={(filesharingEnabledLock && !superAdmin) || fieldsDisabled} checked={filesharingEnabledUnmanaged} onClick={() => setFilesharingEnabledUnmanaged(Boolean(!filesharingEnabledUnmanaged))} /></td>
 									<td><Checkbox disabled={!superAdmin || fieldsDisabled} checkedIcon={<LockIcon />} icon={<LockOpenIcon />} checked={filesharingEnabledLock} onClick={() => setFilesharingEnabledLock(Boolean(!filesharingEnabledLock))} /></td>
 								</tr>
+								<tr>
+									<td><Tooltip title={meetingTimeLimitMgmtTooltipLabel()} placement="right"><span>{meetingTimeLimitMgmtLabel()}</span></Tooltip></td>
+									<td>
+										<TextField
+											id="maxMeetingMinutesUnmanaged"
+											type="number"
+											size="small"
+											sx={{ width: '7em' }}
+											disabled={(maxMeetingMinutesLock && !superAdmin) || fieldsDisabled}
+											onChange={(event) => setMaxMeetingMinutesUnmanaged(event.target.value)}
+											value={maxMeetingMinutesUnmanaged}
+											slotProps={{ htmlInput: { min: 0, max: 1440, step: 1, 'aria-label': meetingTimeLimitMgmtLabel() } }}
+										/>
+									</td>
+									<td><Checkbox disabled={!superAdmin || fieldsDisabled} checkedIcon={<LockIcon />} icon={<LockOpenIcon />} checked={maxMeetingMinutesLock} onClick={() => setMaxMeetingMinutesLock(Boolean(!maxMeetingMinutesLock))} /></td>
+								</tr>
 							</tbody>
 						</table>
 						<Grid size={8}>
@@ -620,6 +642,8 @@ const DefaultTable = () => {
 						setChatEnabledLock(Boolean(d.chatEnabledLock));
 						setBreakoutsEnabledLock(Boolean(d.breakoutsEnabledLock));
 						setFilesharingEnabledLock(Boolean(d.filesharingEnabledLock));
+						setMaxMeetingMinutesUnmanaged(d.maxMeetingMinutesUnmanaged == null ? '' : String(d.maxMeetingMinutesUnmanaged));
+						setMaxMeetingMinutesLock(Boolean(d.maxMeetingMinutesLock));
 						setTracker(d.tracker || '');
 						setMaxFileSize(parseInt(d.maxFileSize));
 						setBackground(d.background || '');

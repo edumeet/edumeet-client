@@ -837,5 +837,10 @@
   "label.inviteToMeeting": "Meghívás az értekezletre",
   "label.minimize": "Kis méret",
 	"devices.microphoneOffAfterPhoneCall": "A mikrofon ki van kapcsolva a telefonhívás után",
-	"label.turnOn": "Bekapcsolás"
+	"label.turnOn": "Bekapcsolás",
+	"room.timeLimitWarning": "Ez az értekezlet az időkorlát miatt legfeljebb 1 percen belül véget ér",
+	"room.timeLimitReached": "Az értekezlet véget ért, mert elérte az időkorlátot",
+	"room.timeLimitInfo": "Időkorlát: {minutes} perc. Az értekezlet vége: {end}.",
+	"label.managementservice.meetingTimeLimit": "Értekezlet időkorlátja (perc)",
+	"label.managementservice.meetingTimeLimitTooltip": "Egy értekezlet leghosszabb időtartama nem felügyelt szobában, a szoba megnyitásától számítva. Ha lejár az idő, az értekezlet mindenki számára véget ér; a résztvevők egy perccel előtte figyelmeztetést kapnak. 0: nincs korlát. Üres: a szobakiszolgáló beállítása. Legfeljebb 1440 perc (24 óra)."
 }

@@ -74,6 +74,8 @@ export interface RoomState {
 	audioCodec?: string;
 	screenSharingCodec?: VideoCodec;
 	screenSharingSimulcast?: boolean;
+	timeLimitMinutes?: number;
+	timeLimitEndsAt?: number;
 	countdownTimer: CountdownTimerState;
 }
 
