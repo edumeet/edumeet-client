@@ -2,10 +2,19 @@ import type { RootState } from '../store/store';
 import { lock, promotePeer, promotePeers, signInWithToken, signOutHere, unlock } from '../store/actions/permissionsActions';
 import { closeMeeting } from '../store/actions/roomActions';
 import { muteAll, stopAllScreenshare, stopAllVideo } from '../store/actions/peerActions';
+import { startBotJob, stopBotJob } from '../store/actions/botJobActions';
+import { BotJobState, BotJobType, botJobMenuEntries, kindsOf, providerBotPresent } from './botJobs';
 import { permissions } from './roles';
 import edumeetConfig from './edumeetConfig';
 import type { EdumeetConfig } from './types';
 import { gatewayAddress } from './sipSignIn';
+
+export interface AutomationBotJob {
+	type: BotJobType;
+	provider: string;
+	state: BotJobState | null;
+	botPresent: boolean;
+}
 
 export interface AutomationState {
 	roomState: string;
@@ -16,6 +25,8 @@ export interface AutomationState {
 		canModerate: boolean;
 		locked: boolean;
 		lobby: Array<{ id: string; name: string | null }>;
+		encrypted: boolean;
+		botJobs: AutomationBotJob[];
 	};
 }
 
@@ -32,6 +43,8 @@ export interface EdumeetAutomation {
 	muteAll(): Promise<boolean>;
 	stopAllVideo(): Promise<boolean>;
 	stopAllScreenshare(): Promise<boolean>;
+	startBotJob(type: string): Promise<boolean>;
+	stopBotJob(type: string): Promise<boolean>;
 }
 
 declare global {
@@ -59,6 +72,31 @@ export const createAutomationApi = (store: AutomationStore, config: SignInConfig
 	// The SIP gateway whose phones may hand a sign-in to this page: a phone of another gateway has no sign-in page here.
 	const gateway = gatewayUrl ? new URL(gatewayUrl).origin : null;
 
+	// The entries of the More menu, for those who can use them: the room server takes a job only
+	// from a signed-in moderator.
+	const botJobEntries = (): Array<{ type: BotJobType; providerId?: number; jobId?: string; info: AutomationBotJob }> => {
+		const { botJobs: { providers, jobs }, permissions: { loggedIn } } = store.getState();
+
+		if (!config.loginEnabled || !loggedIn || !has(permissions.MODERATE_ROOM)) return [];
+
+		return botJobMenuEntries(providers, jobs).map(({ type, stopJobId }) => {
+			const job = jobs.find(({ id }) => id === stopJobId);
+			const provider = providers.find((candidate) => kindsOf(candidate).includes(type));
+
+			return {
+				type,
+				providerId: provider?.id,
+				jobId: stopJobId,
+				info: {
+					type,
+					provider: job?.label ?? provider?.label ?? '',
+					state: job?.state ?? null,
+					botPresent: provider !== undefined && providerBotPresent(jobs, provider.id)
+				}
+			};
+		});
+	};
+
 	const moderate = (permission: string, action: () => unknown) => async (): Promise<boolean> => {
 		if (!joined() || !has(permission)) return false;
 
@@ -80,7 +118,9 @@ export const createAutomationApi = (store: AutomationStore, config: SignInConfig
 					canLock: has(permissions.CHANGE_ROOM_LOCK),
 					canModerate: has(permissions.MODERATE_ROOM),
 					locked: state.permissions.locked,
-					lobby: canPromote ? state.lobbyPeers.map(({ id, displayName }) => ({ id, name: displayName ?? null })) : []
+					lobby: canPromote ? state.lobbyPeers.map(({ id, displayName }) => ({ id, name: displayName ?? null })) : [],
+					encrypted: Boolean(state.room.e2eeEnabled),
+					botJobs: botJobEntries().map(({ info }) => info)
 				}
 			};
 		},
@@ -108,6 +148,24 @@ export const createAutomationApi = (store: AutomationStore, config: SignInConfig
 		closeMeeting: moderate(permissions.MODERATE_ROOM, closeMeeting),
 		muteAll: moderate(permissions.MODERATE_ROOM, muteAll),
 		stopAllVideo: moderate(permissions.MODERATE_ROOM, stopAllVideo),
-		stopAllScreenshare: moderate(permissions.MODERATE_ROOM, stopAllScreenshare)
+		stopAllScreenshare: moderate(permissions.MODERATE_ROOM, stopAllScreenshare),
+		startBotJob: async (type: string): Promise<boolean> => {
+			const entry = joined() ? botJobEntries().find((candidate) => candidate.type === type) : undefined;
+
+			if (!entry || entry.jobId) return false;
+
+			await store.dispatch(startBotJob(entry.type, entry.providerId));
+
+			return true;
+		},
+		stopBotJob: async (type: string): Promise<boolean> => {
+			const entry = joined() ? botJobEntries().find((candidate) => candidate.type === type) : undefined;
+
+			if (!entry?.jobId) return false;
+
+			await store.dispatch(stopBotJob(entry.jobId));
+
+			return true;
+		}
 	};
 };
