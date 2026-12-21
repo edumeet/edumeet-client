@@ -15,9 +15,14 @@ vi.mock('../store/actions/peerActions', () => ({
 	stopAllVideo: () => ({ type: 'stopAllVideo' }),
 	stopAllScreenshare: () => ({ type: 'stopAllScreenshare' })
 }));
+vi.mock('../store/actions/botJobActions', () => ({
+	startBotJob: (kind: string, providerId: number) => ({ type: 'startBotJob', kind, providerId }),
+	stopBotJob: (jobId: string) => ({ type: 'stopBotJob', jobId })
+}));
 
 import { createAutomationApi } from './automationApi';
 import type { RootState } from '../store/store';
+import type { BotJobInfo, BotProviderInfo } from './botJobs';
 
 const SIGN_IN: { loginEnabled: boolean; managementUrl?: string; sipGatewayUrl?: string } = { loginEnabled: true, managementUrl: 'https://mgmt.example.org', sipGatewayUrl: 'https://sip.example.org/' };
 
@@ -28,10 +33,14 @@ const make = ({
 	loggedIn = false,
 	locked = false,
 	signInResult = true,
+	e2eeEnabled = undefined as boolean | undefined,
+	providers = [] as BotProviderInfo[],
+	jobs = [] as BotJobInfo[],
 	config = SIGN_IN
 } = {}) => {
 	const state = {
-		room: { state: roomState },
+		room: { state: roomState, e2eeEnabled },
+		botJobs: { providers, jobs },
 		permissions: { permissions, loggedIn, locked },
 		lobbyPeers: lobby
 	} as unknown as RootState;
@@ -57,7 +66,9 @@ describe('createAutomationApi', () => {
 				canLock: true,
 				canModerate: false,
 				locked: true,
-				lobby: [ { id: 'a', name: 'Anna' }, { id: 'b', name: null } ]
+				lobby: [ { id: 'a', name: 'Anna' }, { id: 'b', name: null } ],
+				encrypted: false,
+				botJobs: []
 			}
 		});
 	});
@@ -121,6 +132,68 @@ describe('createAutomationApi', () => {
 
 		expect(await api.signIn('t')).toBe(true);
 		expect(dispatch).toHaveBeenCalledWith({ type: 'signInWithToken', token: 't' });
+	});
+
+	describe('recording and transcription on the server', () => {
+		const providers: BotProviderInfo[] = [ { id: 7, label: 'Recorder A', jobTypes: [ 'recorder', 'transcriber' ] } ];
+		const recording: BotJobInfo = { id: 'job1', type: 'recorder', label: 'Recorder A', providerId: 7, state: 'running', sessionId: 's' };
+		const moderator = { permissions: [ 'MODERATE_ROOM' ], loggedIn: true, providers };
+
+		it('lists what a signed-in moderator can start and stop', () => {
+			expect(make(moderator).api.state().moderator.botJobs).toEqual([
+				{ type: 'recorder', provider: 'Recorder A', state: null, botPresent: false },
+				{ type: 'transcriber', provider: 'Recorder A', state: null, botPresent: false }
+			]);
+			expect(make({ ...moderator, jobs: [ recording ], e2eeEnabled: true }).api.state().moderator).toMatchObject({
+				encrypted: true,
+				botJobs: [
+					{ type: 'recorder', provider: 'Recorder A', state: 'running', botPresent: true },
+					{ type: 'transcriber', provider: 'Recorder A', state: null, botPresent: true }
+				]
+			});
+		});
+
+		it.each([
+			[ 'who is not a moderator', { permissions: [ 'PROMOTE_PEER' ] } ],
+			[ 'who is not signed in', { loggedIn: false } ],
+			[ 'where sign-in is off', { config: { ...SIGN_IN, loginEnabled: false } } ],
+			[ 'in a room without a provider', { providers: [] } ]
+		])('offers and does nothing for a participant %s', async (_who, override) => {
+			const { api, dispatch } = make({ ...moderator, jobs: [ recording ], ...override });
+
+			expect(api.state().moderator.botJobs).toEqual([]);
+			expect(await api.startBotJob('transcriber')).toBe(false);
+			expect(await api.stopBotJob('recorder')).toBe(false);
+			expect(dispatch).not.toHaveBeenCalled();
+		});
+
+		it('starts a kind that does not run, with its provider', async () => {
+			const { api, dispatch } = make({ ...moderator, jobs: [ recording ] });
+
+			expect(await api.startBotJob('recorder')).toBe(false);
+			expect(await api.startBotJob('streamer')).toBe(false);
+			expect(await api.startBotJob('other')).toBe(false);
+			expect(dispatch).not.toHaveBeenCalled();
+			expect(await api.startBotJob('transcriber')).toBe(true);
+			expect(dispatch).toHaveBeenCalledWith({ type: 'startBotJob', kind: 'transcriber', providerId: 7 });
+		});
+
+		it('stops the job that runs', async () => {
+			const { api, dispatch } = make({ ...moderator, jobs: [ recording ] });
+
+			expect(await api.stopBotJob('transcriber')).toBe(false);
+			expect(await api.stopBotJob('recorder')).toBe(true);
+			expect(dispatch).toHaveBeenCalledTimes(1);
+			expect(dispatch).toHaveBeenCalledWith({ type: 'stopBotJob', jobId: 'job1' });
+		});
+
+		it('does neither outside the meeting', async () => {
+			const { api, dispatch } = make({ ...moderator, jobs: [ recording ], roomState: 'lobby' });
+
+			expect(await api.startBotJob('transcriber')).toBe(false);
+			expect(await api.stopBotJob('recorder')).toBe(false);
+			expect(dispatch).not.toHaveBeenCalled();
+		});
 	});
 
 	it('signs out on the page', async () => {

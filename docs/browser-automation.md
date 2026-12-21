@@ -122,7 +122,7 @@ browser of a SIP room system, uses it to sign in and to do the moderator actions
 
 | Function | What it does |
 | --- | --- |
-| `state()` | Returns `roomState`, the sign-in state (`signIn.available`, `signIn.signedIn`, and `signIn.gateway`, the origin of the SIP gateway from `sipGatewayUrl`, or `null`) and the moderator state: `moderator.canPromote`, `canLock`, `canModerate`, `locked`, and `lobby`, the people in the lobby (`id`, and `name`, which is `null` until the page knows it). `lobby` is empty when the participant may not admit people. |
+| `state()` | Returns `roomState`, the sign-in state (`signIn.available`, `signIn.signedIn`, and `signIn.gateway`, the origin of the SIP gateway from `sipGatewayUrl`, or `null`) and the moderator state: `moderator.canPromote`, `canLock`, `canModerate`, `locked`, and `lobby`, the people in the lobby (`id`, and `name`, which is `null` until the page knows it). `lobby` is empty when the participant may not admit people. `moderator.encrypted` says whether the room is end-to-end encrypted. `moderator.botJobs` lists the server recording, live stream and transcription that the participant can start or stop: `type` (`recorder`, `streamer` or `transcriber`), `provider` (its name), `state` (`null` when it does not run, else `starting`, `joined`, `running` or `interrupted`) and `botPresent` (the bot of the provider is already in the room). It is empty when the participant is not signed in or not a moderator, or when the room has no provider. |
 | `signIn(token)` | Signs in with a token of the management server, as the sign-in of the page does. The rights change at once. |
 | `signOut()` | Signs out on this page only. It opens no sign-out page. |
 | `admit(peerId)` | Admits one person from the lobby. |
@@ -130,6 +130,7 @@ browser of a SIP room system, uses it to sign in and to do the moderator actions
 | `lock()`, `unlock()` | Locks or unlocks the room. As with the button, unlocking admits everyone in the lobby. |
 | `closeMeeting()` | Closes the meeting for everyone. |
 | `muteAll()`, `stopAllVideo()`, `stopAllScreenshare()` | The moderator actions of the participant list. |
+| `startBotJob(type)`, `stopBotJob(type)` | Starts or stops the server recording, live stream or transcription, without the question of the dialog. With more than one provider for a type, the first one is used. |
 
 All functions except `state()` return a promise of `true` when the page sent the action to the room
 server, as the button does; `state()` then shows the result. They return `false` when the participant
