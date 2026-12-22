@@ -21,6 +21,7 @@ import type { E2eeService } from './e2eeService';
 import { Logger } from '../utils/Logger';
 import edumeetConfig from '../utils/edumeetConfig';
 import { audioOnlyCapabilities, transcriberPage } from '../utils/botJobs';
+import { preferredSpatialLayer } from '../utils/preferredSpatialLayer';
 import { fileService } from '../store/store';
 
 const logger = new Logger('MediaService');
@@ -597,15 +598,14 @@ export class MediaService extends EventEmitter {
 							let lastSpatialLayer = 2;
 
 							resolutionWatcher.on('newResolution', (resolution) => {
-								const { width } = resolution;
-
-								// Spatial layer is chosen by rendered width using fixed thresholds; temporal layer is
+								// Spatial layer is chosen by rendered width in screen pixels (CSS width times the pixel ratio,
+								// at most 2) using fixed thresholds; temporal layer is
 								// always set to the highest index (2). Both values may exceed the actual max layers
 								// for this consumer (e.g. SVC L2T2 has max SL=1, TL=1). mediasoup silently clamps
 								// out-of-range requests to the available maximum, so the effective result is always
 								// the highest layer that matches the rendered size — correct quality without needing
 								// to know the exact layer counts per consumer.
-								const spatialLayer = width >= 480 ? width >= 960 ? 2 : 1 : 0;
+								const spatialLayer = preferredSpatialLayer(resolution.width, window.devicePixelRatio);
 								const temporalLayer = 2;
 
 								if (spatialLayer === lastSpatialLayer)
