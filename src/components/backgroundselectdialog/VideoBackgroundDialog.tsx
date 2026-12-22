@@ -1,14 +1,10 @@
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteForever from '@mui/icons-material/DeleteForever';
-import { Button } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
-import { clearImageStorage } from '../../store/actions/meActions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { uiActions } from '../../store/slices/uiSlice';
 import GenericDialog from '../genericdialog/GenericDialog';
-import { closeLabel, removeAllImagesLabel, selectVideoBackgroundLabel } from '../translated/translatedComponents';
+import { selectVideoBackgroundLabel } from '../translated/translatedComponents';
 import BackgroundPicker, { SelectedBackground } from './BackgroundPicker';
-import UploadImageButton from './UploadFileButton';
+import BackgroundDialogActions from './BackgroundDialogActions';
 import MediaPreview from '../mediapreview/MediaPreview';
 import { BackgroundConfig, BackgroundType } from '../../utils/types';
 import { loadVideoBackground, setVideoBackground, updateVideoSettings } from '../../store/actions/mediaActions';
@@ -69,11 +65,6 @@ const VideoBackgroundDialog = (): React.JSX.Element => {
 		dispatch(updateVideoSettings());
 	};
 
-	const handleClearStorage = (): void => {
-		dispatch(clearImageStorage());
-		disableImageBackground();
-	};
-
 	// The dialog stays open until the chosen image is on. Its preview may be the only one (webcam menu), and closing
 	// would stop that preview in the middle of the restart, which could leave the camera running afterwards.
 	const handleSelectBackground = async (selected: SelectedBackground | null): Promise<void> => {
@@ -114,27 +105,7 @@ const VideoBackgroundDialog = (): React.JSX.Element => {
 					<DialogPreview />
 				</BackgroundPicker>
 			}
-			actions={
-				<>
-					<UploadImageButton />
-					<Button
-						color='secondary'
-						onClick={ handleClearStorage }
-						size='small'
-						startIcon={ <DeleteForever /> }
-					>
-						{ removeAllImagesLabel() }
-					</Button>
-					<Button
-						onClick={ handleCloseVideoBackgroundDialog }
-						size='small'
-						startIcon={ <CloseIcon /> }
-						variant='contained'
-					>
-						{closeLabel()}
-					</Button>
-				</>
-			}
+			actions={ <BackgroundDialogActions onClose={ handleCloseVideoBackgroundDialog } /> }
 		/>
 	);
 };

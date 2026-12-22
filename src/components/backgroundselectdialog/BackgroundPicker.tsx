@@ -14,6 +14,18 @@ export interface SelectedBackground {
 	imageUrl: string
 }
 
+const listSx = {
+	width: 'fit-content',
+	margin: 'auto',
+	height: '100%',
+};
+
+const phoneListSx = {
+	...listSx,
+	width: '100%',
+	'& img': { width: '100%' },
+};
+
 const NoneTile = (): React.JSX.Element => {
 	return (<Box sx={{ height: 164, width: 150 }} />);
 };
@@ -77,11 +89,7 @@ const BackgroundPicker = ({
 			<br />
 
 			{ showDefaultTile && { ...(<ImageList
-				sx={{
-					width: 'fit-content',
-					margin: 'auto',
-					height: '100%',
-				}}
+				sx={ isSm ? listSx : phoneListSx }
 				cols={isMd ? 5 : (isSm ? 3 : 2)}
 				rowHeight={164}>
 
@@ -103,11 +111,7 @@ const BackgroundPicker = ({
 			<br />
 
 			<ImageList
-				sx={{
-					width: 'fit-content',
-					margin: 'auto',
-					height: '100%',
-				}}
+				sx={ isSm ? listSx : phoneListSx }
 				cols={isMd ? 5 : (isSm ? 3 : 2)}
 				rowHeight={164}>
 				{thumbnails.map((item) => (

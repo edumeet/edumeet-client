@@ -1,7 +1,7 @@
 import { CloudUpload } from '@mui/icons-material';
-import { Button } from '@mui/material';
-import React from 'react';
-import { uploadFileLabel } from '../translated/translatedComponents';
+import { Button, CircularProgress } from '@mui/material';
+import React, { useState } from 'react';
+import { addImageLabel } from '../translated/translatedComponents';
 import { saveImage } from '../../store/actions/meActions';
 import { useAppDispatch } from '../../store/hooks';
 import { ThumbnailItem } from '../../services/clientImageService';
@@ -13,19 +13,28 @@ interface UploadFileButtonProps {
 
 export const UploadImageButton = ({ afterImageUploadHook }: UploadFileButtonProps): React.JSX.Element => {
 	const dispatch = useAppDispatch();
+	const [ adding, setAdding ] = useState(false);
 
 	const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-		const files: FileList | null = event.target.files;
+		const files = Array.from(event.target.files ?? []);
 
-		if (!files?.length) return;
+		event.target.value = '';
 
-		let newThumbnail;
+		if (!files.length) return;
 
-		for (const file of files) {
-			newThumbnail = await dispatch(saveImage(file));
+		setAdding(true);
+
+		try {
+			let newThumbnail;
+
+			for (const file of files) {
+				newThumbnail = (await dispatch(saveImage(file))) ?? newThumbnail;
+			}
+
+			if (newThumbnail) afterImageUploadHook?.(newThumbnail);
+		} finally {
+			setAdding(false);
 		}
-
-		if (newThumbnail) afterImageUploadHook?.(newThumbnail);
 	};
 
 	return (
@@ -33,13 +42,15 @@ export const UploadImageButton = ({ afterImageUploadHook }: UploadFileButtonProp
 			component="label"
 			role={undefined}
 			size='small'
-			startIcon={<CloudUpload />}
+			disabled={adding}
+			startIcon={adding ? <CircularProgress size={16} color='inherit' /> : <CloudUpload />}
 			variant="contained"
 		>
-			{ uploadFileLabel() }
+			{ addImageLabel() }
 			<input
 				hidden
 				multiple
+				accept='image/*'
 				onChange={ handleFileUpload }
 				type='file' />
 		</Button>

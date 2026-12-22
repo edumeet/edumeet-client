@@ -172,8 +172,10 @@ export class ClientImageService {
 	 * @returns ThumbnailItem of saved image
 	 */
 	public async saveImageAndThumbnail(image: File): Promise<ThumbnailItem> {
+		const thumbnailImage = await this.generateThumbnail(image);
+
 		await this.saveImage(`${image.name}`, image);
-		const thumbnail = await this.saveImage(image.name + THUMBNAIL_SUFFIX, await this.generateThumbnail(image));
+		const thumbnail = await this.saveImage(image.name + THUMBNAIL_SUFFIX, thumbnailImage);
 
 		return {
 			imageName: image.name,
@@ -200,6 +202,7 @@ export class ClientImageService {
 			img.src = URL.createObjectURL(file);
 
 			img.onload = () => {
+				URL.revokeObjectURL(img.src);
 				const canvas = document.createElement('canvas');
 				let width = img.width;
 				let height = img.height;
@@ -231,7 +234,10 @@ export class ClientImageService {
 				}, 'image/png', 0.4);
 			};
 
-			img.onerror = () => reject(new Error('Failed to load image'));
+			img.onerror = () => {
+				URL.revokeObjectURL(img.src);
+				reject(new Error('Failed to load image'));
+			};
 		});
 	}
 
