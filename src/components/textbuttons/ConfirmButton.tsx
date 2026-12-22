@@ -1,4 +1,4 @@
-import { Button, ButtonProps } from '@mui/material';
+import { Button, ButtonProps, IconButton, SxProps, Theme, Tooltip } from '@mui/material';
 import { ReactNode, useState } from 'react';
 import GenericDialog from '../genericdialog/GenericDialog';
 import {
@@ -12,6 +12,9 @@ interface ConfirmButtonProps extends Pick<ButtonProps, 'size' | 'color' | 'varia
 	confirmTitle?: string;
 	disabled?: boolean;
 	onConfirm: () => void;
+	icon?: ReactNode;
+	startIcon?: ReactNode;
+	sx?: SxProps<Theme>;
 }
 
 const ConfirmButton = ({
@@ -20,6 +23,9 @@ const ConfirmButton = ({
 	confirmTitle,
 	disabled,
 	onConfirm,
+	icon,
+	startIcon,
+	sx,
 	size,
 	color = 'error',
 	variant = 'contained',
@@ -35,16 +41,33 @@ const ConfirmButton = ({
 
 	return (
 		<>
-			<Button
-				aria-label={label}
-				color={color}
-				variant={variant}
-				onClick={() => setConfirmOpen(true)}
-				disabled={disabled}
-				size={size}
-			>
-				{ label }
-			</Button>
+			{ icon ? (
+				<Tooltip title={label}>
+					<IconButton
+						aria-label={label}
+						color={color}
+						onClick={() => setConfirmOpen(true)}
+						disabled={disabled}
+						size={size}
+						sx={sx}
+					>
+						{ icon }
+					</IconButton>
+				</Tooltip>
+			) : (
+				<Button
+					aria-label={label}
+					color={color}
+					variant={variant}
+					onClick={() => setConfirmOpen(true)}
+					disabled={disabled}
+					size={size}
+					startIcon={startIcon}
+					sx={sx}
+				>
+					{ label }
+				</Button>
+			) }
 
 			<GenericDialog
 				open={confirmOpen}

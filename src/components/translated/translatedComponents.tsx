@@ -786,10 +786,15 @@ export const downloadFileLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Download'
 });
 
-export const uploadFileLabel = (): string => intl.formatMessage({
-	id: 'filesharing.upload',
-	defaultMessage: 'Upload file'
+export const addImageLabel = (): string => intl.formatMessage({
+	id: 'label.addImage',
+	defaultMessage: 'Add image'
 });
+
+export const imageNotAddedLabel = (fileName: string): string => intl.formatMessage({
+	id: 'label.imageNotAdded',
+	defaultMessage: 'Could not add {fileName}.'
+}, { fileName });
 
 export const saveFileLabel = (): string => intl.formatMessage({
 	id: 'filesharing.save',
@@ -910,6 +915,21 @@ export const applyLabel = (): string => intl.formatMessage({
 export const removeAllImagesLabel = (): string => intl.formatMessage({
 	id: 'label.removeAllImages',
 	defaultMessage: 'Remove all images'
+});
+
+export const removeAllImagesConfirmLabel = (): string => intl.formatMessage({
+	id: 'label.removeAllImagesConfirm',
+	defaultMessage: 'All your images will be removed from this device.'
+});
+
+export const removeAllImagesInUseLabel = (): string => intl.formatMessage({
+	id: 'label.removeAllImagesInUse',
+	defaultMessage: 'This also removes the image you are using as a background.'
+});
+
+export const cameraBackgroundToBlurLabel = (): string => intl.formatMessage({
+	id: 'label.cameraBackgroundToBlur',
+	defaultMessage: 'Your camera background then changes to blur.'
 });
 
 export const roomBgLabel = (): string => intl.formatMessage({

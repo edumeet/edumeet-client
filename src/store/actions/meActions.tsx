@@ -6,6 +6,8 @@ import { AppThunk } from '../store';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { BackgroundType } from '../../utils/types';
 import { updateVideoSettings } from './mediaActions';
+import { notificationsActions } from '../slices/notificationsSlice';
+import { imageNotAddedLabel } from '../../components/translated/translatedComponents';
 
 const logger = new Logger('MeActions');
 
@@ -201,14 +203,22 @@ export const loadThumbnails = (
  */
 export const saveImage = (
 	image: File,
-): AppThunk<Promise<ThumbnailItem>> => async (
+): AppThunk<Promise<ThumbnailItem | undefined>> => async (
 	dispatch, _getState, { clientImageService }
 ) => {
-	const thumbnailItem = await clientImageService.saveImageAndThumbnail(image);
+	try {
+		const thumbnailItem = await clientImageService.saveImageAndThumbnail(image);
 
-	dispatch(meActions.addThumbnail(thumbnailItem));
+		dispatch(meActions.addThumbnail(thumbnailItem));
 
-	return thumbnailItem;
+		return thumbnailItem;
+	} catch (error) {
+		logger.debug('saveImage() [error:%o]', error);
+		dispatch(notificationsActions.enqueueNotification({
+			message: imageNotAddedLabel(image.name),
+			options: { variant: 'error' }
+		}));
+	}
 };
 
 /**
@@ -240,12 +250,12 @@ export const deleteImage = (
 
 	if (!isVideoBackground) return;
 
-	logger.debug('deleteImage() the image was the video background, removing it');
+	logger.debug('deleteImage() the image was the video background, removing it, blur instead');
 
 	await clientImageService.removeEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
 
 	if (getState().me.videoBackgroundEffect?.type === BackgroundType.IMAGE) {
-		dispatch(meActions.setVideoBackgroundEffectDisabled());
+		dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.BLUR }));
 		await dispatch(updateVideoSettings());
 	}
 };
@@ -255,6 +265,17 @@ export const deleteImage = (
  */
 export const clearImageStorage = (
 ): AppThunk<Promise<void>> => async (dispatch, getState, { clientImageService }) => {
-	await clientImageService.clearStorage(getState().me.thumbnailList);
+	const thumbnails = getState().me.thumbnailList;
+
 	dispatch(meActions.setThumbnailList([]));
+	dispatch(meActions.setSelectedDestop(null));
+
+	if (getState().me.videoBackgroundEffect?.type === BackgroundType.IMAGE) {
+		dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.BLUR }));
+		await dispatch(updateVideoSettings());
+	}
+
+	await clientImageService.clearStorage(thumbnails);
+	await clientImageService.removeEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
+	await clientImageService.removeEarmarkedImage(ImageKeys.DESKTOP_BACKGROUND);
 };

@@ -1,15 +1,12 @@
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteForever from '@mui/icons-material/DeleteForever';
-import { Button } from '@mui/material';
 import { useEffect } from 'react';
-import { clearImageStorage, loadUserBackground } from '../../store/actions/meActions';
+import { loadUserBackground } from '../../store/actions/meActions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { meActions } from '../../store/slices/meSlice';
 import { uiActions } from '../../store/slices/uiSlice';
 import GenericDialog from '../genericdialog/GenericDialog';
-import { closeLabel, removeAllImagesLabel, selectBackgroundLabel } from '../translated/translatedComponents';
+import { selectBackgroundLabel } from '../translated/translatedComponents';
 import BackgroundPicker from './BackgroundPicker';
-import UploadImageButton from './UploadFileButton';
+import BackgroundDialogActions from './BackgroundDialogActions';
 import { RoomBackgroundPreview } from './RoomBackgroundPreview';
 import RoomBackgroundTile from './RoomBackgroundTile';
 
@@ -25,11 +22,6 @@ const BackgroundSelectDialog = (): React.JSX.Element => {
 
 		checkForSavedBackground();
 	}, []);
-
-	const handleClearStorage = (): void => {
-		dispatch(clearImageStorage());
-		dispatch(meActions.setSelectedDestop(null));
-	};
 
 	const handleCloseDialog = (): void => {
 		dispatch(uiActions.setUi({ backgroundSelectDialogOpen: !backgroundSelectDialogOpen }));
@@ -49,27 +41,7 @@ const BackgroundSelectDialog = (): React.JSX.Element => {
 					<RoomBackgroundPreview selectedBackground={ selectedBackground?.imageUrl } />
 				</BackgroundPicker>
 			}
-			actions={
-				<>
-					<UploadImageButton />
-					<Button
-						color='secondary'
-						onClick={handleClearStorage}
-						size='small'
-						startIcon={<DeleteForever />}
-					>
-						{removeAllImagesLabel()}
-					</Button>
-					<Button
-						onClick={handleCloseDialog}
-						size='small'
-						startIcon={<CloseIcon />}
-						variant='contained'
-					>
-						{closeLabel()}
-					</Button>
-				</>
-			}
+			actions={ <BackgroundDialogActions onClose={ handleCloseDialog } /> }
 		/>
 	);
 };

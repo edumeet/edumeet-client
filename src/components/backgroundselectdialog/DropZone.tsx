@@ -24,7 +24,7 @@ export const DropZone = ({ afterImageDropHook, children }: UploadFileButtonProps
 		let newThumbnail;
 
 		for (const file of droppedFiles) {
-			newThumbnail = await dispatch(saveImage(file));
+			newThumbnail = (await dispatch(saveImage(file))) ?? newThumbnail;
 		}
 
 		if (newThumbnail) await afterImageDropHook(newThumbnail);
