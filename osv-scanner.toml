@@ -9,3 +9,15 @@ id = "CVE-2024-29415"
 #     field maps ./server.js to false, so it is excluded from the browser bundle.
 # Re-check if bittorrent-tracker ever drops the ip dependency.
 reason = "ip@2.0.1 has no patched version upstream (node-ip unmaintained); the affected isPublic path lives in bittorrent-tracker's UDP tracker server, which the browser field excludes from our bundle."
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+# parse5 7.3.0 (CVE-2026-133245: two low surrogates make the HTML parser throw). Never runs here:
+#   * parse5 comes only with jsdom 26.1.0, which fabric lists as an optional dependency for Node.js
+#     and vitest as an optional peer. The browser bundle contains neither, and the tests run in the
+#     "node" environment (vitest.config.mts), so jsdom is installed but never loaded.
+#   * Not fixable in place: the fix exists only in parse5 8.1.1, and fabric 7.4.0 asks for jsdom
+#     ^26.1.0, which needs parse5 ^7.
+# Re-check when fabric moves to jsdom 28 or later.
+ignoreUntil = 2027-03-24
+reason = "parse5 7.3.0 comes only with jsdom, an optional dependency of fabric (Node.js only) and an optional peer of vitest; neither is in the browser bundle and the tests run in the node environment, so it is never loaded. The fix exists only in parse5 8.1.1, which fabric's jsdom ^26 cannot take."
