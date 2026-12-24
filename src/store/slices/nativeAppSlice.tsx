@@ -8,6 +8,7 @@ export interface AppAudioRoute {
 
 export interface NativeAppState {
 	inApp: boolean;
+	appRoutesAudio: boolean;
 	audioRoutes: AppAudioRoute[];
 	pip: boolean;
 	held: boolean;
@@ -17,6 +18,7 @@ export interface NativeAppState {
 
 const initialState: NativeAppState = {
 	inApp: false,
+	appRoutesAudio: false,
 	audioRoutes: [],
 	pip: false,
 	held: false,
@@ -30,6 +32,9 @@ const nativeAppSlice = createSlice({
 	reducers: {
 		setInApp: (state) => {
 			state.inApp = true;
+		},
+		setAppRoutesAudio: (state, action: PayloadAction<boolean>) => {
+			state.appRoutesAudio = action.payload;
 		},
 		setAudioRoutes: (state, action: PayloadAction<AppAudioRoute[]>) => {
 			state.audioRoutes = action.payload;
@@ -49,9 +54,13 @@ const nativeAppSlice = createSlice({
 	},
 	extraReducers: (builder) => {
 		// Any unmute ends a mute that a headset or car caused, so a later system unmute cannot reopen a mic muted in the page.
+		// So does opening the microphone again: the system unmutes it then without the user.
 		builder
 			.addCase(meActions.setAudioMuted, (state, action) => {
 				if (!action.payload) state.mutedBySystem = false;
+			})
+			.addCase(meActions.setAudioInProgress, (state, action) => {
+				if (action.payload) state.mutedBySystem = false;
 			})
 			.addCase(meActions.setMicEnabled, (state, action) => {
 				if (action.payload) state.micOffForCall = false;

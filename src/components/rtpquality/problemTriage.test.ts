@@ -7,6 +7,7 @@ type FakeTrack = {
 	kind?: 'audio' | 'video';
 	readyState?: MediaStreamTrack['readyState'];
 	paused?: boolean;
+	remoteOutboundTrackPaused?: boolean;
 	score?: number;
 	reasons?: Record<string, number>;
 	issues?: string[];
@@ -23,6 +24,7 @@ const fakeMonitor = ({ issues = [], tracks = {}, stability = [] }: { issues?: st
 			kind: track.kind ?? 'video',
 			readyState: track.readyState ?? 'live',
 			paused: track.paused ?? false,
+			remoteOutboundTrackPaused: track.remoteOutboundTrackPaused ?? false,
 			calculatedScore: { weight: 1, value: track.score, reasons: track.reasons },
 			issues: { keys: () => registry.keys(), get: (key: string) => registry.get(key) },
 			getOutboundRtps: () => [ { qualityLimitationReason: track.qualityLimitationReason } ],
@@ -50,6 +52,21 @@ const fakeMonitor = ({ issues = [], tracks = {}, stability = [] }: { issues?: st
 describe('ownProblem', () => {
 	test('a healthy client shows nothing', () => {
 		expect(ownProblem(fakeMonitor({ tracks: { mic: { direction: 'outbound', score: 5 } } }))).toBeUndefined();
+	});
+
+	test.each([
+		[ 'live', {}, 'downlink' ],
+		[ 'ended', { readyState: 'ended' as const }, undefined ],
+		[ 'paused here', { paused: true }, undefined ],
+		[ 'paused by the sender', { remoteOutboundTrackPaused: true }, undefined ],
+	])('a saturated download with an incoming video that is %s', (_, state, kind) => {
+		const monitor = fakeMonitor({ issues: [ 'downlink-congestion' ], tracks: { video: { direction: 'inbound', ...state } } });
+
+		expect(ownProblem(monitor)?.kind).toBe(kind);
+	});
+
+	test('a saturated download without any incoming video', () => {
+		expect(ownProblem(fakeMonitor({ issues: [ 'downlink-congestion' ] }))).toBeUndefined();
 	});
 
 	test('names an actionable issue on the user\'s own side', () => {
