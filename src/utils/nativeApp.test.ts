@@ -61,8 +61,14 @@ describe('handleAppMessage', () => {
 	it('switches to app mode and sends the theme colour', () => {
 		const actions = run({ type: 'appInfo', features: [ 'callState', 'pip' ] });
 
-		expect(actions).toEqual([ nativeAppActions.setInApp() ]);
+		expect(actions).toEqual([ nativeAppActions.setInApp(), nativeAppActions.setAppRoutesAudio(false) ]);
 		expect(postMessage).toHaveBeenCalledWith(JSON.stringify({ type: 'theme', background: '#1a2b3c' }));
+	});
+
+	it('leaves the audio devices to an app that announces audio routes', () => {
+		expect(run({ type: 'appInfo', features: [ 'callState', 'audioRoutes' ] })).toContainEqual(nativeAppActions.setAppRoutesAudio(true));
+		expect(run({ type: 'appInfo', features: 'audioRoutes' })).toContainEqual(nativeAppActions.setAppRoutesAudio(false));
+		expect(run({ type: 'appInfo' })).toContainEqual(nativeAppActions.setAppRoutesAudio(false));
 	});
 
 	it('keeps only well-formed audio routes', () => {
@@ -177,5 +183,17 @@ describe('the bridge', () => {
 
 	it('takes the first colour of the theme background', () => {
 		expect(themeBackgroundColor()).toBe('#1a2b3c');
+	});
+});
+
+describe('a mute by the system', () => {
+	const muted = nativeAppSlice.reducer(undefined, nativeAppActions.setMutedBySystem(true));
+
+	it('ends with opening the microphone again, so that a system unmute cannot switch it on', () => {
+		expect(nativeAppSlice.reducer(muted, meActions.setAudioInProgress(true)).mutedBySystem).toBe(false);
+	});
+
+	it('stays while the microphone is left alone', () => {
+		expect(nativeAppSlice.reducer(muted, meActions.setAudioInProgress(false)).mutedBySystem).toBe(true);
 	});
 });

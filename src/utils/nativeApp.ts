@@ -63,6 +63,7 @@ export const handleAppMessage = (message: AppMessage, dispatch: AppDispatch, get
 			const background = themeBackgroundColor();
 
 			dispatch(nativeAppActions.setInApp());
+			dispatch(nativeAppActions.setAppRoutesAudio(Array.isArray(message.features) && message.features.includes('audioRoutes')));
 			if (background) sendToApp({ type: 'theme', background });
 			break;
 		}

@@ -39,7 +39,7 @@ const MicButton = (props: ControlButtonProps): React.JSX.Element => {
 	const dispatch = useAppDispatch();
 	const micEnabled = useAppSelector((state) => state.me.micEnabled);
 	const audioMuted = useAppSelector((state) => state.me.audioMuted);
-	const inApp = useAppSelector((state) => state.nativeApp.inApp);
+	const appRoutesAudio = useAppSelector((state) => state.nativeApp.appRoutesAudio);
 	const canSwitchAudioRoute = useAppSelector((state) => state.nativeApp.audioRoutes.length > 1);
 	const hasAudioPermission = usePermissionSelector(permissions.SHARE_AUDIO);
 	const { canSendMic, audioInProgress } = useAppSelector((state) => state.me);
@@ -50,15 +50,15 @@ const MicButton = (props: ControlButtonProps): React.JSX.Element => {
 	const [ micMoreAnchorEl, setMicMoreAnchorEl ] = useState<HTMLElement | null>();
 	const isMicMoreOpen = Boolean(micMoreAnchorEl);
 
-	// In a native app the system routes the audio, so the arrow opens the app's audio sheet.
+	// An app that routes the audio itself opens its own audio sheet from the arrow.
 	const handleOpenSelect = (event: React.MouseEvent<HTMLSpanElement, MouseEvent>) => {
 		event.stopPropagation();
-		if (inApp) sendToApp({ type: 'openAudioRoutes' });
+		if (appRoutesAudio) sendToApp({ type: 'openAudioRoutes' });
 		else setMicMoreAnchorEl(anchorRef.current);
 	};
 
 	const handleTouchStart = () => {
-		if (!anchorRef.current || inApp) return;
+		if (!anchorRef.current || appRoutesAudio) return;
 
 		timeout.current = setTimeout(() => {
 			setMicMoreAnchorEl(anchorRef.current);
@@ -107,7 +107,7 @@ const MicButton = (props: ControlButtonProps): React.JSX.Element => {
 				<MicStateIcon micState={micState} />
 			</ControlButton>
 
-			{ (!inApp || canSwitchAudioRoute) && <SettingsBadge
+			{ (!appRoutesAudio || canSwitchAudioRoute) && <SettingsBadge
 				color='primary'
 				onClick={(event) => handleOpenSelect(event)} /> }
 

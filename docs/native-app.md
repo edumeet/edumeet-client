@@ -49,9 +49,9 @@ and other participants cannot send messages to the page in the name of the app.
 
 After `appInfo`, the page changes:
 
-- The microphone and speaker choosers are hidden, because the app routes the audio.
-- The arrow of the microphone button opens the audio routes of the app (only with more than one
-  route).
+- With the feature `audioRoutes`, the app routes the audio: the microphone and speaker choosers are
+  hidden, and the arrow of the microphone button opens the audio routes of the app (only with more
+  than one route). Without it, the page keeps its own choosers.
 - The More menu of the bottom bar shows Invite (`share`) and Minimize (`minimize`).
 - The page sends `callState` at each change.
 

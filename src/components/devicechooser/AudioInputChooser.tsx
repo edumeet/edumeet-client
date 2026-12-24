@@ -38,7 +38,7 @@ const AudioInputChooser = ({
 	const audioDevice = useAppSelector((state) => state.settings.selectedAudioDevice);
 	const previewMicTrackId = useAppSelector((state) => state.me.previewMicTrackId);
 	const os = useAppSelector((state) => state.me.browser.os);
-	const inApp = useAppSelector((state) => state.nativeApp.inApp);
+	const appRoutesAudio = useAppSelector((state) => state.nativeApp.appRoutesAudio);
 	const [ selectedAudioDevice, setSelectedAudioDevice ] = useState(audioDevice);
 
 	const handleDeviceChange = (deviceId: string): void => {
@@ -66,7 +66,7 @@ const AudioInputChooser = ({
 
 	return (
 		<>
-			{ !inApp && audioDevices.length > 1 &&
+			{ !appRoutesAudio && audioDevices.length > 1 &&
 				<ChooserDiv>
 					<DeviceChooser
 						value={selectedAudioDevice ?? ''}

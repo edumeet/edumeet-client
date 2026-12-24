@@ -50,6 +50,9 @@ const isOutbound = (track: ClientMonitor['tracks'][number]): track is OutboundTr
 
 const sending = (track: OutboundTrackMonitor): boolean => track.readyState === 'live' && !track.paused;
 
+const incomingVideo = (track: ClientMonitor['tracks'][number]): boolean =>
+	track.direction === 'inbound' && track.kind === 'video' && track.readyState === 'live' && !track.paused && !track.remoteOutboundTrackPaused;
+
 const encoderLimitedByCpu = (monitor: ClientMonitor): boolean =>
 	monitor.tracks.filter(isOutbound).some((track) =>
 		track.kind === 'video' &&
@@ -58,6 +61,8 @@ const encoderLimitedByCpu = (monitor: ClientMonitor): boolean =>
 
 const ownIssueActive = (monitor: ClientMonitor, type: string): boolean => {
 	if (type === 'cpulimitation') return encoderLimitedByCpu(monitor);
+	// The library keeps this issue open when the incoming video ends altogether.
+	if (type === 'downlink-congestion' && !monitor.tracks.some(incomingVideo)) return false;
 
 	return monitor.getActiveIssuesByType(type).length > 0;
 };
