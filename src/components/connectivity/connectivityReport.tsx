@@ -87,15 +87,23 @@ export const CHECK_ORDER: ConnectivityCheckId[] = [
  */
 const TRACK_LEVEL_ISSUE_TYPES = new Set([ 'dry-inbound-track', 'dry-outbound-track', 'rtp-sender-stalled' ]);
 
+/**
+ * Raised when a receiving connection goes silent, which is normal while nothing
+ * is being sent to this client. A dead path still raises the other ICE issues.
+ */
+const SILENCE_ISSUE_TYPE = 'ice-transport-stalled';
+
 const activeIssuesOf = (
 	monitor: ClientMonitor,
 	id: ConnectivityCheckId,
 	stalled: boolean,
+	mediaDue: boolean,
 ): QualityIssue[] => {
 	const types: string[] = [];
 
 	for (const type of CHECK_ISSUE_TYPES[id]) {
 		if (!stalled && TRACK_LEVEL_ISSUE_TYPES.has(type)) continue;
+		if (!mediaDue && type === SILENCE_ISSUE_TYPE) continue;
 		if (monitor.getActiveIssuesByType(type).length > 0) types.push(type);
 	}
 
@@ -215,7 +223,7 @@ export const buildConnectivityReport = (
 	};
 
 	const checks: ConnectivityCheck[] = CHECK_ORDER.map((id) => {
-		const issues = activeIssuesOf(monitor, id, stalled[id] ?? true);
+		const issues = activeIssuesOf(monitor, id, stalled[id] ?? true, !skipReason);
 
 		switch (id) {
 			case 'candidates':

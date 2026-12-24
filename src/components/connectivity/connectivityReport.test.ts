@@ -85,3 +85,23 @@ describe('buildConnectivityReport, receiving media', () => {
 		expect(inboundCheck(fakeMonitor({ receiving: 24000 }), 'nothingSent').status).toBe('ok');
 	});
 });
+
+describe('icePath check', () => {
+	const icePath = (issue: string, inbound: InboundExpectation, receiving = 0) =>
+		buildConnectivityReport(fakeMonitor({ issues: [ issue ], receiving }), { inbound });
+
+	test.each<InboundExpectation>([ 'alone', 'nothingSent' ])('a silent connection is no problem while nothing is due (%s)', (inbound) => {
+		const report = icePath('ice-transport-stalled', inbound);
+
+		expect(report.culprit).toBeUndefined();
+		expect(report.checks.find((check) => check.id === 'icePath')).toMatchObject({ status: 'ok', issues: [] });
+	});
+
+	test('a silent connection is reported while media is due', () => {
+		expect(icePath('ice-transport-stalled', 'due').culprit).toBe('icePath');
+	});
+
+	test.each([ 'ice-disconnected', 'ice-connection-failed' ])('%s is reported also alone in the room', (issue) => {
+		expect(icePath(issue, 'alone').culprit).toBe('icePath');
+	});
+});
