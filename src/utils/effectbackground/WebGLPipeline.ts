@@ -26,12 +26,12 @@ export const webglConfig = {
 export const createWebGLPipeline = ({
 	source,
 	canvas,
-	backend,
-	segmentation,
+	segmenter,
 	backgroundConfig,
 	backgroundImage,
 }: BackgroundPipelineOptions): BackgroundEffectPipeline => {
 	const worker = new WebGLWorker();
+	const segmentation = { width: segmenter.width, height: segmenter.height };
 
 	const gl = canvas.getContext('webgl2');
 
@@ -97,8 +97,7 @@ export const createWebGLPipeline = ({
 		mainVertexShader,
 		positionBuffer,
 		texCoordBuffer,
-		segmentation,
-		backend
+		segmentation
 	);
 
 	const loadSegmentationStage = buildLoadSegmentationStage(
@@ -107,7 +106,6 @@ export const createWebGLPipeline = ({
 		positionBuffer,
 		texCoordBuffer,
 		segmentation,
-		backend,
 		segmentationTexture
 	);
 
@@ -160,11 +158,10 @@ export const createWebGLPipeline = ({
 
 		gl.bindVertexArray(vao);
 
-		await resizingStage.render();
+		const modelInput = await resizingStage.render();
+		const modelOutput = await segmenter.segment(modelInput);
 
-		backend._runInference();
-
-		loadSegmentationStage.render();
+		loadSegmentationStage.render(modelOutput);
 		jointBilateralFilterStage.render();
 		backgroundStage.render();
 	}

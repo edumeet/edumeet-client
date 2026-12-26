@@ -1,4 +1,3 @@
-import { TFLite } from '../../../services/effectsService';
 import {
 	compileShader,
 	createPiplelineStageProgram,
@@ -17,11 +16,8 @@ export function buildLoadSegmentationStage(
     width: number,
     height: number
   },
-	backend: TFLite,
 	outputTexture: WebGLTexture
 ) {
-
-	const tfliteOutputMemoryOffset = backend._getOutputMemoryOffset() / 4;
 
 	const segmentationWidth = source.width;
 	const segmentationHeight = source.height;
@@ -62,7 +58,8 @@ export function buildLoadSegmentationStage(
 	gl.useProgram(program);
 	gl.uniform1i(inputLocation, 1);
 
-	function render() {
+	// modelOutput: the person probability per pixel, as the model gave it.
+	function render(modelOutput: Float32Array) {
 		gl.viewport(0, 0, segmentationWidth, segmentationHeight);
 		gl.useProgram(program);
 		gl.activeTexture(gl.TEXTURE1);
@@ -76,7 +73,7 @@ export function buildLoadSegmentationStage(
 			segmentationHeight,
 			gl.RED,
 			gl.FLOAT,
-			mainPerson.filter(maskSmoother.smooth(backend.HEAPF32, tfliteOutputMemoryOffset))
+			mainPerson.filter(maskSmoother.smooth(modelOutput, 0))
 		);
 		gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
