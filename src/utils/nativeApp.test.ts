@@ -19,7 +19,7 @@ import { roomActions } from '../store/slices/roomSlice';
 
 interface FakeState {
 	room: { state: string };
-	me: { micEnabled: boolean; audioMuted: boolean; webcamEnabled: boolean };
+	me: { micEnabled: boolean; audioMuted: boolean; webcamEnabled: boolean; lostAudio?: boolean };
 	nativeApp: { held: boolean; mutedBySystem: boolean; micOffForCall: boolean };
 }
 
@@ -91,6 +91,13 @@ describe('handleAppMessage', () => {
 	it('follows the picture-in-picture state', () => {
 		expect(run({ type: 'pip', active: true })).toEqual([ nativeAppActions.setPip(true) ]);
 		expect(run({ type: 'pip' })).toEqual([ nativeAppActions.setPip(false) ]);
+	});
+
+	it('keeps a lost microphone from coming back during a hold', () => {
+		const actions = run({ type: 'hold', held: true }, state({ micEnabled: false, audioMuted: true, lostAudio: true }));
+
+		expect(actions).toContainEqual(nativeAppActions.setMicOffForCall(true));
+		expect(types(actions)).toContain('test/stopMic');
 	});
 
 	it('closes an open microphone on hold, also a muted one, and does not open it afterwards', () => {

@@ -16,6 +16,7 @@ import { uiActions } from '../slices/uiSlice';
 import {
 	audioPermissionSelector,
 	extraVideoPermissionSelector,
+	makeDeviceTypeSelector,
 	screenPermissionSelector,
 	videoPermissionSelector,
 } from '../selectors';
@@ -25,6 +26,8 @@ const logger = new Logger('MediaActions');
 type MediaKind = 'camera' | 'microphone' | 'screen';
 
 const UNAVAILABLE_DEVICE_ERRORS = [ 'NotReadableError', 'TrackStartError', 'NotFoundError', 'OverconstrainedError', 'AbortError' ];
+
+const replacesRemovedMicSelector = makeDeviceTypeSelector({ phone: true, tablet: true, computer: false });
 
 const isUnavailableDevice = (error: unknown): boolean =>
 	UNAVAILABLE_DEVICE_ERRORS.includes(String((error as { name?: unknown } | null)?.name));
@@ -582,6 +585,25 @@ export const updateAudioSettings = (
 	if (micEnabled) await dispatch(updateMic({ startMuted: audioMuted }));
 };
 
+const replaceRemovedMic = (removedDeviceId?: string): AppThunk<Promise<void>> => async (
+	dispatch,
+	getState,
+	{ deviceService }
+) => {
+	if (document.visibilityState === 'hidden') return;
+
+	await deviceService.updateMediaDevices();
+
+	const { devices, lostAudio } = getState().me;
+	const microphones = devices.filter(({ kind }) => kind === 'audioinput');
+
+	if (!lostAudio || !microphones.length || microphones.some(({ deviceId }) => deviceId === removedDeviceId)) return;
+
+	logger.debug('replaceRemovedMic() the microphone was removed, opening another one');
+
+	await dispatch(updateMic());
+};
+
 /**
  * This thunk action starts/restarts the main audio track.
  * It will use the MediaService to create the Producer from it
@@ -609,6 +631,7 @@ export const updateMic = ({ newDeviceId, startMuted = false }: UpdateMicOptions 
 	const replace = mediaService.mediaSenders['mic'].running && Boolean(newDeviceId);
 	// A microphone that is on but muted comes back muted, whoever starts it again (reconnect, device pick).
 	const startsMuted = start && (startMuted || (getState().me.micEnabled && getState().me.audioMuted));
+	const wasLost = getState().me.lostAudio;
 
 	let track: MediaStreamTrack | null = null;
 	let resumesLostMic = false;
@@ -683,7 +706,18 @@ export const updateMic = ({ newDeviceId, startMuted = false }: UpdateMicOptions 
 				dispatch(meActions.setPreviewMicTrackId());
 			}
 
+			if (wasLost && !getState().me.lostAudio) {
+				logger.debug('updateMic() the lost microphone was turned off meanwhile, not starting it again');
+				track.stop();
+
+				return;
+			}
+
 			const { deviceId: trackDeviceId } = track.getSettings();
+
+			if (replacesRemovedMicSelector(getState())) {
+				track.addEventListener('ended', () => dispatch(replaceRemovedMic(trackDeviceId)), { once: true });
+			}
 
 			if (replace && !mediaService.mediaSenders['mic'].running) {
 				if (!getState().me.lostAudio) {

@@ -87,14 +87,14 @@ export const handleAppMessage = (message: AppMessage, dispatch: AppDispatch, get
 		}
 		case 'hold': {
 			const held = message.held === true;
-			const { micEnabled, audioMuted } = getState().me;
+			const { micEnabled, audioMuted, lostAudio } = getState().me;
 
 			dispatch(nativeAppActions.setHeld(held));
 			// The phone call needs the microphone, so an open one is closed, also a muted one. It stays off after
 			// the phone call: the meeting must not hear the room unannounced. A microphone that was on gets a note
 			// (PhoneCallNote) instead. In the lobby the mic is not open yet, so the join must not open it.
-			if (held && micEnabled) {
-				if (!audioMuted) dispatch(nativeAppActions.setMicOffForCall(true));
+			if (held && (micEnabled || lostAudio)) {
+				if (!audioMuted || lostAudio) dispatch(nativeAppActions.setMicOffForCall(true));
 				dispatch(stopMic());
 			} else if (held && !audioMuted) {
 				dispatch(meActions.setAudioMuted(true));
