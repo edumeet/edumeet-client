@@ -1,16 +1,20 @@
-export const cameraFacing = (label: string): 'front' | 'back' | undefined => {
+import { MediaDevice } from '../services/deviceService';
+
+export const cameraFacing = ({ facingMode, label }: Pick<MediaDevice, 'facingMode' | 'label'>): 'front' | 'back' | undefined => {
+	if (facingMode === 'user') return 'front';
+	if (facingMode === 'environment') return 'back';
 	if (/front|user|selfie/i.test(label)) return 'front';
 	if (/back|rear|environment/i.test(label)) return 'back';
 };
 
-// Phones list several back lenses, so front and back alternate when the labels say which is which.
+// Phones list several back lenses, so front and back alternate when it is known which is which.
 export const nextCamera = (cameras: MediaDeviceInfo[], selectedId?: string): MediaDeviceInfo | undefined => {
 	if (cameras.length < 2) return undefined;
 
 	const current = cameras.find((camera) => camera.deviceId === selectedId) ?? cameras[0];
-	const facing = cameraFacing(current.label);
+	const facing = cameraFacing(current);
 	const opposite = facing && cameras.find((camera) => {
-		const other = cameraFacing(camera.label);
+		const other = cameraFacing(camera);
 
 		return other && other !== facing;
 	});
