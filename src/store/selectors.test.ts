@@ -316,6 +316,16 @@ describe('selfViewMirroredSelector', () => {
 		expect(selfViewMirroredSelector(stateWith(true, undefined, [ cameras[1], cameras[0] ]))).toBe(false);
 	});
 
+	it('does not mirror a back camera with a translated label', () => {
+		const translated = [
+			{ deviceId: 'front', label: 'Frontkamera', kind: 'videoinput', facingMode: 'user' },
+			{ deviceId: 'back', label: 'Rückkamera', kind: 'videoinput', facingMode: 'environment' },
+		];
+
+		expect(selfViewMirroredSelector(stateWith(true, 'front', translated))).toBe(true);
+		expect(selfViewMirroredSelector(stateWith(true, 'back', translated))).toBe(false);
+	});
+
 	it('leaves computers as they were: every camera follows the setting', () => {
 		expect(selfViewMirroredSelector(stateWith(true, 'back', cameras, 'desktop'))).toBe(true);
 		expect(selfViewMirroredSelector(stateWith(false, 'front', cameras, 'desktop'))).toBe(false);

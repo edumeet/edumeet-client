@@ -83,7 +83,7 @@ const mirroredFor = (mirrored: boolean, backCameraUnmirrored: boolean, devices: 
 	const cameras = devices.filter((device) => device.kind === 'videoinput');
 	const camera = cameras.find((device) => device.deviceId === deviceId) ?? cameras[0];
 
-	return cameraFacing(camera?.label ?? '') !== 'back';
+	return !camera || cameraFacing(camera) !== 'back';
 };
 
 export const selfViewMirroredSelector: Selector<boolean> = createSelector(

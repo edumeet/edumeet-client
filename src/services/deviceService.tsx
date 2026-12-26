@@ -7,6 +7,7 @@ export interface MediaDevice {
 	deviceId: string;
 	kind: MediaDeviceKind;
 	label: string;
+	facingMode?: string;
 }
 
 export interface DevicesUpdated {
@@ -35,7 +36,12 @@ export class DeviceService extends EventEmitter {
 			const devicesList =
 				(await navigator.mediaDevices.enumerateDevices())
 					.filter((d) => d.deviceId)
-					.map((d) => ({ deviceId: d.deviceId, kind: d.kind, label: d.label }));
+					.map((d) => ({
+						deviceId: d.deviceId,
+						kind: d.kind,
+						label: d.label,
+						facingMode: (d as InputDeviceInfo).getCapabilities?.().facingMode?.[0]
+					}));
 
 			if (devicesList.length === 0)
 				return;
