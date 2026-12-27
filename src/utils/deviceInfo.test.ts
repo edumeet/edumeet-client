@@ -29,3 +29,28 @@ describe('device platform', () => {
 		expect((await device(MAC_SAFARI, 5)).os).toBe('macos');
 	});
 });
+
+describe('touch device with a Linux user agent', () => {
+	const LINUX_CHROME = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+	const touchLinux = async (userAgent: string, maxTouchPoints: number) => {
+		vi.resetModules();
+		vi.stubGlobal('navigator', { userAgent, maxTouchPoints });
+
+		return (await import('./deviceInfo')).isTouchDeviceWithLinuxUserAgent();
+	};
+
+	it.each([
+		[ 'Android tablet that asks for the desktop site', LINUX_CHROME, 5, true ],
+		[ 'Linux laptop', LINUX_CHROME, 0, false ],
+		[ 'Linux, Firefox, no touch screen', 'Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0', 0, false ],
+		[ 'Windows laptop with a touch screen', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 10, false ],
+		[ 'iPad, Safari (Mac user agent, touch screen)', MAC_SAFARI, 5, false ],
+		[ 'Android tablet with its own user agent', 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 5, false ],
+	])('%s', async (_device, userAgent, maxTouchPoints, expected) => {
+		expect(await touchLinux(userAgent, maxTouchPoints)).toBe(expected);
+	});
+
+	it('leaves the platform of such a tablet as it was', async () => {
+		expect((await device(LINUX_CHROME, 5)).platform).toBe('desktop');
+	});
+});

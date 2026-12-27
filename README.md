@@ -12,6 +12,7 @@ browser application, its configuration and browser integration contract.
 - [Browser automation reference](docs/browser-automation.md)
 - [Native app interface](docs/native-app.md)
 - [Phones, tablets and computers](docs/devices.md)
+- [Video background: blur and image](docs/video-background.md)
 - [Full Docker deployment](https://github.com/edumeet/edumeet-docker)
 - [Development](docs/client-guide.md)
 

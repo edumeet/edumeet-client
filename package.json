@@ -17,6 +17,7 @@
 		"@feathersjs/feathers": "^5.0.50",
 		"@feathersjs/rest-client": "^5.0.50",
 		"@feathersjs/socketio-client": "^5.0.50",
+		"@litertjs/core": "2.6.0",
 		"@mui/icons-material": "^9.2.0",
 		"@mui/material": "^9.2.0",
 		"@mui/system": "^9.2.0",

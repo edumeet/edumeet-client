@@ -6,7 +6,9 @@ import { createMainPersonFilter } from './mainPerson';
 
 const logger = new Logger('canvasPipeline');
 
-export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: BackgroundPipelineOptions): BackgroundEffectPipeline => {
+export const createCanvasPipeline = ({ source, canvas, segmenter }: BackgroundPipelineOptions): BackgroundEffectPipeline => {
+	const segmentation = { width: segmenter.width, height: segmenter.height };
+
 	logger.debug('createCanvasPipeline() [input: %o, segmentation: %o] ', source.dimensions, segmentation);
 
 	const segMaskCanvas = document.createElement('canvas');
@@ -17,8 +19,6 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 	if (segMaskCtx) segMaskCtx.imageSmoothingQuality = 'high';
 	const segMask = new ImageData(segmentation.width, segmentation.height);
 
-	const outputMemoryOffset = backend._getOutputMemoryOffset() / 4;
-	const inputMemoryOffset = backend._getInputMemoryOffset() / 4;
 	const segPixelCount = segmentation.width * segmentation.height;
 	const maskSmoother = createMaskSmoother(segPixelCount);
 	const mainPerson = createMainPersonFilter(segmentation.width, segmentation.height);
@@ -26,17 +26,17 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	const backgroundBlur = `blur(${canvasBlurRadius(source.dimensions.width, source.dimensions.height)}px)`;
 
-	const render = () => {
+	const render = async () => {
 		try {
-			doResize();
-			doInference();
+			await doInference(doResize());
 			doPostProcessing();
 		} catch (e) {
 			logger.error(e);
 		}
 	};
 
-	const doResize = () => {
+	// Draws the camera picture at the model's size and returns its pixels (RGBA).
+	const doResize = (): Uint8ClampedArray => {
 		if (!segMask) throw new Error('No segmentation mask');
 		if (!segMaskCtx) throw new Error('No segmentation mask context');
 		
@@ -59,31 +59,22 @@ export const createCanvasPipeline = ({ source, canvas, backend, segmentation }: 
 			segmentation.height
 		);
 
-		if (!backend || !inputMemoryOffset) throw new Error('No ML backend');
-	
-		for (let i = 0; i < segPixelCount; i++) {
-			backend.HEAPF32[inputMemoryOffset + (i * 3)] = imageData.data[i * 4] / 255;
-			backend.HEAPF32[inputMemoryOffset + (i * 3) + 1] = imageData.data[(i * 4) + 1] / 255;
-			backend.HEAPF32[inputMemoryOffset + (i * 3) + 2] = imageData.data[(i * 4) + 2] / 255;
-		}
+		return imageData.data;
 	};
 
-	const doInference = () => {
-		if (!backend) throw new Error('No ML backend');
-		if (!outputMemoryOffset) throw new Error('No output memory offset');
-	
-		backend._runInference();
+	const doInference = async (modelInput: Uint8ClampedArray) => {
+		const modelOutput = await segmenter.segment(modelInput);
 
 		if (!segMask) throw new Error('No segmentation mask');
-	
-		const mask = mainPerson.filter(maskSmoother.smooth(backend.HEAPF32, outputMemoryOffset));
+
+		const mask = mainPerson.filter(maskSmoother.smooth(modelOutput, 0));
 
 		for (let i = 0; i < segPixelCount; i++) {
 			segMask.data[(i * 4) + 3] = 255 * mask[i];
 		}
-	
+
 		if (!segMaskCtx) throw new Error('No segmentation mask context');
-	
+
 		segMaskCtx.putImageData(segMask, 0, 0);
 	};
 
