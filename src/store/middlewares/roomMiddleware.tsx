@@ -7,6 +7,7 @@ import { signalingActions } from '../slices/signalingSlice';
 import { AppDispatch, MiddlewareOptions, RootState } from '../store';
 import { joinRoom, leaveRoom } from '../actions/roomActions';
 import { meetingTokenRejected } from '../actions/meetingTokenActions';
+import { attendanceKept } from '../actions/attendanceActions';
 import { setDisplayName, setPicture } from '../actions/meActions';
 import { startExtraVideo, updateMic, updateWebcam } from '../actions/mediaActions';
 import { permissionsActions } from '../slices/permissionsSlice';
@@ -84,6 +85,7 @@ const createRoomMiddleware = ({
 								reactionsEnabled,
 								localRecordingEnabled,
 								endToEndEncryption,
+								attendanceDays,
 								settings,
 								// TODO: get the rest of the data from the server
 							} = notification.data;
@@ -118,6 +120,8 @@ const createRoomMiddleware = ({
 								screenSharingCodec: settings.screenSharingCodec ?? 'vp8',
 								screenSharingSimulcast: settings.screenSharingSimulcast ?? true,
 							}));
+
+							dispatch(attendanceKept(attendanceDays));
 
 							const fromPrecall = getState().room.state !== 'joined';
 

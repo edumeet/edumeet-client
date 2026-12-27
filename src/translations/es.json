@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "La reunión ha terminado porque alcanzó su límite de tiempo",
 	"room.timeLimitInfo": "Límite de tiempo: {minutes} min. La reunión termina a las {end}.",
 	"label.managementservice.meetingTimeLimit": "Límite de tiempo de la reunión (minutos)",
-	"label.managementservice.meetingTimeLimitTooltip": "Duración máxima de una reunión en una sala no gestionada, contada desde que se abre la sala. Cuando se acaba el tiempo, la reunión termina para todos; los participantes reciben un aviso un minuto antes. 0: sin límite. Vacío: el ajuste del servidor de sala. Como máximo 1440 minutos (24 horas). Un participante con sesión iniciada quita el límite de esa reunión."
+	"label.managementservice.meetingTimeLimitTooltip": "Duración máxima de una reunión en una sala no gestionada, contada desde que se abre la sala. Cuando se acaba el tiempo, la reunión termina para todos; los participantes reciben un aviso un minuto antes. 0: sin límite. Vacío: el ajuste del servidor de sala. Como máximo 1440 minutos (24 horas). Un participante con sesión iniciada quita el límite de esa reunión.",
+	"attendance.lists": "Listas de asistencia",
+	"attendance.notice": "En esta reunión se lleva una lista de asistencia. Los propietarios de la sala y los administradores pueden ver su nombre, cuándo entró y salió y, si ha iniciado sesión, el nombre de su cuenta y su dirección de correo electrónico. La lista se elimina después de {days, plural, one {# día} other {# días}}.",
+	"attendance.kept": "En esta reunión se lleva una lista de asistencia. Se elimina después de {days, plural, one {# día} other {# días}}.",
+	"attendance.roomSetting": "Llevar listas de asistencia",
+	"attendance.roomSettingTooltip": "Registra quién estuvo en cada reunión de esta sala y cuándo. Se informa a los participantes al unirse. Los cambios se aplican a partir de la próxima reunión.",
+	"attendance.tenantSettingTooltip": "Los propietarios pueden activar las listas de asistencia en sus salas. Cada lista se elimina después del número de días indicado aquí (de 1 a 365). Los cambios se aplican a las listas nuevas.",
+	"attendance.days": "Días hasta la eliminación",
+	"attendance.people": "Personas",
+	"attendance.name": "Nombre mostrado",
+	"attendance.accountName": "Nombre de la cuenta",
+	"attendance.joined": "Entrada",
+	"attendance.left": "Salida",
+	"attendance.minutes": "Minutos",
+	"attendance.present": "En la reunión",
+	"attendance.total": "Tiempo total",
+	"attendance.download": "Descargar CSV",
+	"attendance.deletedOn": "Esta lista se elimina el {date}."
 }

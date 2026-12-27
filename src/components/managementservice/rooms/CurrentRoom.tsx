@@ -7,6 +7,7 @@ import { createRoom, getData, getRoomByName, patchData } from '../../../store/ac
 import { applyLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, claimRoomLabel, claimRoomNoticeLabel, claimRoomCloseNowNoticeLabel, claimRoomAndCloseLabel, defaultLabel, descLabel, editRoomLabel, filesharingEnabledLabel, genericItemDescLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roleLabel, roomBgLabel, yesLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel } from '../../translated/translatedComponents';
 import { Logger } from '../../../utils/Logger';
 import CloseMeetingButton from '../../textbuttons/CloseMeetingButton';
+import AttendanceSwitch from '../../attendance/AttendanceSwitch';
 
 const logger = new Logger('CurrentRoom');
 
@@ -31,7 +32,6 @@ const CurrentRoomModal = () => {
 	const [ name, setName ] = useState('');
 	const nameDisabled = true;
 	const [ description, setDescription ] = useState('');
-	// eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
 	const [ tenantId, setTenantId ] = useState(0);
 	const [ defaultRoleId, setDefaultRoletId ] = useState(0);
 
@@ -46,6 +46,7 @@ const CurrentRoomModal = () => {
 	const [ filesharingEnabled, setFilesharingEnabled ] = useState(false);
 	const [ localRecordingEnabled, setLocalRecordingEnabled ] = useState(false);
 	const [ meetingsOnly, setMeetingsOnly ] = useState(false);
+	const [ attendanceEnabled, setAttendanceEnabled ] = useState(false);
 
 	const [ managementConnectionError, setManagementConnectionError ] = useState(false);
 
@@ -172,6 +173,7 @@ const CurrentRoomModal = () => {
 				setLocalRecordingEnabled(Boolean(tlocalRecordingEnabled));
 				setBreakoutsEnabled(Boolean(tbreakoutsEnabled));
 				setMeetingsOnly(Boolean(tmeetingsOnly));
+				setAttendanceEnabled(Boolean(r.attendanceEnabled));
 
 				setOpen(true);
 
@@ -292,6 +294,7 @@ const CurrentRoomModal = () => {
 			localRecordingEnabled: localRecordingEnabled,
 			breakoutsEnabled: breakoutsEnabled,
 			meetingsOnly: meetingsOnly,
+			attendanceEnabled: attendanceEnabled,
 		};
 			
 		if (defaultRoleId) {
@@ -387,6 +390,7 @@ const CurrentRoomModal = () => {
 				<Tooltip title={meetingsOnlyTooltipLabel()}>
 					<FormControlLabel control={<Checkbox checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />} label={meetingsOnlyLabel()} />
 				</Tooltip>
+				<AttendanceSwitch tenantId={tenantId} checked={attendanceEnabled} onChange={setAttendanceEnabled} />
 					
 			</DialogContent>
 			<DialogActions>

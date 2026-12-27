@@ -10,7 +10,9 @@ import { createRoomWithParams, deleteData, getData, patchData } from '../../../s
 import RoomOwnerTable from './RoomOwner';
 import RoomUserRoleTable from './roomUserRole';
 import MeetingsTable from '../meetings/Meetings';
-import { addNewLabel, applyLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, createdAtLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel, creatorIdLabel, defaultRoleLabel, deleteLabel, descLabel, filesharingEnabledLabel, genericItemDescLabel, groupRolesLabel, hiddenEmailLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, ownersLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roomBgLabel, roomLockedLabel, tenantLabel, undefinedLabel, updatedAtLabel, yesLabel } from '../../translated/translatedComponents';
+import AttendanceSwitch from '../../attendance/AttendanceSwitch';
+import AttendanceLists from '../../attendance/AttendanceLists';
+import { addNewLabel, applyLabel, attendanceRoomSettingLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, createdAtLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel, creatorIdLabel, defaultRoleLabel, deleteLabel, descLabel, filesharingEnabledLabel, genericItemDescLabel, groupRolesLabel, hiddenEmailLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, ownersLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roomBgLabel, roomLockedLabel, tenantLabel, undefinedLabel, updatedAtLabel, yesLabel } from '../../translated/translatedComponents';
 
 export interface RoomProp {
 	roomId: number;
@@ -218,6 +220,14 @@ const RoomTable = () => {
 				filterFn: yesNoFilter,
 				filterVariant: 'checkbox'
 			},
+			{
+				accessorKey: 'attendanceEnabled',
+				header: attendanceRoomSettingLabel(),
+				Cell: ({ cell }) =>
+					(cell.getValue() ? yesLabel() : noLabel()),
+				filterFn: yesNoFilter,
+				filterVariant: 'checkbox'
+			},
 
 		],
 		[ tenants, roles, users ],
@@ -253,6 +263,7 @@ const RoomTable = () => {
 	const [ filesharingEnabled, setFilesharingEnabled ] = useState(false);
 	const [ localRecordingEnabled, setLocalRecordingEnabled ] = useState(false);
 	const [ meetingsOnly, setMeetingsOnly ] = useState(false);
+	const [ attendanceEnabled, setAttendanceEnabled ] = useState(false);
 
 	const [ tenantIdOption, setTenantIdOption ] = useState<Tenant | undefined>();
 	
@@ -366,6 +377,7 @@ const RoomTable = () => {
 		setBreakoutsEnabled(true);
 		setEndToEndEncryption(false); // E2EE off by default for new rooms
 		setMeetingsOnly(false);
+		setAttendanceEnabled(false);
 
 		setOpen(true);
 	};
@@ -481,7 +493,8 @@ const RoomTable = () => {
 				localRecordingEnabled: localRecordingEnabled,
 				breakoutsEnabled: breakoutsEnabled,
 				endToEndEncryption: endToEndEncryption,
-				meetingsOnly: meetingsOnly
+				meetingsOnly: meetingsOnly,
+				attendanceEnabled: attendanceEnabled
 			})).then(() => {
 				fetchProduct();
 				setOpen(false);
@@ -503,6 +516,7 @@ const RoomTable = () => {
 				breakoutsEnabled: breakoutsEnabled,
 				endToEndEncryption: endToEndEncryption,
 				meetingsOnly: meetingsOnly,
+				attendanceEnabled: attendanceEnabled,
 			};
 			
 			if (defaultRoleId) {
@@ -621,11 +635,13 @@ const RoomTable = () => {
 					<Tooltip title={meetingsOnlyTooltipLabel()}>
 						<FormControlLabel control={<Checkbox checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />} label={meetingsOnlyLabel()} />
 					</Tooltip>
+					<AttendanceSwitch tenantId={tenantId} checked={attendanceEnabled} onChange={setAttendanceEnabled} />
 					
 					{ id !=0 && <>
 						<RoomOwnerTable roomId={id} />
 						<RoomUserRoleTable roomId={id} />
 						{invitesEnabled && <MeetingsTable roomId={id} tenantId={tenantId || undefined} />}
+						<AttendanceLists roomId={id} roomName={name} enabled={attendanceEnabled} />
 					</>}
 					
 				</DialogContent>
@@ -745,6 +761,7 @@ const RoomTable = () => {
 					setBreakoutsEnabled(Boolean(tbreakoutsEnabled));
 					setEndToEndEncryption(Boolean(tendToEndEncryption));
 					setMeetingsOnly(Boolean(tmeetingsOnly));
+					setAttendanceEnabled(Boolean(row.original.attendanceEnabled));
 
 					handleClickOpenNoreset();
 
@@ -771,6 +788,7 @@ const RoomTable = () => {
 					reactionsEnabled: false,
 					endToEndEncryption: false,
 					meetingsOnly: false,
+					attendanceEnabled: false,
 				}
 			}}
 			state={{ isLoading }}

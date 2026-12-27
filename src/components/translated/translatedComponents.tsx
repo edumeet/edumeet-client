@@ -3054,3 +3054,93 @@ export const meetingTimeLimitMgmtTooltipLabel = (): string => intl.formatMessage
 	id: 'label.managementservice.meetingTimeLimitTooltip',
 	defaultMessage: 'Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours). A signed-in participant removes the limit for that meeting.'
 });
+
+export const guestLabel = (): string => intl.formatMessage({
+	id: 'label.guest',
+	defaultMessage: 'Guest'
+});
+
+export const attendanceListsLabel = (): string => intl.formatMessage({
+	id: 'attendance.lists',
+	defaultMessage: 'Attendance lists'
+});
+
+export const attendanceNoticeLabel = (days: number): string => intl.formatMessage({
+	id: 'attendance.notice',
+	defaultMessage: 'An attendance list is kept for this meeting. The room owners and administrators can see your name, when you joined and left, and, if you are signed in, your account name and email address. The list is deleted after {days, plural, one {# day} other {# days}}.'
+}, { days });
+
+export const attendanceKeptLabel = (days: number): string => intl.formatMessage({
+	id: 'attendance.kept',
+	defaultMessage: 'An attendance list is kept for this meeting. It is deleted after {days, plural, one {# day} other {# days}}.'
+}, { days });
+
+export const attendanceRoomSettingLabel = (): string => intl.formatMessage({
+	id: 'attendance.roomSetting',
+	defaultMessage: 'Keep attendance lists'
+});
+
+export const attendanceRoomSettingTooltipLabel = (): string => intl.formatMessage({
+	id: 'attendance.roomSettingTooltip',
+	defaultMessage: 'Records who was in each meeting of this room, and when. Participants are told when they join. A change takes effect from the next meeting.'
+});
+
+export const attendanceTenantSettingTooltipLabel = (): string => intl.formatMessage({
+	id: 'attendance.tenantSettingTooltip',
+	defaultMessage: 'Room owners can turn on attendance lists for their rooms. A list is deleted after the number of days set here (1 to 365). A change applies to new lists.'
+});
+
+export const attendanceDaysLabel = (): string => intl.formatMessage({
+	id: 'attendance.days',
+	defaultMessage: 'Days until deletion'
+});
+
+export const attendancePeopleLabel = (): string => intl.formatMessage({
+	id: 'attendance.people',
+	defaultMessage: 'People'
+});
+
+export const attendanceNameLabel = (): string => intl.formatMessage({
+	id: 'attendance.name',
+	defaultMessage: 'Display name'
+});
+
+export const attendanceAccountNameLabel = (): string => intl.formatMessage({
+	id: 'attendance.accountName',
+	defaultMessage: 'Account name'
+});
+
+export const attendanceJoinedLabel = (): string => intl.formatMessage({
+	id: 'attendance.joined',
+	defaultMessage: 'Joined'
+});
+
+export const attendanceLeftLabel = (): string => intl.formatMessage({
+	id: 'attendance.left',
+	defaultMessage: 'Left'
+});
+
+export const attendanceMinutesLabel = (): string => intl.formatMessage({
+	id: 'attendance.minutes',
+	defaultMessage: 'Minutes'
+});
+
+export const attendancePresentLabel = (): string => intl.formatMessage({
+	id: 'attendance.present',
+	defaultMessage: 'In the meeting'
+});
+
+export const attendanceTotalLabel = (): string => intl.formatMessage({
+	id: 'attendance.total',
+	defaultMessage: 'Total time'
+});
+
+export const attendanceDownloadLabel = (): string => intl.formatMessage({
+	id: 'attendance.download',
+	defaultMessage: 'Download CSV'
+});
+
+export const attendanceDeletedOnLabel = (at: number): string => intl.formatMessage({
+	id: 'attendance.deletedOn',
+	defaultMessage: 'This list is deleted on {date}.'
+}, { date: intl.formatDate(at, { dateStyle: 'medium' }) });

@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "A reunião terminou porque atingiu o seu limite de tempo",
 	"room.timeLimitInfo": "Limite de tempo: {minutes} min. A reunião termina às {end}.",
 	"label.managementservice.meetingTimeLimit": "Limite de tempo da reunião (minutos)",
-	"label.managementservice.meetingTimeLimitTooltip": "Duração máxima de uma reunião numa sala não gerida, contada a partir da abertura da sala. Quando o tempo acaba, a reunião termina para todos; os participantes são avisados um minuto antes. 0: sem limite. Vazio: a definição do servidor da sala. No máximo 1440 minutos (24 horas). Um participante com sessão iniciada retira o limite dessa reunião."
+	"label.managementservice.meetingTimeLimitTooltip": "Duração máxima de uma reunião numa sala não gerida, contada a partir da abertura da sala. Quando o tempo acaba, a reunião termina para todos; os participantes são avisados um minuto antes. 0: sem limite. Vazio: a definição do servidor da sala. No máximo 1440 minutos (24 horas). Um participante com sessão iniciada retira o limite dessa reunião.",
+	"attendance.lists": "Listas de presenças",
+	"attendance.notice": "Esta reunião tem uma lista de presenças. Os proprietários da sala e os administradores podem ver o seu nome, quando entrou e saiu e, se tiver sessão iniciada, o nome da sua conta e o seu endereço de e-mail. A lista é eliminada após {days, plural, one {# dia} other {# dias}}.",
+	"attendance.kept": "Esta reunião tem uma lista de presenças. É eliminada após {days, plural, one {# dia} other {# dias}}.",
+	"attendance.roomSetting": "Manter listas de presenças",
+	"attendance.roomSettingTooltip": "Regista quem esteve em cada reunião desta sala e quando. Os participantes são informados ao entrar. Uma alteração aplica-se a partir da próxima reunião.",
+	"attendance.tenantSettingTooltip": "Os proprietários podem ativar listas de presenças nas suas salas. Uma lista é eliminada após o número de dias indicado aqui (de 1 a 365). Uma alteração aplica-se às novas listas.",
+	"attendance.days": "Dias até à eliminação",
+	"attendance.people": "Pessoas",
+	"attendance.name": "Nome apresentado",
+	"attendance.accountName": "Nome da conta",
+	"attendance.joined": "Entrada",
+	"attendance.left": "Saída",
+	"attendance.minutes": "Minutos",
+	"attendance.present": "Na reunião",
+	"attendance.total": "Tempo total",
+	"attendance.download": "Transferir CSV",
+	"attendance.deletedOn": "Esta lista é eliminada em {date}."
 }

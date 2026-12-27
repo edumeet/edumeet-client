@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "La réunion est terminée, car elle a atteint sa limite de durée",
 	"room.timeLimitInfo": "Limite de durée : {minutes} min. La réunion se termine à {end}.",
 	"label.managementservice.meetingTimeLimit": "Limite de durée des réunions (minutes)",
-	"label.managementservice.meetingTimeLimitTooltip": "Durée maximale d'une réunion dans une salle non gérée, comptée à partir de l'ouverture de la salle. Une fois le temps écoulé, la réunion se termine pour tout le monde ; les participants sont avertis une minute avant. 0 : pas de limite. Vide : le réglage du serveur de salle. Au maximum 1440 minutes (24 heures). Un participant connecté lève la limite pour cette réunion."
+	"label.managementservice.meetingTimeLimitTooltip": "Durée maximale d'une réunion dans une salle non gérée, comptée à partir de l'ouverture de la salle. Une fois le temps écoulé, la réunion se termine pour tout le monde ; les participants sont avertis une minute avant. 0 : pas de limite. Vide : le réglage du serveur de salle. Au maximum 1440 minutes (24 heures). Un participant connecté lève la limite pour cette réunion.",
+	"attendance.lists": "Listes de présence",
+	"attendance.notice": "Une liste de présence est tenue pour cette réunion. Les propriétaires de la salle et les administrateurs peuvent voir votre nom, vos heures d’arrivée et de départ et, si vous êtes connecté, le nom de votre compte et votre adresse e-mail. La liste est supprimée après {days, plural, one {# jour} other {# jours}}.",
+	"attendance.kept": "Une liste de présence est tenue pour cette réunion. Elle est supprimée après {days, plural, one {# jour} other {# jours}}.",
+	"attendance.roomSetting": "Tenir des listes de présence",
+	"attendance.roomSettingTooltip": "Enregistre qui était présent à chaque réunion de cette salle, et quand. Les participants en sont informés en rejoignant la réunion. Une modification prend effet à partir de la prochaine réunion.",
+	"attendance.tenantSettingTooltip": "Les propriétaires peuvent activer les listes de présence dans leurs salles. Une liste est supprimée après le nombre de jours indiqué ici (de 1 à 365). Une modification s’applique aux nouvelles listes.",
+	"attendance.days": "Jours avant suppression",
+	"attendance.people": "Personnes",
+	"attendance.name": "Nom affiché",
+	"attendance.accountName": "Nom du compte",
+	"attendance.joined": "Arrivée",
+	"attendance.left": "Départ",
+	"attendance.minutes": "Minutes",
+	"attendance.present": "Dans la réunion",
+	"attendance.total": "Durée totale",
+	"attendance.download": "Télécharger le CSV",
+	"attendance.deletedOn": "Cette liste sera supprimée le {date}."
 }

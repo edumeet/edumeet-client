@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "Das Meeting wurde beendet, weil sein Zeitlimit erreicht ist",
 	"room.timeLimitInfo": "Zeitlimit: {minutes} Min. Das Meeting endet um {end}.",
 	"label.managementservice.meetingTimeLimit": "Zeitlimit für Meetings (Minuten)",
-	"label.managementservice.meetingTimeLimitTooltip": "Längste Dauer eines Meetings in einem nicht verwalteten Raum, gezählt ab dem Öffnen des Raums. Ist die Zeit um, endet das Meeting für alle; die Teilnehmenden werden eine Minute vorher gewarnt. 0: kein Limit. Leer: die Einstellung des Raum-Servers. Höchstens 1440 Minuten (24 Stunden). Eine angemeldete Person hebt das Limit für dieses Meeting auf."
+	"label.managementservice.meetingTimeLimitTooltip": "Längste Dauer eines Meetings in einem nicht verwalteten Raum, gezählt ab dem Öffnen des Raums. Ist die Zeit um, endet das Meeting für alle; die Teilnehmenden werden eine Minute vorher gewarnt. 0: kein Limit. Leer: die Einstellung des Raum-Servers. Höchstens 1440 Minuten (24 Stunden). Eine angemeldete Person hebt das Limit für dieses Meeting auf.",
+	"attendance.lists": "Anwesenheitslisten",
+	"attendance.notice": "Für dieses Meeting wird eine Anwesenheitsliste geführt. Die Eigentümer des Raums und die Administratoren sehen Ihren Namen, wann Sie gekommen und gegangen sind und, wenn Sie angemeldet sind, Ihren Kontonamen und Ihre E-Mail-Adresse. Die Liste wird nach {days, plural, one {# Tag} other {# Tagen}} gelöscht.",
+	"attendance.kept": "Für dieses Meeting wird eine Anwesenheitsliste geführt. Sie wird nach {days, plural, one {# Tag} other {# Tagen}} gelöscht.",
+	"attendance.roomSetting": "Anwesenheitslisten führen",
+	"attendance.roomSettingTooltip": "Hält fest, wer wann in den Meetings dieses Raums war. Die Teilnehmer erfahren es beim Eintreten. Eine Änderung gilt ab dem nächsten Meeting.",
+	"attendance.tenantSettingTooltip": "Eigentümer können für ihre Räume Anwesenheitslisten einschalten. Eine Liste wird nach der hier angegebenen Zahl von Tagen gelöscht (1 bis 365). Eine Änderung gilt für neue Listen.",
+	"attendance.days": "Tage bis zur Löschung",
+	"attendance.people": "Personen",
+	"attendance.name": "Anzeigename",
+	"attendance.accountName": "Kontoname",
+	"attendance.joined": "Gekommen",
+	"attendance.left": "Gegangen",
+	"attendance.minutes": "Minuten",
+	"attendance.present": "Im Meeting",
+	"attendance.total": "Gesamtzeit",
+	"attendance.download": "CSV herunterladen",
+	"attendance.deletedOn": "Diese Liste wird am {date} gelöscht."
 }

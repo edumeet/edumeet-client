@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "La riunione è terminata perché ha raggiunto il suo limite di tempo",
 	"room.timeLimitInfo": "Limite di tempo: {minutes} min. La riunione termina alle {end}.",
 	"label.managementservice.meetingTimeLimit": "Limite di tempo della riunione (minuti)",
-	"label.managementservice.meetingTimeLimitTooltip": "Durata massima di una riunione in una stanza non gestita, contata dall'apertura della stanza. Allo scadere del tempo la riunione termina per tutti; i partecipanti vengono avvisati un minuto prima. 0: nessun limite. Vuoto: l'impostazione del server della stanza. Al massimo 1440 minuti (24 ore). Un partecipante che ha effettuato l'accesso toglie il limite a quella riunione."
+	"label.managementservice.meetingTimeLimitTooltip": "Durata massima di una riunione in una stanza non gestita, contata dall'apertura della stanza. Allo scadere del tempo la riunione termina per tutti; i partecipanti vengono avvisati un minuto prima. 0: nessun limite. Vuoto: l'impostazione del server della stanza. Al massimo 1440 minuti (24 ore). Un partecipante che ha effettuato l'accesso toglie il limite a quella riunione.",
+	"attendance.lists": "Elenchi presenze",
+	"attendance.notice": "Per questa riunione viene tenuto un elenco presenze. I proprietari della stanza e gli amministratori possono vedere il tuo nome, quando sei entrato e uscito e, se hai effettuato l’accesso, il nome del tuo account e il tuo indirizzo email. L’elenco viene eliminato dopo {days, plural, one {# giorno} other {# giorni}}.",
+	"attendance.kept": "Per questa riunione viene tenuto un elenco presenze. Viene eliminato dopo {days, plural, one {# giorno} other {# giorni}}.",
+	"attendance.roomSetting": "Tieni elenchi presenze",
+	"attendance.roomSettingTooltip": "Registra chi era presente a ogni riunione di questa stanza e quando. I partecipanti vengono informati quando entrano. Una modifica vale dalla riunione successiva.",
+	"attendance.tenantSettingTooltip": "I proprietari possono attivare gli elenchi presenze nelle loro stanze. Un elenco viene eliminato dopo il numero di giorni indicato qui (da 1 a 365). Una modifica vale per i nuovi elenchi.",
+	"attendance.days": "Giorni fino all’eliminazione",
+	"attendance.people": "Persone",
+	"attendance.name": "Nome visualizzato",
+	"attendance.accountName": "Nome account",
+	"attendance.joined": "Entrata",
+	"attendance.left": "Uscita",
+	"attendance.minutes": "Minuti",
+	"attendance.present": "Nella riunione",
+	"attendance.total": "Tempo totale",
+	"attendance.download": "Scarica CSV",
+	"attendance.deletedOn": "Questo elenco viene eliminato il {date}."
 }

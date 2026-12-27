@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "Reuniunea s-a încheiat deoarece a atins limita de timp",
 	"room.timeLimitInfo": "Limită de timp: {minutes} min. Reuniunea se încheie la {end}.",
 	"label.managementservice.meetingTimeLimit": "Limita de timp a reuniunii (minute)",
-	"label.managementservice.meetingTimeLimitTooltip": "Durata maximă a unei reuniuni într-o sală negestionată, socotită de la deschiderea sălii. Când timpul expiră, reuniunea se încheie pentru toți; participanții sunt avertizați cu un minut înainte. 0: fără limită. Gol: setarea serverului de sală. Cel mult 1440 de minute (24 de ore). Un participant autentificat elimină limita pentru acea reuniune."
+	"label.managementservice.meetingTimeLimitTooltip": "Durata maximă a unei reuniuni într-o sală negestionată, socotită de la deschiderea sălii. Când timpul expiră, reuniunea se încheie pentru toți; participanții sunt avertizați cu un minut înainte. 0: fără limită. Gol: setarea serverului de sală. Cel mult 1440 de minute (24 de ore). Un participant autentificat elimină limita pentru acea reuniune.",
+	"attendance.lists": "Liste de prezență",
+	"attendance.notice": "Pentru această reuniune se ține o listă de prezență. Proprietarii camerei și administratorii pot vedea numele dvs., când ați intrat și ați ieșit și, dacă sunteți autentificat, numele contului și adresa de e-mail. Lista este ștearsă după {days, plural, one {# zi} few {# zile} other {# de zile}}.",
+	"attendance.kept": "Pentru această reuniune se ține o listă de prezență. Este ștearsă după {days, plural, one {# zi} few {# zile} other {# de zile}}.",
+	"attendance.roomSetting": "Ține liste de prezență",
+	"attendance.roomSettingTooltip": "Înregistrează cine a fost la fiecare reuniune din această cameră și când. Participanții sunt anunțați când se alătură. O modificare se aplică de la următoarea reuniune.",
+	"attendance.tenantSettingTooltip": "Proprietarii pot activa listele de prezență pentru camerele lor. O listă este ștearsă după numărul de zile indicat aici (de la 1 la 365). O modificare se aplică listelor noi.",
+	"attendance.days": "Zile până la ștergere",
+	"attendance.people": "Persoane",
+	"attendance.name": "Nume afișat",
+	"attendance.accountName": "Numele contului",
+	"attendance.joined": "Intrare",
+	"attendance.left": "Ieșire",
+	"attendance.minutes": "Minute",
+	"attendance.present": "În reuniune",
+	"attendance.total": "Timp total",
+	"attendance.download": "Descarcă CSV",
+	"attendance.deletedOn": "Această listă va fi ștearsă la {date}."
 }
