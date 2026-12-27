@@ -5,6 +5,7 @@ import AudioInputChooser from '../../components/devicechooser/AudioInputChooser'
 import VideoInputChooser from '../../components/devicechooser/VideoInputChooser';
 import MediaPreview from '../../components/mediapreview/MediaPreview';
 import GenericDialog from '../../components/genericdialog/GenericDialog';
+import LeaveDialog from '../../components/leavedialog/LeaveDialog';
 import TextInputField from '../../components/textinputfield/TextInputField';
 import { roomLockedLabel, yourNameLabel, imprintLabel, privacyLabel } from '../../components/translated/translatedComponents';
 import { setDisplayName } from '../../store/actions/meActions';
@@ -74,6 +75,7 @@ const Lobby = (): React.JSX.Element | null => {
 							onBlur={handleDisplayNameChange}
 						/>
 					</ChooserDiv>
+					<LeaveDialog />
 				</>
 			}
 			actions={
