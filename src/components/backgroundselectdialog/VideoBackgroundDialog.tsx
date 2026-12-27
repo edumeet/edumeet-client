@@ -7,9 +7,8 @@ import BackgroundPicker, { SelectedBackground } from './BackgroundPicker';
 import BackgroundDialogActions from './BackgroundDialogActions';
 import MediaPreview from '../mediapreview/MediaPreview';
 import { BackgroundConfig, BackgroundType } from '../../utils/types';
-import { loadVideoBackground, setVideoBackground, updateVideoSettings } from '../../store/actions/mediaActions';
+import { chooseVideoBackground, restoreVideoBackground, setVideoBackground, updateVideoSettings } from '../../store/actions/mediaActions';
 import { ImageKeys } from '../../services/clientImageService';
-import { meActions } from '../../store/slices/meSlice';
 
 const toSelectedBackgroundFromVideo = (conf: BackgroundConfig | null): SelectedBackground | null => {
 	if (!conf?.url) return null;
@@ -45,23 +44,14 @@ const VideoBackgroundDialog = (): React.JSX.Element => {
 	const applying = useRef(false);
 
 	useEffect(() => {
-		const checkForSavedBackground = async () => {
-			await dispatch(loadVideoBackground());
-		};
-
-		checkForSavedBackground();
-
-		return () => {
-			dispatch(meActions.setVideoBackgroundEffectDisabled());
-			dispatch(updateVideoSettings());
-		};
+		dispatch(restoreVideoBackground());
 	}, []);
 
 	// The dialog can be open while blur is on, and blur does not depend on the images.
 	const disableImageBackground = (): void => {
 		if (videoBackground?.type !== BackgroundType.IMAGE) return;
 
-		dispatch(meActions.setVideoBackgroundEffectDisabled());
+		dispatch(chooseVideoBackground({ type: BackgroundType.NONE }));
 		dispatch(updateVideoSettings());
 	};
 

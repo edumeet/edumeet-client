@@ -5,7 +5,7 @@ import { LocalCapabilities, MediaCapabilities } from '../../services/mediaServic
 import { deviceInfo, DeviceInfo } from '../../utils/deviceInfo';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { roomActions } from './roomSlice';
-import { BackgroundConfig, BackgroundType } from '../../utils/types';
+import { BackgroundConfig } from '../../utils/types';
 import type { MeetingTokenRejection, MeetingTokenWindow } from '../../utils/meetingToken';
 
 export interface MeState {
@@ -256,11 +256,6 @@ const meSlice = createSlice({
 		}),
 		setVideoBackgroundEffect: ((state, action: PayloadAction<BackgroundConfig | null>) => {
 			state.videoBackgroundEffect = action.payload;
-		}),
-		setVideoBackgroundEffectDisabled: ((state) => {
-			state.videoBackgroundEffect = {
-				type: BackgroundType.NONE
-			};
 		}),
 	},
 	extraReducers: (builder) => {

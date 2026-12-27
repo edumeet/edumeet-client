@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { detect } from '../../utils/intlManager';
-import { AudioPreset, Resolution } from '../../utils/types';
+import { AudioPreset, BackgroundType, Resolution } from '../../utils/types';
 
 export interface SettingsState {
 	displayName: string;
@@ -49,6 +49,7 @@ export interface SettingsState {
 	locale?: string;
 	videoContainEnabled?: boolean;
 	applyEffectsToExtraVideo: boolean;
+	videoBackground?: BackgroundType;
 }
 
 type SettingsUpdate = Partial<SettingsState>;
@@ -205,6 +206,9 @@ const settingsSlice = createSlice({
 		}),
 		setVideoContainEnabled: ((state, action: PayloadAction<boolean>) => {
 			state.videoContainEnabled = action.payload;
+		}),
+		setVideoBackground: ((state, action: PayloadAction<BackgroundType>) => {
+			state.videoBackground = action.payload;
 		}),
 	},
 });
