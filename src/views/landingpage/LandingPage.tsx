@@ -17,10 +17,17 @@ import { getData } from '../../store/actions/managementActions';
 import { Room } from '../../utils/types';
 import { roomPath } from '../../utils/meetingToken';
 
+// Kept in the browser's history entry: Back and a reload show the same name, a newly opened page a new one.
+const savedRoomName = (): string => window.history.state?.roomName ?? '';
+
+const saveRoomName = (roomName: string): void => {
+	if (roomName !== savedRoomName()) window.history.replaceState({ ...window.history.state, roomName }, '');
+};
+
 const LandingPage = (): React.JSX.Element | null => {
 	const navigate = useNavigate();
 	const randomizeOnBlank = edumeetConfig.randomizeOnBlank;
-	const [ roomId, setRoomId ] = useState(randomizeOnBlank ? randomString({ length: 8 }).toLowerCase() : '');
+	const [ roomId, setRoomId ] = useState(() => savedRoomName() || (randomizeOnBlank ? randomString({ length: 8 }).toLowerCase() : ''));
 	const [ rooms, setRooms ] = useState<Room[]>([]);
 	const [ activeEntryTab, setActiveEntryTab ] = useState(0);
 	const [ copyFeedback, setCopyFeedback ] = useState(false);
@@ -42,7 +49,17 @@ const LandingPage = (): React.JSX.Element | null => {
 	const origin = window.location.origin;
 	const roomUrl = `${origin}${roomPath(roomName)}`;
 
-	const onClicked = () => navigate(roomPath(roomName));
+	// Not on every key: browsers limit how often a page may change its history entry.
+	useEffect(() => {
+		const timer = setTimeout(() => saveRoomName(roomId), 300);
+
+		return () => clearTimeout(timer);
+	}, [ roomId ]);
+
+	const onClicked = () => {
+		saveRoomName(roomId);
+		navigate(roomPath(roomName));
+	};
 
 	const handleRoomSelect = (event: React.ChangeEvent<{ value: unknown }>) => {
 		const selectedValue = event.target.value as string;
@@ -76,7 +93,9 @@ const LandingPage = (): React.JSX.Element | null => {
 	useEffect(() => {
 		if (!myRoomsTabEnabled) return;
 
-		if (loggedIn && !randomizeOnBlank && rooms.length > 0) {
+		const ownOrNoRoom = !roomName || rooms.some((room) => room.name === roomName);
+
+		if (loggedIn && !randomizeOnBlank && rooms.length > 0 && ownOrNoRoom) {
 			setActiveEntryTab(1);
 		}
 
