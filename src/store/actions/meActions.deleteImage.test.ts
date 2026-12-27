@@ -39,18 +39,21 @@ const setup = (backgroundCopyOf: string, current: BackgroundConfig) => {
 	const background = () => store.getState().me.videoBackgroundEffect;
 	const thumbnails = () => store.getState().me.thumbnailList.map((t) => t.imageName);
 
-	return { clientImageService, dispatch, background, thumbnails };
+	const savedChoice = () => store.getState().settings.videoBackground;
+
+	return { clientImageService, dispatch, background, savedChoice, thumbnails };
 };
 
 describe('deleting a saved image', () => {
 	it('removes the video background and switches to blur when the image was the background', async () => {
-		const { clientImageService, dispatch, background, thumbnails } = setup('red.png', { type: BackgroundType.IMAGE, url: 'blob:red' });
+		const { clientImageService, dispatch, background, savedChoice, thumbnails } = setup('red.png', { type: BackgroundType.IMAGE, url: 'blob:red' });
 
 		await dispatch(deleteImage(red));
 
 		expect(clientImageService.deleteImage).toHaveBeenCalledWith(red);
 		expect(clientImageService.removeEarmarkedImage).toHaveBeenCalledWith('videoBackgroundImage');
 		expect(background()).toEqual({ type: BackgroundType.BLUR });
+		expect(savedChoice()).toBe(BackgroundType.BLUR);
 		expect(thumbnails()).toEqual([ 'blue.png' ]);
 	});
 

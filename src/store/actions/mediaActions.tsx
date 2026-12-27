@@ -6,6 +6,8 @@ import { AppThunk } from '../store';
 import { roomActions } from '../slices/roomSlice';
 import { Logger } from '../../utils/Logger';
 import { nextCamera } from '../../utils/nextCamera';
+import { VideoBackgroundError } from '../../utils/videoBackgroundError';
+import { videoBackgroundFailedLabel } from '../../components/translated/translatedComponents';
 import { ImageKeys } from '../../services/clientImageService';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { uiActions } from '../slices/uiSlice';
@@ -62,6 +64,12 @@ function showMediaErrorToast(
 			})
 		);
 	};
+
+	if (error instanceof VideoBackgroundError) {
+		enqueueToast(videoBackgroundFailedLabel(), 'error');
+
+		return true;
+	}
 
 	let name: string | undefined;
 	let message: string | undefined;
@@ -443,7 +451,7 @@ export const updatePreviewWebcam = ({
 			dispatch(settingsActions.setSelectedVideoDevice(gotDeviceId));
 		}
 
-		const { videoBackgroundEffect } = getState().me;
+		const videoBackgroundEffect = await dispatch(restoreVideoBackground());
 
 		if (videoBackgroundEffect && videoBackgroundEffect?.type !== BackgroundType.NONE) {
 			track = await effectsService.applyEffect(track, videoBackgroundEffect);
@@ -1004,7 +1012,7 @@ export const updateWebcam = ({ newDeviceId }: UpdateDeviceOptions = {}): AppThun
 
 			const { deviceId: trackDeviceId, width, height } = inputTrack?.getSettings() ?? track.getSettings();
 
-			const { videoBackgroundEffect } = getState().me;
+			const videoBackgroundEffect = await dispatch(restoreVideoBackground());
 
 			if (videoBackgroundEffect && videoBackgroundEffect?.type !== BackgroundType.NONE && !inputTrack) {
 				track = await effectsService.applyEffect(track, videoBackgroundEffect);
@@ -1367,7 +1375,7 @@ export const startExtraVideo = ({ newDeviceId }: UpdateDeviceOptions = {}): AppT
 
 			logger.debug('startExtraVideo() getUserMedia actual track %o', { deviceId: gotDeviceId, width, height, frameRate: gotFrameRate, aspectRatio: gotAspectRatio, facingMode: gotFacingMode });
 
-			const { videoBackgroundEffect } = getState().me;
+			const videoBackgroundEffect = await dispatch(restoreVideoBackground());
 
 			if (
 				applyEffectsToExtraVideo &&
@@ -1486,25 +1494,50 @@ export const updateExtraVideoEffects = (enabled: boolean): AppThunk<Promise<void
 	}
 };
 
+export const chooseVideoBackground = (
+	videoBackgroundEffect: BackgroundConfig,
+): AppThunk<void> => (dispatch): void => {
+	dispatch(meActions.setVideoBackgroundEffect(videoBackgroundEffect));
+	dispatch(settingsActions.setVideoBackground(videoBackgroundEffect.type));
+};
+
+let videoBackgroundImageLoading: Promise<string | null> | undefined;
+
 /**
- * Loads user's video background from persistent storage into memory.
- * This is needed since image has to be loaded in the same security context in order to not be blocked.
+ * Brings back the video background chosen before the page was loaded, unless there is one already.
+ * An image that is no longer stored becomes blur, so that the room is not shown.
+ *
+ * @returns {Promise<BackgroundConfig | null>} The video background in use.
  */
-export const loadVideoBackground = (
-): AppThunk<Promise<void>> => async (dispatch, getState, { clientImageService }) => {
-	const videoBackground = await clientImageService.loadEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
-	const backgroundEnabled = getState().me.videoBackgroundEffect?.type === BackgroundType.IMAGE;
+export const restoreVideoBackground = (
+): AppThunk<Promise<BackgroundConfig | null>> => async (dispatch, getState, { clientImageService }) => {
+	if (getState().me.videoBackgroundEffect) return getState().me.videoBackgroundEffect;
 
-	if (videoBackground && backgroundEnabled) {
-		const videoBackgroundEffect: BackgroundConfig = {
-			type: BackgroundType.IMAGE,
-			url: videoBackground,
-		};
+	const type = getState().settings.videoBackground ?? BackgroundType.NONE;
 
-		dispatch(meActions.setVideoBackgroundEffect(videoBackgroundEffect));
-	} else {
-		dispatch(meActions.setVideoBackgroundEffectDisabled());
+	logger.debug('restoreVideoBackground() [type:%s]', type);
+
+	if (type !== BackgroundType.IMAGE) {
+		dispatch(meActions.setVideoBackgroundEffect({ type }));
+
+		return getState().me.videoBackgroundEffect;
 	}
+
+	// Loading it a second time would revoke the address the first caller got.
+	videoBackgroundImageLoading ??= clientImageService.loadEarmarkedImage(ImageKeys.VIDEO_BACKGROUND)
+		.catch((error) => {
+			logger.warn('restoreVideoBackground() could not load the image [error:%o]', error);
+
+			return null;
+		})
+		.finally(() => { videoBackgroundImageLoading = undefined; });
+
+	const url = await videoBackgroundImageLoading;
+
+	if (!getState().me.videoBackgroundEffect)
+		dispatch(meActions.setVideoBackgroundEffect(url ? { type, url } : { type: BackgroundType.BLUR }));
+
+	return getState().me.videoBackgroundEffect;
 };
 
 /**
@@ -1520,16 +1553,7 @@ export const setVideoBackground = (
 	await clientImageService.setEarmarkedImage(imageName, ImageKeys.VIDEO_BACKGROUND);
 	const imageUrl: string | null = await clientImageService.getEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
 
-	if (imageUrl) {
-		const videoBackgroundEffect: BackgroundConfig = {
-			type: BackgroundType.IMAGE,
-			url: imageUrl,
-		};
-
-		dispatch(meActions.setVideoBackgroundEffect(videoBackgroundEffect));
-	} else {
-		dispatch(meActions.setVideoBackgroundEffectDisabled());
-	}
+	dispatch(chooseVideoBackground(imageUrl ? { type: BackgroundType.IMAGE, url: imageUrl } : { type: BackgroundType.NONE }));
 
 	// Awaited: the dialog closes when the camera has been restarted with the image.
 	await dispatch(updateVideoSettings());
@@ -1575,11 +1599,11 @@ export const setVideoBackgroundMode = (
 				return;
 			}
 
-			dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.IMAGE, url }));
+			dispatch(chooseVideoBackground({ type: BackgroundType.IMAGE, url }));
 		} else {
 			if (mode === currentMode) return;
 
-			dispatch(meActions.setVideoBackgroundEffect({ type: mode }));
+			dispatch(chooseVideoBackground({ type: mode }));
 		}
 
 		await dispatch(updateVideoSettings());

@@ -36,16 +36,17 @@ const setup = (camera: BackgroundConfig, room: boolean) => {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const dispatch = (thunk: unknown) => store.dispatch(thunk as any) as Promise<void>;
 
-	return { clientImageService, dispatch, me: () => store.getState().me };
+	return { clientImageService, dispatch, me: () => store.getState().me, savedChoice: () => store.getState().settings.videoBackground };
 };
 
 describe('removing all images', () => {
 	it('switches a camera image background to blur and the room background to the default', async () => {
-		const { clientImageService, dispatch, me } = setup({ type: BackgroundType.IMAGE, url: 'blob:red' }, true);
+		const { clientImageService, dispatch, me, savedChoice } = setup({ type: BackgroundType.IMAGE, url: 'blob:red' }, true);
 
 		await dispatch(clearImageStorage());
 
 		expect(me().videoBackgroundEffect).toEqual({ type: BackgroundType.BLUR });
+		expect(savedChoice()).toBe(BackgroundType.BLUR);
 		expect(me().selectedDestop).toBeNull();
 		expect(me().thumbnailList).toEqual([]);
 		expect(clientImageService.clearStorage).toHaveBeenCalled();

@@ -3,6 +3,7 @@ import type { EffectTrack } from '../utils/effectbackground/EffectTrack';
 import { createPersonSegmenter, PersonSegmenter, reasonForFallbackOnly } from '../utils/effectbackground/personSegmenter';
 import { deviceInfo, isTouchDeviceWithLinuxUserAgent } from '../utils/deviceInfo';
 import { Logger } from '../utils/Logger';
+import { VideoBackgroundError } from '../utils/videoBackgroundError';
 import { BackgroundConfig } from '../utils/types';
 
 const logger = new Logger('EffectsService');
@@ -28,17 +29,17 @@ export class EffectsService extends EventEmitter {
 		if (track.kind !== 'video')
 			throw new Error('Audio effects are not yet implemented.');
 
-		const segmenter = await this.createSegmenter(track);
-
+		let segmenter: PersonSegmenter | undefined;
 		let effectTrack: EffectTrack;
 
 		try {
+			segmenter = await this.createSegmenter(track);
 			if (!AppliedEffectTrack) ({ EffectTrack: AppliedEffectTrack } = await import('../utils/effectbackground/EffectTrack'));
 			effectTrack = AppliedEffectTrack.createTrack(segmenter, track, this.webGLSupport, backgroundConfig);
 		} catch (error) {
-			segmenter.dispose();
+			segmenter?.dispose();
 
-			throw error;
+			throw new VideoBackgroundError(error);
 		}
 
 		this.effectTracks.set(effectTrack.outputTrack.id, effectTrack);

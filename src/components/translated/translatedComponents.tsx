@@ -932,6 +932,11 @@ export const cameraBackgroundToBlurLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Your camera background then changes to blur.'
 });
 
+export const imagesStayOnDeviceLabel = (): string => intl.formatMessage({
+	id: 'label.imagesStayOnDevice',
+	defaultMessage: 'Your images stay on this device. If other people use it too, remove them when you are done.'
+});
+
 export const roomBgLabel = (): string => intl.formatMessage({
 	id: 'label.roomBackground',
 	defaultMessage: 'Room background'
@@ -1161,6 +1166,11 @@ export const videoBackgroundOffLabel = (): string => intl.formatMessage({
 	id: 'settings.videoBackgroundOff',
 	defaultMessage: 'Off'
 });
+
+export const videoBackgroundFailedLabel = (): string => intl.formatMessage({
+	id: 'settings.videoBackgroundFailed',
+	defaultMessage: 'The video background could not be started. Choose "{off}" and turn the camera on, or reload the page and try again.'
+}, { off: videoBackgroundOffLabel() });
 
 export const videoBackgroundBlurLabel = (): string => intl.formatMessage({
 	id: 'settings.videoBackgroundBlur',

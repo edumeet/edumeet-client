@@ -5,7 +5,7 @@ import { settingsActions } from '../slices/settingsSlice';
 import { AppThunk } from '../store';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { BackgroundType } from '../../utils/types';
-import { updateVideoSettings } from './mediaActions';
+import { chooseVideoBackground, updateVideoSettings } from './mediaActions';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { imageNotAddedLabel } from '../../components/translated/translatedComponents';
 
@@ -255,7 +255,7 @@ export const deleteImage = (
 	await clientImageService.removeEarmarkedImage(ImageKeys.VIDEO_BACKGROUND);
 
 	if (getState().me.videoBackgroundEffect?.type === BackgroundType.IMAGE) {
-		dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.BLUR }));
+		dispatch(chooseVideoBackground({ type: BackgroundType.BLUR }));
 		await dispatch(updateVideoSettings());
 	}
 };
@@ -271,7 +271,7 @@ export const clearImageStorage = (
 	dispatch(meActions.setSelectedDestop(null));
 
 	if (getState().me.videoBackgroundEffect?.type === BackgroundType.IMAGE) {
-		dispatch(meActions.setVideoBackgroundEffect({ type: BackgroundType.BLUR }));
+		dispatch(chooseVideoBackground({ type: BackgroundType.BLUR }));
 		await dispatch(updateVideoSettings());
 	}
 
