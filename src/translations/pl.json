@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "Spotkanie zakończyło się, ponieważ osiągnęło limit czasu",
 	"room.timeLimitInfo": "Limit czasu: {minutes} min. Spotkanie kończy się o {end}.",
 	"label.managementservice.meetingTimeLimit": "Limit czasu spotkania (minuty)",
-	"label.managementservice.meetingTimeLimitTooltip": "Najdłuższy czas spotkania w pokoju niezarządzanym, liczony od otwarcia pokoju. Po upływie czasu spotkanie kończy się dla wszystkich; uczestnicy dostają ostrzeżenie minutę wcześniej. 0: bez limitu. Puste: ustawienie serwera pokoi. Najwyżej 1440 minut (24 godziny). Zalogowany uczestnik znosi limit dla tego spotkania."
+	"label.managementservice.meetingTimeLimitTooltip": "Najdłuższy czas spotkania w pokoju niezarządzanym, liczony od otwarcia pokoju. Po upływie czasu spotkanie kończy się dla wszystkich; uczestnicy dostają ostrzeżenie minutę wcześniej. 0: bez limitu. Puste: ustawienie serwera pokoi. Najwyżej 1440 minut (24 godziny). Zalogowany uczestnik znosi limit dla tego spotkania.",
+	"attendance.lists": "Listy obecności",
+	"attendance.notice": "Na tym spotkaniu prowadzona jest lista obecności. Właściciele pokoju i administratorzy widzą Twoją nazwę, godziny wejścia i wyjścia, a jeśli jesteś po zalogowaniu, także nazwę konta i adres e-mail. Lista zostanie usunięta po {days, plural, one {# dniu} few {# dniach} many {# dniach} other {# dnia}}.",
+	"attendance.kept": "Na tym spotkaniu prowadzona jest lista obecności. Zostanie usunięta po {days, plural, one {# dniu} few {# dniach} many {# dniach} other {# dnia}}.",
+	"attendance.roomSetting": "Prowadź listy obecności",
+	"attendance.roomSettingTooltip": "Zapisuje, kto i kiedy był na spotkaniach w tym pokoju. Uczestnicy dowiadują się o tym przy dołączaniu. Zmiana działa od następnego spotkania.",
+	"attendance.tenantSettingTooltip": "Właściciele mogą włączyć listy obecności w swoich pokojach. Lista jest usuwana po podanej tu liczbie dni (od 1 do 365). Zmiana dotyczy nowych list.",
+	"attendance.days": "Dni do usunięcia",
+	"attendance.people": "Osoby",
+	"attendance.name": "Nazwa wyświetlana",
+	"attendance.accountName": "Nazwa konta",
+	"attendance.joined": "Wejście",
+	"attendance.left": "Wyjście",
+	"attendance.minutes": "Minuty",
+	"attendance.present": "Na spotkaniu",
+	"attendance.total": "Łączny czas",
+	"attendance.download": "Pobierz CSV",
+	"attendance.deletedOn": "Ta lista zostanie usunięta {date}."
 }

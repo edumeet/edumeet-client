@@ -849,5 +849,22 @@
 	"room.timeLimitReached": null,
 	"room.timeLimitInfo": null,
 	"label.managementservice.meetingTimeLimit": null,
-	"label.managementservice.meetingTimeLimitTooltip": null
+	"label.managementservice.meetingTimeLimitTooltip": null,
+	"attendance.lists": null,
+	"attendance.notice": null,
+	"attendance.kept": null,
+	"attendance.roomSetting": null,
+	"attendance.roomSettingTooltip": null,
+	"attendance.tenantSettingTooltip": null,
+	"attendance.days": null,
+	"attendance.people": null,
+	"attendance.name": null,
+	"attendance.accountName": null,
+	"attendance.joined": null,
+	"attendance.left": null,
+	"attendance.minutes": null,
+	"attendance.present": null,
+	"attendance.total": null,
+	"attendance.download": null,
+	"attendance.deletedOn": null
 }

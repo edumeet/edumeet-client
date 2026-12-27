@@ -511,6 +511,27 @@ export type Room = {
 	breakoutsEnabled: boolean,
 	endToEndEncryption?: boolean,
 	meetingsOnly?: boolean,
+	attendanceEnabled?: boolean,
+};
+
+export type AttendancePerson = {
+	name: string,
+	guest: boolean,
+	accountName: string | null,
+	email: string | null,
+	stays: Array<{ joinedAt: number, leftAt: number | null }>,
+	seconds: number,
+};
+
+export type AttendanceList = {
+	id: number,
+	roomId: number,
+	title: string | null,
+	startedAt: number,
+	endedAt: number | null,
+	expiresAt: number,
+	peopleCount: number,
+	people?: AttendancePerson[],
 };
 
 export type Groups = {
@@ -636,6 +657,8 @@ export type Default = {
 	filesharingEnabledLock: boolean | undefined,
 	maxMeetingMinutesUnmanaged?: number | null,
 	maxMeetingMinutesLock?: boolean | number | null,
+	attendanceDays?: number | null,
+	attendanceDaysLock?: boolean | number | null,
 	tracker: string,
 	maxFileSize: string, // number,
 	background: string,

@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "Schůzka skončila, protože dosáhla časového limitu",
 	"room.timeLimitInfo": "Časový limit: {minutes} min. Schůzka končí v {end}.",
 	"label.managementservice.meetingTimeLimit": "Časový limit schůzky (minuty)",
-	"label.managementservice.meetingTimeLimitTooltip": "Nejdelší trvání schůzky v nespravované místnosti, počítané od otevření místnosti. Po uplynutí času schůzka skončí pro všechny; účastníci dostanou varování minutu předem. 0: bez limitu. Prázdné: nastavení serveru pokoje. Nejvýše 1440 minut (24 hodin). Přihlášený účastník limit pro danou schůzku zruší."
+	"label.managementservice.meetingTimeLimitTooltip": "Nejdelší trvání schůzky v nespravované místnosti, počítané od otevření místnosti. Po uplynutí času schůzka skončí pro všechny; účastníci dostanou varování minutu předem. 0: bez limitu. Prázdné: nastavení serveru pokoje. Nejvýše 1440 minut (24 hodin). Přihlášený účastník limit pro danou schůzku zruší.",
+	"attendance.lists": "Seznamy účastníků",
+	"attendance.notice": "Na této schůzce se vede seznam účastníků. Vlastníci místnosti a administrátoři uvidí vaše jméno, kdy jste přišli a odešli, a pokud jste přihlášeni, také název účtu a e-mailovou adresu. Seznam bude smazán po {days, plural, one {# dni} few {# dnech} many {# dne} other {# dnech}}.",
+	"attendance.kept": "Na této schůzce se vede seznam účastníků. Bude smazán po {days, plural, one {# dni} few {# dnech} many {# dne} other {# dnech}}.",
+	"attendance.roomSetting": "Vést seznamy účastníků",
+	"attendance.roomSettingTooltip": "Zaznamenává, kdo a kdy byl na schůzkách v této místnosti. Účastníci se to dozvědí při připojení. Změna platí od příští schůzky.",
+	"attendance.tenantSettingTooltip": "Vlastníci mohou ve svých místnostech zapnout seznamy účastníků. Seznam se smaže po počtu dní uvedeném zde (1 až 365). Změna platí pro nové seznamy.",
+	"attendance.days": "Dní do smazání",
+	"attendance.people": "Osoby",
+	"attendance.name": "Zobrazované jméno",
+	"attendance.accountName": "Název účtu",
+	"attendance.joined": "Příchod",
+	"attendance.left": "Odchod",
+	"attendance.minutes": "Minuty",
+	"attendance.present": "Na schůzce",
+	"attendance.total": "Celkový čas",
+	"attendance.download": "Stáhnout CSV",
+	"attendance.deletedOn": "Tento seznam bude smazán {date}."
 }

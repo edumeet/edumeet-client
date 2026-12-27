@@ -12,6 +12,8 @@ export interface Notification {
 	options?: {
 		variant?: 'default' | 'error' | 'success' | 'warning' | 'info';
 		persist?: boolean;
+		autoHideDuration?: number;
+		style?: { maxWidth: number, flexWrap: 'nowrap' };
 	};
 }
 

@@ -23,6 +23,7 @@ import CountdownTimerChip from '../countdowntimer/CountdownTimerChip';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import ControlButton from '../controlbuttons/ControlButton';
 import E2eeIndicator from '../e2eeindicator/E2eeIndicator';
+import AttendanceIndicator from '../attendance/AttendanceIndicator';
 import BotsIndicator from '../botsindicator/BotsIndicator';
 import BotJobIcons from '../botjobicons/BotJobIcons';
 
@@ -171,6 +172,7 @@ const TopBar = ({ fullscreenEnabled, fullscreen, onFullscreen }: TopBarProps): R
 					<BotJobIcons />
 					<SavingRecordingIndicator />
 					{ !isSm && e2eeEnabled && <E2eeIndicator /> }
+					{ !isSm && <AttendanceIndicator /> }
 					<ConnectivityIndicator />
 					<OwnProblemIndicator />
 					<ReceiveVideoIndicator />
@@ -202,6 +204,7 @@ const TopBar = ({ fullscreenEnabled, fullscreen, onFullscreen }: TopBarProps): R
 						<StyledBox sx={{ display: 'flex', alignItems: 'center', gap: 1, padding: 1 }}>
 							<RoomInfo />
 							{ e2eeEnabled && <E2eeIndicator /> }
+							<AttendanceIndicator />
 							{menuItems}
 						</StyledBox>
 					</Popover>

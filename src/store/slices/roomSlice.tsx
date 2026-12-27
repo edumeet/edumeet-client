@@ -76,6 +76,7 @@ export interface RoomState {
 	screenSharingSimulcast?: boolean;
 	timeLimitMinutes?: number;
 	timeLimitEndsAt?: number;
+	attendanceDays?: number;
 	countdownTimer: CountdownTimerState;
 }
 

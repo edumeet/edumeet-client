@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "Mødet sluttede, fordi det nåede sin tidsgrænse",
 	"room.timeLimitInfo": "Tidsgrænse: {minutes} min. Mødet slutter kl. {end}.",
 	"label.managementservice.meetingTimeLimit": "Tidsgrænse for møder (minutter)",
-	"label.managementservice.meetingTimeLimitTooltip": "Længste møde i et uadministreret rum, regnet fra rummet åbnes. Når tiden er gået, slutter mødet for alle; deltagerne får en advarsel et minut før. 0: ingen grænse. Tom: rumserverens indstilling. Højst 1440 minutter (24 timer). En logget ind deltager fjerner grænsen for det møde."
+	"label.managementservice.meetingTimeLimitTooltip": "Længste møde i et uadministreret rum, regnet fra rummet åbnes. Når tiden er gået, slutter mødet for alle; deltagerne får en advarsel et minut før. 0: ingen grænse. Tom: rumserverens indstilling. Højst 1440 minutter (24 timer). En logget ind deltager fjerner grænsen for det møde.",
+	"attendance.lists": "Deltagerlister",
+	"attendance.notice": "Der føres en deltagerliste for dette møde. Rummets ejere og administratorerne kan se dit navn, hvornår du kom og gik, og, hvis du er logget ind, dit kontonavn og din e-mailadresse. Listen slettes efter {days, plural, one {# dag} other {# dage}}.",
+	"attendance.kept": "Der føres en deltagerliste for dette møde. Den slettes efter {days, plural, one {# dag} other {# dage}}.",
+	"attendance.roomSetting": "Før deltagerlister",
+	"attendance.roomSettingTooltip": "Registrerer, hvem der var med i hvert møde i dette rum, og hvornår. Deltagerne får det at vide, når de deltager. En ændring gælder fra næste møde.",
+	"attendance.tenantSettingTooltip": "Ejere kan slå deltagerlister til for deres rum. En liste slettes efter det antal dage, der er angivet her (1 til 365). En ændring gælder for nye lister.",
+	"attendance.days": "Dage til sletning",
+	"attendance.people": "Personer",
+	"attendance.name": "Vist navn",
+	"attendance.accountName": "Kontonavn",
+	"attendance.joined": "Kom",
+	"attendance.left": "Gik",
+	"attendance.minutes": "Minutter",
+	"attendance.present": "I mødet",
+	"attendance.total": "Samlet tid",
+	"attendance.download": "Download CSV",
+	"attendance.deletedOn": "Denne liste slettes den {date}."
 }

@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "The meeting ended because it reached its time limit",
 	"room.timeLimitInfo": "Time limit: {minutes} min. The meeting ends at {end}.",
 	"label.managementservice.meetingTimeLimit": "Meeting time limit (minutes)",
-	"label.managementservice.meetingTimeLimitTooltip": "Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours). A signed-in participant removes the limit for that meeting."
+	"label.managementservice.meetingTimeLimitTooltip": "Longest meeting in an unmanaged room, counted from when the room opens. When the time is up, the meeting ends for everyone; participants are warned one minute before. 0: no limit. Empty: the room server setting. At most 1440 minutes (24 hours). A signed-in participant removes the limit for that meeting.",
+	"attendance.lists": "Attendance lists",
+	"attendance.notice": "An attendance list is kept for this meeting. The room owners and administrators can see your name, when you joined and left, and, if you are signed in, your account name and email address. The list is deleted after {days, plural, one {# day} other {# days}}.",
+	"attendance.kept": "An attendance list is kept for this meeting. It is deleted after {days, plural, one {# day} other {# days}}.",
+	"attendance.roomSetting": "Keep attendance lists",
+	"attendance.roomSettingTooltip": "Records who was in each meeting of this room, and when. Participants are told when they join. A change takes effect from the next meeting.",
+	"attendance.tenantSettingTooltip": "Room owners can turn on attendance lists for their rooms. A list is deleted after the number of days set here (1 to 365). A change applies to new lists.",
+	"attendance.days": "Days until deletion",
+	"attendance.people": "People",
+	"attendance.name": "Display name",
+	"attendance.accountName": "Account name",
+	"attendance.joined": "Joined",
+	"attendance.left": "Left",
+	"attendance.minutes": "Minutes",
+	"attendance.present": "In the meeting",
+	"attendance.total": "Total time",
+	"attendance.download": "Download CSV",
+	"attendance.deletedOn": "This list is deleted on {date}."
 }

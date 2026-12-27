@@ -849,5 +849,22 @@
 	"room.timeLimitReached": "Sastanak je završio jer je dosegnuo vremensko ograničenje",
 	"room.timeLimitInfo": "Vremensko ograničenje: {minutes} min. Sastanak završava u {end}.",
 	"label.managementservice.meetingTimeLimit": "Vremensko ograničenje sastanka (minute)",
-	"label.managementservice.meetingTimeLimitTooltip": "Najdulje trajanje sastanka u neupravljanoj sobi, računano od otvaranja sobe. Kad vrijeme istekne, sastanak završava za sve; sudionici dobivaju upozorenje minutu ranije. 0: bez ograničenja. Prazno: postavka poslužitelja sobe. Najviše 1440 minuta (24 sata). Prijavljeni sudionik uklanja ograničenje za taj sastanak."
+	"label.managementservice.meetingTimeLimitTooltip": "Najdulje trajanje sastanka u neupravljanoj sobi, računano od otvaranja sobe. Kad vrijeme istekne, sastanak završava za sve; sudionici dobivaju upozorenje minutu ranije. 0: bez ograničenja. Prazno: postavka poslužitelja sobe. Najviše 1440 minuta (24 sata). Prijavljeni sudionik uklanja ograničenje za taj sastanak.",
+	"attendance.lists": "Popisi prisutnih",
+	"attendance.notice": "Za ovaj sastanak vodi se popis prisutnih. Vlasnici sobe i administratori vide vaše ime, kada ste ušli i izašli te, ako ste prijavljeni, naziv računa i adresu e-pošte. Popis se briše nakon {days, plural, one {# dana} other {# dana}}.",
+	"attendance.kept": "Za ovaj sastanak vodi se popis prisutnih. Briše se nakon {days, plural, one {# dana} other {# dana}}.",
+	"attendance.roomSetting": "Vodi popise prisutnih",
+	"attendance.roomSettingTooltip": "Bilježi tko je i kada bio na sastancima u ovoj sobi. Sudionici to saznaju pri ulasku. Promjena vrijedi od sljedećeg sastanka.",
+	"attendance.tenantSettingTooltip": "Vlasnici mogu uključiti popise prisutnih u svojim sobama. Popis se briše nakon broja dana navedenog ovdje (od 1 do 365). Promjena vrijedi za nove popise.",
+	"attendance.days": "Dana do brisanja",
+	"attendance.people": "Osobe",
+	"attendance.name": "Prikazano ime",
+	"attendance.accountName": "Naziv računa",
+	"attendance.joined": "Ulazak",
+	"attendance.left": "Izlazak",
+	"attendance.minutes": "Minute",
+	"attendance.present": "Na sastanku",
+	"attendance.total": "Ukupno vrijeme",
+	"attendance.download": "Preuzmi CSV",
+	"attendance.deletedOn": "Ovaj se popis briše {date}."
 }

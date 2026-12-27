@@ -7,7 +7,7 @@ import { useAppSelector } from '../../store/hooks';
 import { inviteUrl } from '../../utils/meetingToken';
 import edumeetConfig from '../../utils/edumeetConfig';
 import { Logger } from '../../utils/Logger';
-import { copiedRoomLabel, copyRoomLabel, meetingTimeLimitInfoLabel, roomInformationLabel } from '../translated/translatedComponents';
+import { attendanceKeptLabel, copiedRoomLabel, copyRoomLabel, meetingTimeLimitInfoLabel, roomInformationLabel } from '../translated/translatedComponents';
 
 const logger = new Logger('RoomInfo');
 
@@ -17,6 +17,7 @@ const RoomInfo = (): React.JSX.Element | null => {
 	const meetingToken = useAppSelector((state) => state.me.meetingToken);
 	const timeLimitMinutes = useAppSelector((state) => state.room.timeLimitMinutes);
 	const timeLimitEndsAt = useAppSelector((state) => state.room.timeLimitEndsAt);
+	const attendanceDays = useAppSelector((state) => state.room.attendanceDays);
 	const [ anchorEl, setAnchorEl ] = useState<HTMLElement | null>(null);
 	const [ copied, setCopied ] = useState(false);
 
@@ -61,6 +62,11 @@ const RoomInfo = (): React.JSX.Element | null => {
 				{ timeLimitMinutes !== undefined && timeLimitEndsAt !== undefined && (
 					<Typography variant='body2' sx={{ mt: 1 }}>
 						{meetingTimeLimitInfoLabel(timeLimitMinutes, timeLimitEndsAt)}
+					</Typography>
+				)}
+				{ attendanceDays !== undefined && (
+					<Typography variant='body2' sx={{ mt: 1 }}>
+						{attendanceKeptLabel(attendanceDays)}
 					</Typography>
 				)}
 			</TopBarPopover>

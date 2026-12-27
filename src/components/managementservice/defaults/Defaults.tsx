@@ -12,6 +12,7 @@ import { notificationsActions } from '../../../store/slices/notificationsSlice';
 import { addNewLabel, applyLabel, breakoutRoomsServiceLabel, cancelLabel, chatServiceLabel, configurationLockLabel, defaultRoleIdLabel, deleteLabel, disableUnmanagedRoomsLabel, disableUnmanagedRoomsTooltipLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, filesharingServiceLabel, genericItemDescLabel, liveNumberLimitLabel, localRecordingMgmtLabel, manageItemLabel, managerManagedRoomNumberLimitLabel, maxFileSizedLabel, meetingTimeLimitMgmtLabel, meetingTimeLimitMgmtTooltipLabel, nameCannotBeEmptyLabel, numberLimitLabel, raiseHandMgmtLabel, reactionsEnabledLabel, roomBackgroundURLLabel, roomLockedMgmtLabel, roomLockedTooltipLabel, roomLogoURLLabel, roomOptionStateLabel, roomTrackerLabel, tenantLabel, trackerHelperTextLabel, unmanagedLabel, userManagedRoomNumberLimitLabel } from '../../translated/translatedComponents';
 import { managamentActions } from '../../../store/slices/managementSlice';
 import { getTenantName } from '../../../utils/management';
+import AttendanceDefaults from '../../attendance/AttendanceDefaults';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
 import LockIcon from '@mui/icons-material/Lock';
 
@@ -78,6 +79,8 @@ const DefaultTable = () => {
 	const [ filesharingEnabledLock, setFilesharingEnabledLock ] = useState(false);
 	const [ maxMeetingMinutesUnmanaged, setMaxMeetingMinutesUnmanaged ] = useState('');
 	const [ maxMeetingMinutesLock, setMaxMeetingMinutesLock ] = useState(false);
+	const [ attendanceDays, setAttendanceDays ] = useState<string | null>(null);
+	const [ attendanceDaysLock, setAttendanceDaysLock ] = useState(false);
 	const [ tracker, setTracker ] = useState('');
 	const [ maxFileSize, setMaxFileSize ] = useState(0);
 	const [ background, setBackground ] = useState('');
@@ -174,6 +177,8 @@ const DefaultTable = () => {
 		setFilesharingEnabledLock(false);
 		setMaxMeetingMinutesUnmanaged('');
 		setMaxMeetingMinutesLock(false);
+		setAttendanceDays(null);
+		setAttendanceDaysLock(false);
 		setTracker('');
 		setMaxFileSize(100);
 		setBackground('');
@@ -314,6 +319,8 @@ const DefaultTable = () => {
 					filesharingEnabledLock: filesharingEnabledLock,
 					maxMeetingMinutesUnmanaged: maxMeetingMinutesUnmanaged.trim() === '' ? null : Number(maxMeetingMinutesUnmanaged),
 					maxMeetingMinutesLock: maxMeetingMinutesLock,
+					attendanceDays: attendanceDays === null ? null : Number(attendanceDays),
+					attendanceDaysLock: attendanceDaysLock,
 					tracker: tracker,
 					maxFileSize: maxFileSize,
 					background: background,
@@ -500,6 +507,14 @@ const DefaultTable = () => {
 									</td>
 									<td><Checkbox disabled={!superAdmin || fieldsDisabled} checkedIcon={<LockIcon />} icon={<LockOpenIcon />} checked={maxMeetingMinutesLock} onClick={() => setMaxMeetingMinutesLock(Boolean(!maxMeetingMinutesLock))} /></td>
 								</tr>
+								<AttendanceDefaults
+									days={attendanceDays}
+									setDays={setAttendanceDays}
+									lock={attendanceDaysLock}
+									setLock={setAttendanceDaysLock}
+									disabled={(attendanceDaysLock && !superAdmin) || fieldsDisabled}
+									lockDisabled={!superAdmin || fieldsDisabled}
+								/>
 							</tbody>
 						</table>
 						<Grid size={8}>
@@ -644,6 +659,8 @@ const DefaultTable = () => {
 						setFilesharingEnabledLock(Boolean(d.filesharingEnabledLock));
 						setMaxMeetingMinutesUnmanaged(d.maxMeetingMinutesUnmanaged == null ? '' : String(d.maxMeetingMinutesUnmanaged));
 						setMaxMeetingMinutesLock(Boolean(d.maxMeetingMinutesLock));
+						setAttendanceDays(d.attendanceDays ? String(d.attendanceDays) : null);
+						setAttendanceDaysLock(Boolean(d.attendanceDaysLock));
 						setTracker(d.tracker || '');
 						setMaxFileSize(parseInt(d.maxFileSize));
 						setBackground(d.background || '');
