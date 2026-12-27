@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { startListeners, stopListeners } from './store/actions/startActions';
+import { stopPreviewMic, stopPreviewWebcam } from './store/actions/mediaActions';
 import { useAppDispatch, useAppSelector, usePermissionSelector } from './store/hooks';
 import StyledBackground from './components/StyledBackground';
 import Join from './views/join/Join';
@@ -24,6 +25,7 @@ import RecoverRecording from './components/recoverrecordingdialog/RecoverRecordi
 import { useWakeLock } from './utils/useWakeLock';
 import { useDocumentStatus } from './utils/documentStatus';
 import { useBotStatusHook } from './utils/botStatusHook';
+import { useRemovedMeetingHistoryEntry } from './utils/meetingHistory';
 import PipView from './components/pipview/PipView';
 import { reloadingForUpdate } from './utils/staleBuild';
 
@@ -56,6 +58,7 @@ const App = (): React.JSX.Element => {
 	const hasFilesharingPermission = usePermissionSelector(permissions.SHARE_FILE);
 	const headless = useAppSelector((state) => state.room.headless);
 	const pip = useAppSelector((state) => state.nativeApp.pip);
+	const onJoinPageEntry = useRemovedMeetingHistoryEntry(roomState);
 
 	useWakeLock(roomState === 'joined' || roomState === 'lobby');
 	useDocumentStatus();
@@ -72,6 +75,8 @@ const App = (): React.JSX.Element => {
 		
 		return () => {
 			dispatch(stopListeners());
+			dispatch(stopPreviewMic());
+			dispatch(stopPreviewWebcam());
 			dispatch(roomActions.setState('new'));
 		};
 	}, []);
@@ -118,16 +123,15 @@ const App = (): React.JSX.Element => {
 	useEffect(() => {
 		// A headless page stays on the background after leaving: the redirect would show
 		// the join dialog to the recorder, or rejoin in a loop after a kick.
-		if (roomState === 'left' && !headless) {
-			const target = (id && edumeetConfig.keepRoomNameOnLeave) ? `/${id}` : '/';
-
-			// Use window.location.href instead of navigate() + reload() to avoid
+		if (roomState === 'left' && !headless && onJoinPageEntry) {
+			// Load the page instead of navigate() + reload() to avoid
 			// briefly mounting LandingPage/PrecallTitle (which triggers checkJWT)
 			// before the reload fires, causing an in-flight fetch to be aborted
 			// and the JWT to be incorrectly deleted from localStorage.
-			window.location.href = window.location.origin + target;
+			if (edumeetConfig.keepRoomNameOnLeave) window.location.reload();
+			else window.location.replace('/');
 		}
-	}, [ roomState, id, edumeetConfig.keepRoomNameOnLeave, headless ]);
+	}, [ roomState, edumeetConfig.keepRoomNameOnLeave, headless, onJoinPageEntry ]);
 
 	/**
 	 * Surface a join error carried across the page reload (e.g. refused admission
