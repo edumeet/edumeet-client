@@ -16,13 +16,7 @@ import { makeDeviceTypeSelector } from '../../store/selectors';
 import { getData } from '../../store/actions/managementActions';
 import { Room } from '../../utils/types';
 import { roomPath } from '../../utils/meetingToken';
-
-// Kept in the browser's history entry: Back and a reload show the same name, a newly opened page a new one.
-const savedRoomName = (): string => window.history.state?.roomName ?? '';
-
-const saveRoomName = (roomName: string): void => {
-	if (roomName !== savedRoomName()) window.history.replaceState({ ...window.history.state, roomName }, '');
-};
+import { savedRoomName, saveRoomName } from '../../utils/roomName';
 
 const LandingPage = (): React.JSX.Element | null => {
 	const navigate = useNavigate();

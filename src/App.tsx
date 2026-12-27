@@ -26,6 +26,7 @@ import { useWakeLock } from './utils/useWakeLock';
 import { useDocumentStatus } from './utils/documentStatus';
 import { useBotStatusHook } from './utils/botStatusHook';
 import { useRemovedMeetingHistoryEntry } from './utils/meetingHistory';
+import { saveOpenedRoomName } from './utils/roomName';
 import PipView from './components/pipview/PipView';
 import { reloadingForUpdate } from './utils/staleBuild';
 
@@ -54,7 +55,8 @@ const App = (): React.JSX.Element => {
 	const userBackgroundImage = useAppSelector((state) => state.me.selectedDestop?.imageUrl);
 	const dispatch = useAppDispatch();
 	const roomState = useAppSelector((state) => state.room.state);
-	const id = (useParams<AppParams>() as AppParams).id.toLowerCase();
+	const { id: roomName } = useParams<AppParams>() as AppParams;
+	const id = roomName.toLowerCase();
 	const hasFilesharingPermission = usePermissionSelector(permissions.SHARE_FILE);
 	const headless = useAppSelector((state) => state.room.headless);
 	const pip = useAppSelector((state) => state.nativeApp.pip);
@@ -66,6 +68,7 @@ const App = (): React.JSX.Element => {
 	
 	useEffect(() => {
 		dispatch(startListeners());
+		saveOpenedRoomName(roomName);
 
 		if (edumeetConfig.showRoomNameInTitle) {
 			const title = edumeetConfig.title || 'edumeet';
