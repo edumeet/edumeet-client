@@ -1,3 +1,5 @@
+import { intl } from './intlManager';
+
 export const formatDuration = (duration: number): string => {
 	const durationInSeconds = Math.round(Math.max(0, duration) / 1000);
 
@@ -18,4 +20,15 @@ export const formatDuration = (duration: number): string => {
 	);
 
 	return formattedString;
+};
+
+export const formatDurationUnits = (seconds: number): string => {
+	const inUnit = (value: number, unit: 'hour' | 'minute' | 'second'): string => intl.formatNumber(value, { style: 'unit', unit, unitDisplay: 'short' });
+
+	if (seconds < 60) return inUnit(seconds, 'second');
+
+	const minutes = Math.round(seconds / 60);
+	const hours = Math.floor(minutes / 60);
+
+	return [ hours > 0 && inUnit(hours, 'hour'), minutes % 60 > 0 && inUnit(minutes % 60, 'minute') ].filter(Boolean).join(' ');
 };
