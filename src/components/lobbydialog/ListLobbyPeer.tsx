@@ -2,6 +2,7 @@ import { ListItem, ListItemSecondaryAction, Typography } from '@mui/material';
 import { memo } from 'react';
 import { LobbyPeer } from '../../store/slices/lobbyPeersSlice';
 import PromoteButton from '../controlbuttons/PromoteButton';
+import SignedInIcon from '../signedinicon/SignedInIcon';
 
 interface ListLobbyPeerProps {
 	peer: LobbyPeer;
@@ -15,6 +16,7 @@ const ListLobbyPeer = ({
 	return (
 		<ListItem alignItems='flex-start'>
 			<Typography>{ peer.displayName }</Typography>
+			<SignedInIcon peerId={peer.id} />
 			<ListItemSecondaryAction>
 				<PromoteButton
 					peer={peer}

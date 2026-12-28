@@ -33,7 +33,7 @@ const initialState: Record<string, Peer> = {};
 
 // Peer ids come from other participants. One that names an Object.prototype property
 // (__proto__, constructor, ...) must neither be stored nor resolve to the prototype.
-const isSafeId = (id: unknown): id is string => typeof id === 'string' && !(id in Object.prototype);
+export const isSafeId = (id: unknown): id is string => typeof id === 'string' && !(id in Object.prototype);
 const ownPeer = (state: Record<string, Peer>, id: string): Peer | undefined =>
 	(Object.hasOwn(state, id) ? state[id] : undefined);
 

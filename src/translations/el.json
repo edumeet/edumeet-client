@@ -252,6 +252,8 @@
   "room.moderator": "Συντονιστής",
   "room.peerIsModerator": "{displayName}: πλέον συντονιστής",
   "room.youAreModerator": "Είστε πλέον ο συντονιστής",
+  "room.signedIn": "Έχει συνδεθεί με λογαριασμό. Το εμφανιζόμενο όνομα μπορεί να διαφέρει από το όνομα λογαριασμού.",
+  "room.signedInAs": "Έχει συνδεθεί ως {accountName}",
   "room.overRoomLimit": "Το δωμάτιο είναι γεμάτο, δοκιμάστε αργότερα.",
   "room.peerChangedDisplayName": "{oldDisplayName} είναι τώρα {displayName}",
   "room.peersInLobby": "Συμμετέχοντες στο δωμάτιο",

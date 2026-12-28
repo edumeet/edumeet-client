@@ -16,6 +16,7 @@ import { roomSessionsActions } from '../../store/slices/roomSessionsSlice';
 import RecordIcon from '../recordicon/RecordIcon';
 import PeerMediaIndicator from '../rtpquality/PeerMediaIndicator';
 import ModeratorIcon from '../moderatoricon/ModeratorIcon';
+import SignedInIcon from '../signedinicon/SignedInIcon';
 import { peerPictureUrl } from '../../utils/imageUrl';
 
 interface ListPeerProps {
@@ -101,6 +102,7 @@ const ListPeer = ({ peer, isModerator }: ListPeerProps): React.JSX.Element => {
 				}
 				<PeerInfoDiv>
 					{ peer.displayName }
+					<SignedInIcon peerId={peer.id} />
 					{ peer.moderator && <ModeratorIcon /> }
 				</PeerInfoDiv>
 				<StyledIcons>

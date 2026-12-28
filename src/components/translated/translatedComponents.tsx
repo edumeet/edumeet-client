@@ -2975,6 +2975,16 @@ export const moderatorLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Moderator'
 });
 
+export const signedInLabel = (): string => intl.formatMessage({
+	id: 'room.signedIn',
+	defaultMessage: 'Signed in. The display name can differ from the account name.'
+});
+
+export const signedInAsLabel = (accountName: string): string => intl.formatMessage({
+	id: 'room.signedInAs',
+	defaultMessage: 'Signed in as {accountName}'
+}, { accountName });
+
 export const youAreModeratorLabel = (): string => intl.formatMessage({
 	id: 'room.youAreModerator',
 	defaultMessage: 'You are now the moderator'

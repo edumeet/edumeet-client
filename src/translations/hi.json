@@ -252,6 +252,8 @@
   "room.moderator": "प्रबंधक",
   "room.peerIsModerator": "{displayName} अब प्रबंधक हैं",
   "room.youAreModerator": "अब आप प्रबंधक हैं",
+  "room.signedIn": null,
+  "room.signedInAs": null,
   "room.overRoomLimit": "कमरा रिक्त नहीं है, कुछ देर बाद कोशिश करें",
   "room.peerChangedDisplayName": "प्रतिभागी का पूर्व नाम {oldDisplayName} से बदलकर {DisplayName} है",
   "room.peersInLobby": "कमरे के बाहर प्रतिभागी हैं",

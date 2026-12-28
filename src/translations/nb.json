@@ -252,6 +252,8 @@
   "room.moderator": "Moderator",
   "room.peerIsModerator": "{displayName} er nå moderator",
   "room.youAreModerator": "Du er nå moderator",
+  "room.signedIn": "Logget inn. Visningsnavnet kan avvike fra kontonavnet.",
+  "room.signedInAs": "Logget inn som {accountName}",
   "room.overRoomLimit": "Rommet er fullt, prøv igjen om litt.",
   "room.peerChangedDisplayName": "{oldDisplayName} heter nå {displayName}",
   "room.peersInLobby": "Deltakere i lobbyen",

@@ -268,6 +268,8 @@
 	"room.moderator": "Moderator",
 	"room.peerIsModerator": "{displayName} is now the moderator",
 	"room.youAreModerator": "You are now the moderator",
+	"room.signedIn": "Signed in. The display name can differ from the account name.",
+	"room.signedInAs": "Signed in as {accountName}",
 	"room.overRoomLimit": "The room is full, retry after some time.",
 	"room.peerChangedDisplayName": "{oldDisplayName} is now {displayName}",
 	"room.peersInLobby": "Participants in Lobby",

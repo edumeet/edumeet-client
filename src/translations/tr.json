@@ -252,6 +252,8 @@
   "room.moderator": "Moderatör",
   "room.peerIsModerator": "{displayName} artık moderatör",
   "room.youAreModerator": "Artık moderatörsünüz",
+  "room.signedIn": "Oturum açtı. Görünen ad, hesap adından farklı olabilir.",
+  "room.signedInAs": "{accountName} olarak oturum açtı",
   "room.overRoomLimit": "Oda dolu, bir süre sonra tekrar deneyin",
   "room.peerChangedDisplayName": "{oldDisplayName}, {displayName} olarak değiştirildi",
   "room.peersInLobby": "Lobideki katılımcılar",

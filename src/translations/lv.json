@@ -252,6 +252,8 @@
   "room.moderator": "Moderators",
   "room.peerIsModerator": "{displayName} tagad ir moderators",
   "room.youAreModerator": "Tagad jūs esat moderators",
+  "room.signedIn": null,
+  "room.signedInAs": null,
   "room.overRoomLimit": null,
   "room.peerChangedDisplayName": "{oldDisplayName} pārsaucās par {displayName}",
   "room.peersInLobby": "Dalībnieki uzgaidāmajā telpā",

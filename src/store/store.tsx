@@ -42,6 +42,7 @@ import managementSlice from './slices/managementSlice';
 import lobbyPeersSlice from './slices/lobbyPeersSlice';
 import settingsSlice from './slices/settingsSlice';
 import peersSlice from './slices/peersSlice';
+import signedInPeersSlice from './slices/signedInPeersSlice';
 import notificationsSlice from './slices/notificationsSlice';
 import uiSlice from './slices/uiSlice';
 import drawingSlice from './slices/drawingSlice';
@@ -149,6 +150,7 @@ const reducer = combineReducers({
 	e2ee: e2eeSlice.reducer,
 	settings: settingsSlice.reducer,
 	signaling: signalingSlice.reducer,
+	signedInPeers: signedInPeersSlice.reducer,
 	ui: uiSlice.reducer,
 	drawing: drawingSlice.reducer
 });

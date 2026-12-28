@@ -2,6 +2,7 @@ import { Middleware } from '@reduxjs/toolkit';
 import { signalingActions } from '../slices/signalingSlice';
 import { AppDispatch, MiddlewareOptions, RootState } from '../store';
 import { peersActions } from '../slices/peersSlice';
+import { signedInPeersActions } from '../slices/signedInPeersSlice';
 import { LobbyPeer, lobbyPeersActions } from '../slices/lobbyPeersSlice';
 import { setRaisedHand } from '../actions/meActions';
 import { stopExtraVideo, stopMic, stopScreenSharing, stopWebcam } from '../actions/mediaActions';
@@ -59,6 +60,14 @@ const createPeerMiddleware = ({
 									moderator,
 									transcripts: [],
 								}));
+
+								break;
+							}
+
+							case 'signedInPeers': {
+								const { peers, removed } = notification.data;
+
+								dispatch(signedInPeersActions.update({ peers, removed }));
 
 								break;
 							}
