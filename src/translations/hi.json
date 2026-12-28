@@ -750,6 +750,7 @@
   "room.e2eeFailed": null,
   "label.managementservice.meetingsOnly": null,
   "label.managementservice.meetingsOnlyTooltip": null,
+  "label.managementservice.fromNextMeeting": null,
   "label.meetingToken": null,
   "room.meetingTokenRequired": null,
   "room.meetingTokenInvalid": null,

@@ -1,5 +1,5 @@
 import { SyntheticEvent, useEffect, useState } from 'react';
-import { Box, Button, Dialog, DialogTitle, DialogContent, DialogContentText, TextField, DialogActions, FormControlLabel, Checkbox, Autocomplete, Tooltip } from '@mui/material';
+import { Box, Button, Dialog, DialogTitle, DialogContent, DialogContentText, TextField, DialogActions, FormControlLabel, Checkbox, Autocomplete } from '@mui/material';
 import { Roles, Room } from '../../../utils/types';
 import { useAppDispatch, useAppSelector, usePermissionSelector } from '../../../store/hooks';
 import { permissions } from '../../../utils/roles';
@@ -7,7 +7,8 @@ import { createRoom, getData, getRoomByName, patchData } from '../../../store/ac
 import { applyLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, claimRoomLabel, claimRoomNoticeLabel, claimRoomCloseNowNoticeLabel, claimRoomAndCloseLabel, defaultLabel, descLabel, editRoomLabel, filesharingEnabledLabel, genericItemDescLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roleLabel, roomBgLabel, yesLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel } from '../../translated/translatedComponents';
 import { Logger } from '../../../utils/Logger';
 import CloseMeetingButton from '../../textbuttons/CloseMeetingButton';
-import AttendanceSwitch from '../../attendance/AttendanceSwitch';
+import ExplainedCheckbox from './ExplainedCheckbox';
+import NextMeetingSettings from './NextMeetingSettings';
 
 const logger = new Logger('CurrentRoom');
 
@@ -387,10 +388,8 @@ const CurrentRoomModal = () => {
 				<FormControlLabel control={<Checkbox checked={filesharingEnabled} onChange={handleFilesharingEnabledChange} />} label={filesharingEnabledLabel()} />
 				<FormControlLabel control={<Checkbox checked={localRecordingEnabled} onChange={handleLocalRecordingEnabledChange} />} label={localRecordingEnabledLabel()} />
 				<FormControlLabel control={<Checkbox checked={breakoutsEnabled} onChange={handleBreakoutsEnabledChange} />} label={breakoutsEnabledLabel()} />
-				<Tooltip title={meetingsOnlyTooltipLabel()}>
-					<FormControlLabel control={<Checkbox checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />} label={meetingsOnlyLabel()} />
-				</Tooltip>
-				<AttendanceSwitch tenantId={tenantId} checked={attendanceEnabled} onChange={setAttendanceEnabled} />
+				<ExplainedCheckbox label={meetingsOnlyLabel()} text={meetingsOnlyTooltipLabel()} checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />
+				<NextMeetingSettings tenantId={tenantId} attendanceEnabled={attendanceEnabled} onAttendanceChange={setAttendanceEnabled} />
 					
 			</DialogContent>
 			<DialogActions>

@@ -827,6 +827,7 @@
 	"room.e2eeFailed": "این اتاق به رمزگذاری سرتاسری نیاز دارد، اما مرورگر شما صدا و تصویر را رمزگذاری نکرده است. برای جلوگیری از ارسال بدون محافظت، از اتاق خارج شدید.",
 	"label.managementservice.meetingsOnly": "فقط جلسات زمان‌بندی‌شده",
 	"label.managementservice.meetingsOnlyTooltip": "با فعال بودن این گزینه، فقط افرادی که لینک یا توکن جلسه زمان‌بندی‌شده این اتاق را دارند می‌توانند وارد شوند؛ حتی مالک اتاق نیز باید این شرط را داشته باشد.",
+	"label.managementservice.fromNextMeeting": null,
 	"label.meetingToken": "توکن جلسه",
 	"room.meetingTokenRequired": "این اتاق فقط جلسات زمان‌بندی‌شده را می‌پذیرد. توکن جلسه را از دعوت‌نامه وارد کنید.",
 	"room.moderator": null,
