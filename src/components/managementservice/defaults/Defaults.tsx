@@ -60,7 +60,7 @@ const DefaultTable = () => {
 	const [ managerManagedRoomNumberLimit, setManagerManagedRoomNumberLimit ] = useState(0);
 	const [ disableUnmanaged, setDisableUnmanaged ] = useState(false);
 	const [ disableUnmanagedLock, setDisableUnmanagedLock ] = useState(false);
-	const [ endToEndEncryption, setEndToEndEncryption ] = useState(false);
+	const [ endToEndEncryption, setEndToEndEncryption ] = useState<boolean | null>(null);
 	const [ endToEndEncryptionLock, setEndToEndEncryptionLock ] = useState(false);
 	const [ lockedUnmanaged, setLockUnmanaged ] = useState(false);
 	const [ raiseHandEnabledUnmanaged, setRaiseHandEnabledUnmanaged ] = useState(false);
@@ -301,7 +301,7 @@ const DefaultTable = () => {
 					managerManagedRoomNumberLimit: managerManagedRoomNumberLimit,
 					disableUnmanaged: disableUnmanaged,
 					disableUnmanagedLock: disableUnmanagedLock,
-					endToEndEncryption: endToEndEncryption,
+					...(endToEndEncryption !== null && { endToEndEncryption }),
 					endToEndEncryptionLock: endToEndEncryptionLock,
 					lockedUnmanaged: lockedUnmanaged,
 					raiseHandEnabledUnmanaged: raiseHandEnabledUnmanaged,
@@ -453,7 +453,7 @@ const DefaultTable = () => {
 								</tr>
 								<tr>
 									<td><Tooltip title={endToEndEncryptionTooltipLabel()} placement="right"><span>{endToEndEncryptionLabel()}</span></Tooltip></td>
-									<td><Checkbox disabled={(endToEndEncryptionLock && !superAdmin) || fieldsDisabled} checked={endToEndEncryption} onClick={() => setEndToEndEncryption(Boolean(!endToEndEncryption))} /></td>
+									<td><Checkbox disabled={(endToEndEncryptionLock && !superAdmin) || fieldsDisabled} checked={Boolean(endToEndEncryption)} onClick={() => setEndToEndEncryption(Boolean(!endToEndEncryption))} /></td>
 									<td><Checkbox disabled={!superAdmin || fieldsDisabled} checkedIcon={<LockIcon />} icon={<LockOpenIcon />} checked={endToEndEncryptionLock} onClick={() => setEndToEndEncryptionLock(Boolean(!endToEndEncryptionLock))} /></td>
 								</tr>
 								<tr>
@@ -643,7 +643,7 @@ const DefaultTable = () => {
 						setManagerManagedRoomNumberLimit(parseInt(d.managerManagedRoomNumberLimit));
 						setDisableUnmanaged(Boolean(d.disableUnmanaged));
 						setDisableUnmanagedLock(Boolean(d.disableUnmanagedLock));
-						setEndToEndEncryption(Boolean(d.endToEndEncryption));
+						setEndToEndEncryption(d.endToEndEncryption == null ? null : Boolean(d.endToEndEncryption));
 						setEndToEndEncryptionLock(Boolean(d.endToEndEncryptionLock));
 						setLockUnmanaged(Boolean(d.lockedUnmanaged));
 						setRaiseHandEnabledUnmanaged(Boolean(d.raiseHandEnabledUnmanaged));

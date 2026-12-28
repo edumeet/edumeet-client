@@ -4,7 +4,7 @@ import { Roles, Room } from '../../../utils/types';
 import { useAppDispatch, useAppSelector, usePermissionSelector } from '../../../store/hooks';
 import { permissions } from '../../../utils/roles';
 import { createRoom, getData, getRoomByName, patchData } from '../../../store/actions/managementActions';
-import { applyLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, claimRoomLabel, claimRoomNoticeLabel, claimRoomCloseNowNoticeLabel, claimRoomAndCloseLabel, defaultLabel, descLabel, editRoomLabel, filesharingEnabledLabel, genericItemDescLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roleLabel, roomBgLabel, yesLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel } from '../../translated/translatedComponents';
+import { applyLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, claimRoomLabel, claimRoomNoticeLabel, claimRoomCloseNowNoticeLabel, claimRoomAndCloseLabel, defaultLabel, descLabel, editRoomLabel, filesharingEnabledLabel, genericItemDescLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roleLabel, roomBgLabel, yesLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel, saveAndCloseMeetingLabel } from '../../translated/translatedComponents';
 import { Logger } from '../../../utils/Logger';
 import CloseMeetingButton from '../../textbuttons/CloseMeetingButton';
 import ExplainedCheckbox from './ExplainedCheckbox';
@@ -47,7 +47,10 @@ const CurrentRoomModal = () => {
 	const [ filesharingEnabled, setFilesharingEnabled ] = useState(false);
 	const [ localRecordingEnabled, setLocalRecordingEnabled ] = useState(false);
 	const [ meetingsOnly, setMeetingsOnly ] = useState(false);
+	const [ endToEndEncryption, setEndToEndEncryption ] = useState<boolean | null>(null);
 	const [ attendanceEnabled, setAttendanceEnabled ] = useState(false);
+	const [ savedNextMeeting, setSavedNextMeeting ] = useState<{ endToEndEncryption: boolean | null, attendanceEnabled: boolean }>({ endToEndEncryption: null, attendanceEnabled: false });
+	const nextMeetingChanged = endToEndEncryption !== savedNextMeeting.endToEndEncryption || attendanceEnabled !== savedNextMeeting.attendanceEnabled;
 
 	const [ managementConnectionError, setManagementConnectionError ] = useState(false);
 
@@ -174,7 +177,15 @@ const CurrentRoomModal = () => {
 				setLocalRecordingEnabled(Boolean(tlocalRecordingEnabled));
 				setBreakoutsEnabled(Boolean(tbreakoutsEnabled));
 				setMeetingsOnly(Boolean(tmeetingsOnly));
-				setAttendanceEnabled(Boolean(r.attendanceEnabled));
+
+				const nextMeeting = {
+					endToEndEncryption: r.endToEndEncryption == null ? null : Boolean(r.endToEndEncryption),
+					attendanceEnabled: Boolean(r.attendanceEnabled),
+				};
+
+				setEndToEndEncryption(nextMeeting.endToEndEncryption);
+				setAttendanceEnabled(nextMeeting.attendanceEnabled);
+				setSavedNextMeeting(nextMeeting);
 
 				setOpen(true);
 
@@ -259,6 +270,11 @@ const CurrentRoomModal = () => {
 	const handleMeetingsOnlyChange = (event: { target: { checked: React.SetStateAction<boolean>; }; }) => {
 		setMeetingsOnly(event.target.checked);
 	};
+	const handleEndToEndEncryptionChange = (checked: boolean) => {
+		if (endToEndEncryption === null) setSavedNextMeeting({ ...savedNextMeeting, endToEndEncryption: !checked });
+
+		setEndToEndEncryption(checked);
+	};
 	const handleClose = () => {
 		setOpen(false);
 	};
@@ -280,7 +296,7 @@ const CurrentRoomModal = () => {
 		return created;
 	};
 
-	const addTenant = async () => {
+	const addTenant = async (): Promise<boolean> => {
 
 		const obj : Room= {
 			description: description,
@@ -295,15 +311,19 @@ const CurrentRoomModal = () => {
 			localRecordingEnabled: localRecordingEnabled,
 			breakoutsEnabled: breakoutsEnabled,
 			meetingsOnly: meetingsOnly,
+			...(endToEndEncryption !== null && { endToEndEncryption }),
 			attendanceEnabled: attendanceEnabled,
 		};
 			
 		if (defaultRoleId) {
 			obj.defaultRoleId=defaultRoleId;
 		}
-		dispatch(patchData(id, obj, 'rooms')).then(() => {
-			setOpen(false);
-		});
+
+		const saved = await dispatch(patchData(id, obj, 'rooms'));
+
+		setOpen(false);
+
+		return Boolean(saved);
 
 	};
 
@@ -389,10 +409,21 @@ const CurrentRoomModal = () => {
 				<FormControlLabel control={<Checkbox checked={localRecordingEnabled} onChange={handleLocalRecordingEnabledChange} />} label={localRecordingEnabledLabel()} />
 				<FormControlLabel control={<Checkbox checked={breakoutsEnabled} onChange={handleBreakoutsEnabledChange} />} label={breakoutsEnabledLabel()} />
 				<ExplainedCheckbox label={meetingsOnlyLabel()} text={meetingsOnlyTooltipLabel()} checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />
-				<NextMeetingSettings tenantId={tenantId} attendanceEnabled={attendanceEnabled} onAttendanceChange={setAttendanceEnabled} />
+				<NextMeetingSettings
+					tenantId={tenantId}
+					endToEndEncryption={endToEndEncryption}
+					onEndToEndEncryptionChange={handleEndToEndEncryptionChange}
+					attendanceEnabled={attendanceEnabled}
+					onAttendanceChange={setAttendanceEnabled}
+				/>
 					
 			</DialogContent>
-			<DialogActions>
+			<DialogActions sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+				{ isModerator && nextMeetingChanged &&
+					<Box sx={{ mr: 'auto' }}>
+						<CloseMeetingButton label={saveAndCloseMeetingLabel()} beforeClose={addTenant} />
+					</Box>
+				}
 				<Button onClick={handleClose}>{cancelLabel()}</Button>
 				<Button onClick={addTenant} disabled={cantPatch}>{applyLabel()}</Button>
 			</DialogActions>
