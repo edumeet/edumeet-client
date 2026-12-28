@@ -870,5 +870,6 @@
 	"attendance.present": "Na sastanku",
 	"attendance.total": "Ukupno vrijeme",
 	"attendance.download": "Preuzmi CSV",
+	"attendance.downloadExcel": "Preuzmi Excel",
 	"attendance.deletedOn": "Ovaj se popis briše {date}."
 }

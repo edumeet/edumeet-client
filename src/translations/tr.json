@@ -870,5 +870,6 @@
 	"attendance.present": "Toplantıda",
 	"attendance.total": "Toplam süre",
 	"attendance.download": "CSV indir",
+	"attendance.downloadExcel": "Excel indir",
 	"attendance.deletedOn": "Bu liste {date} tarihinde silinir."
 }

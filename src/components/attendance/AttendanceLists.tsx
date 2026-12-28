@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line camelcase
 import { MaterialReactTable, type MRT_ColumnDef } from 'material-react-table';
-import { Button, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Button, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { saveAs } from 'file-saver';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { getAttendanceList, getAttendanceLists } from '../../store/actions/attendanceActions';
-import { attendanceCsv, attendanceCsvName } from '../../utils/attendanceCsv';
+import { attendanceCsv, attendanceFileName } from '../../utils/attendanceCsv';
+import { attendanceXlsx, XLSX_TYPE } from '../../utils/attendanceXlsx';
 import { formatDuration } from '../../utils/formatDuration';
 import { intl } from '../../utils/intlManager';
 import { useMRTLocalization } from '../../utils/mrtLocalization';
 import { AttendanceList } from '../../utils/types';
 import GenericDialog from '../genericdialog/GenericDialog';
-import { attendanceAccountNameLabel, attendanceDeletedOnLabel, attendanceDownloadLabel, attendanceJoinedLabel, attendanceLeftLabel, attendanceListsLabel, attendanceMinutesLabel, attendanceNameLabel, attendancePeopleLabel, attendancePresentLabel, attendanceTotalLabel, closeLabel, emailFieldLabel, guestLabel, startsAtLabel, titleLabel } from '../translated/translatedComponents';
+import { attendanceAccountNameLabel, attendanceDeletedOnLabel, attendanceDownloadExcelLabel, attendanceDownloadLabel, attendanceJoinedLabel, attendanceLeftLabel, attendanceListsLabel, attendanceMinutesLabel, attendanceNameLabel, attendancePeopleLabel, attendancePresentLabel, attendanceTotalLabel, closeLabel, emailFieldLabel, guestLabel, startsAtLabel, titleLabel } from '../translated/translatedComponents';
 
 const dateTime = (ms: number): string => intl.formatDate(ms, { dateStyle: 'medium', timeStyle: 'short' });
 const time = (ms: number | null): string => (ms === null ? '' : intl.formatTime(ms, { timeStyle: 'short' }));
@@ -43,20 +44,20 @@ const AttendanceLists = ({ roomId, roomName, enabled }: AttendanceListsProps): R
 
 	if (!page || (!enabled && page.total === 0)) return null;
 
-	const download = (): void => {
-		if (!list) return;
-
-		const csv = attendanceCsv(list, {
-			name: attendanceNameLabel(),
-			accountName: attendanceAccountNameLabel(),
-			email: emailFieldLabel(),
-			joined: attendanceJoinedLabel(),
-			left: attendanceLeftLabel(),
-			minutes: attendanceMinutesLabel(),
-		}, intl.locale);
-
-		saveAs(new Blob([ csv ], { type: 'text/csv;charset=utf-8' }), attendanceCsvName(roomName, list.startedAt));
+	const labels = {
+		name: attendanceNameLabel(),
+		accountName: attendanceAccountNameLabel(),
+		email: emailFieldLabel(),
+		joined: attendanceJoinedLabel(),
+		left: attendanceLeftLabel(),
+		minutes: attendanceMinutesLabel(),
 	};
+
+	const downloadCsv = (of: AttendanceList): void =>
+		saveAs(new Blob([ attendanceCsv(of, labels, intl.locale) ], { type: 'text/csv;charset=utf-8' }), attendanceFileName(roomName, of.startedAt, 'csv'));
+
+	const downloadExcel = (of: AttendanceList): void =>
+		saveAs(new Blob([ attendanceXlsx(of, labels, attendanceListsLabel()) ], { type: XLSX_TYPE }), attendanceFileName(roomName, of.startedAt, 'xlsx'));
 
 	return (
 		<>
@@ -113,10 +114,11 @@ const AttendanceLists = ({ roomId, roomName, enabled }: AttendanceListsProps): R
 						</>
 					}
 					actions={
-						<>
-							<Button size='small' variant='outlined' onClick={download}>{attendanceDownloadLabel()}</Button>
+						<Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 1 }}>
+							<Button size='small' variant='outlined' onClick={() => downloadExcel(list)}>{attendanceDownloadExcelLabel()}</Button>
+							<Button size='small' variant='outlined' onClick={() => downloadCsv(list)}>{attendanceDownloadLabel()}</Button>
 							<Button size='small' variant='contained' onClick={() => setList(undefined)}>{closeLabel()}</Button>
-						</>
+						</Box>
 					}
 				/>
 			)}

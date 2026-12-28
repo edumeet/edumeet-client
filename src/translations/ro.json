@@ -870,5 +870,6 @@
 	"attendance.present": "În reuniune",
 	"attendance.total": "Timp total",
 	"attendance.download": "Descarcă CSV",
+	"attendance.downloadExcel": "Descarcă Excel",
 	"attendance.deletedOn": "Această listă va fi ștearsă la {date}."
 }

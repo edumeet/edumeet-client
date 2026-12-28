@@ -870,5 +870,6 @@
 	"attendance.present": "Dans la réunion",
 	"attendance.total": "Durée totale",
 	"attendance.download": "Télécharger le CSV",
+	"attendance.downloadExcel": "Télécharger le fichier Excel",
 	"attendance.deletedOn": "Cette liste sera supprimée le {date}."
 }

@@ -870,5 +870,6 @@
 	"attendance.present": "Στη σύσκεψη",
 	"attendance.total": "Συνολικός χρόνος",
 	"attendance.download": "Λήψη CSV",
+	"attendance.downloadExcel": "Λήψη Excel",
 	"attendance.deletedOn": "Αυτή η λίστα διαγράφεται στις {date}."
 }

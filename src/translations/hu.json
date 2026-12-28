@@ -870,5 +870,6 @@
 	"attendance.present": "Az értekezleten",
 	"attendance.total": "Teljes idő",
 	"attendance.download": "CSV letöltése",
+	"attendance.downloadExcel": "Excel letöltése",
 	"attendance.deletedOn": "A lista törlésének ideje: {date}."
 }
