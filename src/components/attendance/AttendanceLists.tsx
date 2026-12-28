@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { getAttendanceList, getAttendanceLists } from '../../store/actions/attendanceActions';
 import { attendanceCsv, attendanceFileName } from '../../utils/attendanceCsv';
 import { attendanceXlsx, XLSX_TYPE } from '../../utils/attendanceXlsx';
-import { formatDuration } from '../../utils/formatDuration';
+import { formatDurationUnits } from '../../utils/formatDuration';
 import { intl } from '../../utils/intlManager';
 import { useMRTLocalization } from '../../utils/mrtLocalization';
 import { AttendanceList } from '../../utils/types';
@@ -104,7 +104,7 @@ const AttendanceLists = ({ roomId, roomName, enabled }: AttendanceListsProps): R
 												<TableCell dir='auto'>{person.accountName}</TableCell>
 												<TableCell>{person.email}</TableCell>
 												<TableCell>{ person.stays.map(({ joinedAt, leftAt }) => <div key={joinedAt}>{time(joinedAt)} - {time(leftAt)}</div>) }</TableCell>
-												<TableCell>{formatDuration(person.seconds * 1000)}</TableCell>
+												<TableCell>{formatDurationUnits(person.seconds)}</TableCell>
 											</TableRow>
 										)) }
 									</TableBody>
