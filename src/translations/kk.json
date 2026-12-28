@@ -870,5 +870,6 @@
 	"attendance.present": null,
 	"attendance.total": null,
 	"attendance.download": null,
+	"attendance.downloadExcel": null,
 	"attendance.deletedOn": null
 }

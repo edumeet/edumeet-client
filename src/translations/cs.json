@@ -870,5 +870,6 @@
 	"attendance.present": "Na schůzce",
 	"attendance.total": "Celkový čas",
 	"attendance.download": "Stáhnout CSV",
+	"attendance.downloadExcel": "Stáhnout Excel",
 	"attendance.deletedOn": "Tento seznam bude smazán {date}."
 }

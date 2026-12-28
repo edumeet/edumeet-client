@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { attendanceCsv, attendanceCsvName } from './attendanceCsv';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { attendanceCsv, attendanceFileName } from './attendanceCsv';
 import { AttendanceList, AttendancePerson } from './types';
 
 const labels = { name: 'Name', accountName: 'Account', email: 'Email', joined: 'Joined', left: 'Left', minutes: 'Minutes' };
@@ -9,6 +9,10 @@ const minute = 60_000;
 const person = (props: Partial<AttendancePerson>): AttendancePerson => ({ name: 'Kate', guest: true, accountName: null, email: null, stays: [ { joinedAt: start, leftAt: start + minute } ], seconds: 60, ...props });
 const list = (...people: AttendancePerson[]): AttendanceList => ({ id: 1, roomId: 2, title: null, startedAt: start, endedAt: start + (60 * minute), expiresAt: 0, peopleCount: people.length, people });
 const rows = (csv: string): string[] => csv.split('\r\n').slice(1, -1);
+const inTimezone = (timeZone: string) => vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone } as Intl.ResolvedDateTimeFormatOptions);
+
+beforeEach(() => { inTimezone('Europe/London'); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe('attendanceCsv', () => {
 	it('is UTF-8 with a byte order mark, so that spreadsheets read names in every script', () => {
@@ -34,6 +38,20 @@ describe('attendanceCsv', () => {
 		expect(rows(attendanceCsv(list(person({})), labels, 'en'))[0]).toMatch(/^Kate,,,2026/);
 	});
 
+	it.each([
+		[ 'Europe/Berlin', ';' ],
+		[ 'Europe/Warsaw', ';' ],
+		[ 'Europe/London', ',' ],
+		[ 'Europe/Dublin', ',' ],
+		[ 'America/New_York', ',' ],
+		[ 'UTC', ',' ],
+	])('in English, uses the separator of the Windows settings usual in %s', (timezone, separator) => {
+		inTimezone(timezone);
+
+		expect(rows(attendanceCsv(list(person({})), labels, 'en'))[0].startsWith(`Kate${separator}`)).toBe(true);
+		expect(rows(attendanceCsv(list(person({})), labels, 'pl'))[0].startsWith('Kate;')).toBe(true);
+	});
+
 	it('quotes separators and quotes in names', () => {
 		expect(rows(attendanceCsv(list(person({ name: 'Example, "Kate"' })), labels, 'en'))[0]).toMatch(/^"Example, ""Kate""",/);
 	});
@@ -43,8 +61,8 @@ describe('attendanceCsv', () => {
 	});
 });
 
-describe('attendanceCsvName', () => {
+describe('attendanceFileName', () => {
 	it('names the room and the start, without characters a file name cannot have', () => {
-		expect(attendanceCsvName('a/b: c', start)).toBe('a_b_ c-2026-10-05-0900.csv');
+		expect(attendanceFileName('a/b: c', start, 'csv')).toBe('a_b_ c-2026-10-05-0900.csv');
 	});
 });

@@ -870,5 +870,6 @@
 	"attendance.present": "I mødet",
 	"attendance.total": "Samlet tid",
 	"attendance.download": "Download CSV",
+	"attendance.downloadExcel": "Download Excel",
 	"attendance.deletedOn": "Denne liste slettes den {date}."
 }

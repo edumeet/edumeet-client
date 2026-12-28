@@ -870,5 +870,6 @@
 	"attendance.present": "На встрече",
 	"attendance.total": "Общее время",
 	"attendance.download": "Скачать CSV",
+	"attendance.downloadExcel": "Скачать Excel",
 	"attendance.deletedOn": "Этот список будет удалён {date}."
 }

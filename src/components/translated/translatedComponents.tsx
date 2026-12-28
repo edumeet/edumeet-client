@@ -3160,6 +3160,11 @@ export const attendanceDownloadLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Download CSV'
 });
 
+export const attendanceDownloadExcelLabel = (): string => intl.formatMessage({
+	id: 'attendance.downloadExcel',
+	defaultMessage: 'Download Excel'
+});
+
 export const attendanceDeletedOnLabel = (at: number): string => intl.formatMessage({
 	id: 'attendance.deletedOn',
 	defaultMessage: 'This list is deleted on {date}.'
