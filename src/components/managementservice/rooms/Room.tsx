@@ -2,7 +2,7 @@ import { SyntheticEvent, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line camelcase
 import { MaterialReactTable, type MRT_ColumnDef, type MRT_FilterFn } from 'material-react-table';
 import { useMRTLocalization } from '../../../utils/mrtLocalization';
-import { Button, Dialog, DialogTitle, DialogContent, DialogContentText, TextField, DialogActions, FormControlLabel, Checkbox, Autocomplete, Tooltip } from '@mui/material';
+import { Button, Dialog, DialogTitle, DialogContent, DialogContentText, TextField, DialogActions, FormControlLabel, Checkbox, Autocomplete } from '@mui/material';
 import React from 'react';
 import { GroupRoles, Roles, Room, RoomOwners, Tenant, User } from '../../../utils/types';
 import { useAppDispatch } from '../../../store/hooks';
@@ -10,7 +10,8 @@ import { createRoomWithParams, deleteData, getData, patchData } from '../../../s
 import RoomOwnerTable from './RoomOwner';
 import RoomUserRoleTable from './roomUserRole';
 import MeetingsTable from '../meetings/Meetings';
-import AttendanceSwitch from '../../attendance/AttendanceSwitch';
+import ExplainedCheckbox from './ExplainedCheckbox';
+import NextMeetingSettings from './NextMeetingSettings';
 import AttendanceLists from '../../attendance/AttendanceLists';
 import { addNewLabel, applyLabel, attendanceRoomSettingLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, createdAtLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel, creatorIdLabel, defaultRoleLabel, deleteLabel, descLabel, filesharingEnabledLabel, genericItemDescLabel, groupRolesLabel, hiddenEmailLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, ownersLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roomBgLabel, roomLockedLabel, tenantLabel, undefinedLabel, updatedAtLabel, yesLabel } from '../../translated/translatedComponents';
 
@@ -625,17 +626,14 @@ const RoomTable = () => {
 					<FormControlLabel control={<Checkbox checked={filesharingEnabled} onChange={handleFilesharingEnabledChange} />} label={filesharingEnabledLabel()} />
 					<FormControlLabel control={<Checkbox checked={localRecordingEnabled} onChange={handleLocalRecordingEnabledChange} />} label={localRecordingEnabledLabel()} />
 					<FormControlLabel control={<Checkbox checked={breakoutsEnabled} onChange={handleBreakoutsEnabledChange} />} label={breakoutsEnabledLabel()} />
-					{ e2eeLocked ?
-						<Tooltip title={endToEndEncryptionTooltipLabel()}>
-							<FormControlLabel control={<Checkbox checked={e2eeForcedValue} disabled />} label={endToEndEncryptionLabel()} />
-						</Tooltip>
-						:
-						<FormControlLabel control={<Checkbox checked={endToEndEncryption} onChange={handleEndToEndEncryptionChange} />} label={endToEndEncryptionLabel()} />
-					}
-					<Tooltip title={meetingsOnlyTooltipLabel()}>
-						<FormControlLabel control={<Checkbox checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />} label={meetingsOnlyLabel()} />
-					</Tooltip>
-					<AttendanceSwitch tenantId={tenantId} checked={attendanceEnabled} onChange={setAttendanceEnabled} />
+					<ExplainedCheckbox label={meetingsOnlyLabel()} text={meetingsOnlyTooltipLabel()} checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />
+					<NextMeetingSettings tenantId={tenantId} attendanceEnabled={attendanceEnabled} onAttendanceChange={setAttendanceEnabled}>
+						{ e2eeLocked ?
+							<ExplainedCheckbox label={endToEndEncryptionLabel()} text={endToEndEncryptionTooltipLabel()} checked={e2eeForcedValue} disabled />
+							:
+							<FormControlLabel control={<Checkbox checked={endToEndEncryption} onChange={handleEndToEndEncryptionChange} />} label={endToEndEncryptionLabel()} />
+						}
+					</NextMeetingSettings>
 					
 					{ id !=0 && <>
 						<RoomOwnerTable roomId={id} />

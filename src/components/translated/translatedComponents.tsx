@@ -3092,7 +3092,12 @@ export const attendanceRoomSettingLabel = (): string => intl.formatMessage({
 
 export const attendanceRoomSettingTooltipLabel = (): string => intl.formatMessage({
 	id: 'attendance.roomSettingTooltip',
-	defaultMessage: 'Records who was in each meeting of this room, and when. Participants are told when they join. A change takes effect from the next meeting.'
+	defaultMessage: 'Records who was in each meeting of this room, and when. Participants are told when they join.'
+});
+
+export const fromNextMeetingLabel = (): string => intl.formatMessage({
+	id: 'label.managementservice.fromNextMeeting',
+	defaultMessage: 'From the next meeting'
 });
 
 export const attendanceTenantSettingTooltipLabel = (): string => intl.formatMessage({
