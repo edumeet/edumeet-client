@@ -613,6 +613,7 @@
   "label.room.claimNotice": "Al reclamar la sala, pasarás a ser su propietario. Sus ajustes surtirán efecto cuando la reunión vuelva a empezar, después de que todos salgan. ¿Continuar?",
   "label.room.claimCloseNowNotice": "Para aplicarlos ahora, elige «Reclamar y cerrar la reunión para todos». Esto desconecta a todos, y pueden volver a unirse enseguida.",
   "label.room.claimAndClose": "Reclamar y cerrar la reunión para todos",
+  "label.room.saveAndClose": "Guardar y cerrar la reunión para todos",
   "label.permission.description.BYPASS_ROOM_LOCK": "Permite al usuario entrar en la sala incluso cuando está bloqueada.",
   "label.permission.description.CHANGE_ROOM_LOCK": "Permite al usuario bloquear o desbloquear la sala.",
   "label.permission.description.PROMOTE_PEER": "Permite al usuario admitir participantes desde el vestíbulo.",

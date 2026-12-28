@@ -2,6 +2,7 @@ import { SyntheticEvent, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line camelcase
 import { MaterialReactTable, type MRT_ColumnDef, type MRT_FilterFn } from 'material-react-table';
 import { useMRTLocalization } from '../../../utils/mrtLocalization';
+import { roomEncrypted, tenantDefault, TenantEncryption } from '../../../utils/roomEncryption';
 import { Button, Dialog, DialogTitle, DialogContent, DialogContentText, TextField, DialogActions, FormControlLabel, Checkbox, Autocomplete } from '@mui/material';
 import React from 'react';
 import { GroupRoles, Roles, Room, RoomOwners, Tenant, User } from '../../../utils/types';
@@ -13,7 +14,7 @@ import MeetingsTable from '../meetings/Meetings';
 import ExplainedCheckbox from './ExplainedCheckbox';
 import NextMeetingSettings from './NextMeetingSettings';
 import AttendanceLists from '../../attendance/AttendanceLists';
-import { addNewLabel, applyLabel, attendanceRoomSettingLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, createdAtLabel, endToEndEncryptionLabel, endToEndEncryptionTooltipLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel, creatorIdLabel, defaultRoleLabel, deleteLabel, descLabel, filesharingEnabledLabel, genericItemDescLabel, groupRolesLabel, hiddenEmailLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, ownersLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roomBgLabel, roomLockedLabel, tenantLabel, undefinedLabel, updatedAtLabel, yesLabel } from '../../translated/translatedComponents';
+import { addNewLabel, applyLabel, attendanceRoomSettingLabel, breakoutsEnabledLabel, cancelLabel, chatEnabledLabel, createdAtLabel, endToEndEncryptionLabel, meetingsOnlyLabel, meetingsOnlyTooltipLabel, creatorIdLabel, defaultRoleLabel, deleteLabel, descLabel, filesharingEnabledLabel, genericItemDescLabel, groupRolesLabel, hiddenEmailLabel, localRecordingEnabledLabel, lockRoomLabel, logoLabel, manageItemLabel, maxActiveVideosLabel, nameLabel, noLabel, ownersLabel, raiseHandEnabledLabel, reactionsEnabledLabel, roomBgLabel, roomLockedLabel, tenantLabel, undefinedLabel, updatedAtLabel, yesLabel } from '../../translated/translatedComponents';
 
 export interface RoomProp {
 	roomId: number;
@@ -29,6 +30,9 @@ const RoomTable = () => {
 	type TenantOptionTypes = Array<Tenant>
 
 	const [ tenants, setTenants ] = useState<TenantOptionTypes>([ { 'id': 0, 'name': '', 'description': '' } ]);
+
+	// Tenant defaults, used to tell what applies to a room without its own E2EE setting.
+	const [ defaults, setDefaults ] = useState<TenantEncryption[]>([]);
 
 	type RoleTypes = Array<Roles>
 
@@ -206,7 +210,8 @@ const RoomTable = () => {
 				filterVariant: 'checkbox'
 			},
 			{
-				accessorKey: 'endToEndEncryption',
+				id: 'endToEndEncryption',
+				accessorFn: (row) => roomEncrypted(row.endToEndEncryption, tenantDefault(defaults, row.tenantId)),
 				header: endToEndEncryptionLabel(),
 				Cell: ({ cell }) =>
 					(cell.getValue() ? yesLabel() : noLabel()),
@@ -231,7 +236,7 @@ const RoomTable = () => {
 			},
 
 		],
-		[ tenants, roles, users ],
+		[ tenants, roles, users, defaults ],
 	);
 
 	const [ data, setData ] = useState([]);
@@ -240,7 +245,7 @@ const RoomTable = () => {
 	// data array identity changes. The rows and the lookups above are fetched
 	// concurrently, so hand it a fresh array when a lookup resolves after the
 	// rows, otherwise the resolved names stay stuck on their placeholder.
-	const tableData = useMemo(() => [ ...(data ?? []) ], [ data, tenants, roles, users ]);
+	const tableData = useMemo(() => [ ...(data ?? []) ], [ data, tenants, roles, users, defaults ]);
 	const [ isLoading, setIsLoading ] = useState(false);
 	const [ id, setId ] = useState(0);
 	const [ name, setName ] = useState('');
@@ -256,9 +261,7 @@ const RoomTable = () => {
 	const [ maxActiveVideos, setMaxActiveVideos ] = useState(0);
 	const [ locked, setLocked ] = useState(false);
 	const [ chatEnabled, setChatEnabled ] = useState(false);
-	const [ endToEndEncryption, setEndToEndEncryption ] = useState(false);
-	// Tenant defaults, used to tell when E2EE is locked (mandated) for the selected tenant.
-	const [ defaults, setDefaults ] = useState<Array<{ tenantId: number | string; endToEndEncryption?: boolean; endToEndEncryptionLock?: boolean }>>([]);
+	const [ endToEndEncryption, setEndToEndEncryption ] = useState<boolean | null>(null);
 	const [ raiseHandEnabled, setRaiseHandEnabled ] = useState(false);
 	const [ reactionsEnabled, setReactionsEnabled ] = useState(false);
 	const [ filesharingEnabled, setFilesharingEnabled ] = useState(false);
@@ -376,7 +379,7 @@ const RoomTable = () => {
 		setFilesharingEnabled(true);
 		setLocalRecordingEnabled(true);
 		setBreakoutsEnabled(true);
-		setEndToEndEncryption(false); // E2EE off by default for new rooms
+		setEndToEndEncryption(null);
 		setMeetingsOnly(false);
 		setAttendanceEnabled(false);
 
@@ -432,18 +435,9 @@ const RoomTable = () => {
 	const handleChatEnabledChange = (event: { target: { checked: React.SetStateAction<boolean>; }; }) => {
 		setChatEnabled(event.target.checked);
 	};
-	const handleEndToEndEncryptionChange = (event: { target: { checked: React.SetStateAction<boolean>; }; }) => {
-		setEndToEndEncryption(event.target.checked);
-	};
 	const handleMeetingsOnlyChange = (event: { target: { checked: React.SetStateAction<boolean>; }; }) => {
 		setMeetingsOnly(event.target.checked);
 	};
-	// When the selected tenant's default has E2EE locked, the room server forces the tenant value and
-	// ignores any per-room value, so the per-room toggle is disabled (mandated) for everyone — a
-	// super-admin changes the policy via the tenant default. (String compare: tenantId may be a bigint string.)
-	const tenantE2eeDefault = defaults.find((d) => String(d.tenantId) === String(tenantId));
-	const e2eeLocked = Boolean(tenantE2eeDefault?.endToEndEncryptionLock);
-	const e2eeForcedValue = Boolean(tenantE2eeDefault?.endToEndEncryption);
 	const handleRaiseHandEnabledChange = (event: { target: { checked: React.SetStateAction<boolean>; }; }) => {
 		setRaiseHandEnabled(event.target.checked);
 	};
@@ -493,7 +487,7 @@ const RoomTable = () => {
 				filesharingEnabled: filesharingEnabled,
 				localRecordingEnabled: localRecordingEnabled,
 				breakoutsEnabled: breakoutsEnabled,
-				endToEndEncryption: endToEndEncryption,
+				...(endToEndEncryption !== null && { endToEndEncryption }),
 				meetingsOnly: meetingsOnly,
 				attendanceEnabled: attendanceEnabled
 			})).then(() => {
@@ -515,7 +509,7 @@ const RoomTable = () => {
 				filesharingEnabled: filesharingEnabled,
 				localRecordingEnabled: localRecordingEnabled,
 				breakoutsEnabled: breakoutsEnabled,
-				endToEndEncryption: endToEndEncryption,
+				...(endToEndEncryption !== null && { endToEndEncryption }),
 				meetingsOnly: meetingsOnly,
 				attendanceEnabled: attendanceEnabled,
 			};
@@ -627,13 +621,13 @@ const RoomTable = () => {
 					<FormControlLabel control={<Checkbox checked={localRecordingEnabled} onChange={handleLocalRecordingEnabledChange} />} label={localRecordingEnabledLabel()} />
 					<FormControlLabel control={<Checkbox checked={breakoutsEnabled} onChange={handleBreakoutsEnabledChange} />} label={breakoutsEnabledLabel()} />
 					<ExplainedCheckbox label={meetingsOnlyLabel()} text={meetingsOnlyTooltipLabel()} checked={meetingsOnly} onChange={handleMeetingsOnlyChange} />
-					<NextMeetingSettings tenantId={tenantId} attendanceEnabled={attendanceEnabled} onAttendanceChange={setAttendanceEnabled}>
-						{ e2eeLocked ?
-							<ExplainedCheckbox label={endToEndEncryptionLabel()} text={endToEndEncryptionTooltipLabel()} checked={e2eeForcedValue} disabled />
-							:
-							<FormControlLabel control={<Checkbox checked={endToEndEncryption} onChange={handleEndToEndEncryptionChange} />} label={endToEndEncryptionLabel()} />
-						}
-					</NextMeetingSettings>
+					<NextMeetingSettings
+						tenantId={tenantId}
+						endToEndEncryption={endToEndEncryption}
+						onEndToEndEncryptionChange={setEndToEndEncryption}
+						attendanceEnabled={attendanceEnabled}
+						onAttendanceChange={setAttendanceEnabled}
+					/>
 					
 					{ id !=0 && <>
 						<RoomOwnerTable roomId={id} />
@@ -671,7 +665,6 @@ const RoomTable = () => {
 					const tlocalRecordingEnabled=r[16].getValue();
 					
 					const tbreakoutsEnabled=r[19].getValue();
-					const tendToEndEncryption=r[20].getValue();
 					const tmeetingsOnly=r[21].getValue();
 
 					if (typeof tid === 'number') {
@@ -757,7 +750,7 @@ const RoomTable = () => {
 					setFilesharingEnabled(Boolean(tfilesharingEnabled));
 					setLocalRecordingEnabled(Boolean(tlocalRecordingEnabled));
 					setBreakoutsEnabled(Boolean(tbreakoutsEnabled));
-					setEndToEndEncryption(Boolean(tendToEndEncryption));
+					setEndToEndEncryption(row.original.endToEndEncryption == null ? null : Boolean(row.original.endToEndEncryption));
 					setMeetingsOnly(Boolean(tmeetingsOnly));
 					setAttendanceEnabled(Boolean(row.original.attendanceEnabled));
 

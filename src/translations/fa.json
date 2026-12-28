@@ -689,6 +689,7 @@
 	"label.room.claimNotice": "تنظیمات پس از خروج همه شرکت‌کنندگان، در جلسه بعدی اعمال می‌شوند. ادامه می‌دهید؟",
 	"label.room.claimCloseNowNotice": null,
 	"label.room.claimAndClose": null,
+	"label.room.saveAndClose": null,
 	"label.permission.description.BYPASS_ROOM_LOCK": "به کاربر اجازه می‌دهد حتی وقتی اتاق قفل است وارد شود.",
 	"label.permission.description.CHANGE_ROOM_LOCK": "به کاربر اجازه می‌دهد اتاق را قفل کند یا قفل آن را باز کند.",
 	"label.permission.description.PROMOTE_PEER": "به کاربر اجازه می‌دهد شرکت‌کنندگان را از اتاق انتظار به اتاق اصلی راه دهد.",

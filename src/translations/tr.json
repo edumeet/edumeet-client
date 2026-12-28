@@ -613,6 +613,7 @@
   "label.room.claimNotice": "Odayı talep ettiğinizde odanın sahibi olursunuz. Ayarları, herkes ayrıldıktan sonra toplantı yeniden başladığında geçerli olur. Devam edilsin mi?",
   "label.room.claimCloseNowNotice": "Hemen uygulamak için \"Talep et ve toplantıyı herkes için kapat\" seçeneğini seçin. Bu, herkesin bağlantısını keser ve herkes hemen yeniden katılabilir.",
   "label.room.claimAndClose": "Talep et ve toplantıyı herkes için kapat",
+  "label.room.saveAndClose": "Kaydet ve toplantıyı herkes için kapat",
   "label.permission.description.BYPASS_ROOM_LOCK": "Kullanıcının oda kilitli olsa bile odaya girmesine izin verir.",
   "label.permission.description.CHANGE_ROOM_LOCK": "Kullanıcının odayı kilitlemesine veya kilidini açmasına izin verir.",
   "label.permission.description.PROMOTE_PEER": "Kullanıcının lobiden katılımcıları odaya almasına izin verir.",

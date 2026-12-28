@@ -613,6 +613,7 @@
   "label.room.claimNotice": "Revendicând sala, devii proprietarul ei. Setările ei vor avea efect când reuniunea reîncepe, după ce toți pleacă. Continui?",
   "label.room.claimCloseNowNotice": "Pentru a le aplica acum, alege „Revendică și închide reuniunea pentru toți”. Toți vor fi deconectați și se pot reconecta imediat.",
   "label.room.claimAndClose": "Revendică și închide reuniunea pentru toți",
+  "label.room.saveAndClose": "Salvează și închide reuniunea pentru toți",
   "label.permission.description.BYPASS_ROOM_LOCK": "Permite utilizatorului să intre în sală chiar și când este blocată.",
   "label.permission.description.CHANGE_ROOM_LOCK": "Permite utilizatorului să blocheze sau să deblocheze sala.",
   "label.permission.description.PROMOTE_PEER": "Permite utilizatorului să admită participanți din hol în sală.",

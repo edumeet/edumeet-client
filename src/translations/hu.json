@@ -691,6 +691,7 @@
   "label.room.claimNotice": "A szoba lefoglalásával Ön lesz a tulajdonosa. A beállításai akkor lépnek életbe, amikor a konferencia újraindul, miután mindenki elhagyta a szobát. Folytatja?",
   "label.room.claimCloseNowNotice": "Ha most szeretné alkalmazni őket, válassza a „Lefoglalás és konferencia lebontása” lehetőséget. Ez mindenkit lecsatlakoztat, de azonnal újra csatlakozhatnak.",
   "label.room.claimAndClose": "Lefoglalás és konferencia lebontása",
+  "label.room.saveAndClose": "Mentés és konferencia lebontása",
   "label.permission.description.BYPASS_ROOM_LOCK": "SZOBA ZÁR MEGKERÜLÉSE",
   "label.permission.description.CHANGE_ROOM_LOCK": "SZOBA ZÁR MÓDOSÍTÁSA",
   "label.permission.description.PROMOTE_PEER": "ÚJ RÉSZTVEVŐK BEENGEDÉSE A SZOBÁBA",

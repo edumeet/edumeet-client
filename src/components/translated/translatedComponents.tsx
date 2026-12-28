@@ -2353,6 +2353,11 @@ export const claimRoomAndCloseLabel = (): string => intl.formatMessage({
 	defaultMessage: 'Claim and close meeting for all'
 });
 
+export const saveAndCloseMeetingLabel = (): string => intl.formatMessage({
+	id: 'label.room.saveAndClose',
+	defaultMessage: 'Save and close meeting for all'
+});
+
 export const permissionDescriptions: Record<string, () => string> = {
 	BYPASS_ROOM_LOCK: () => intl.formatMessage({
 		id: 'label.permission.description.BYPASS_ROOM_LOCK',
