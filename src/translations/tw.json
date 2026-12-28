@@ -252,6 +252,8 @@
   "room.moderator": "管理員",
   "room.peerIsModerator": "{displayName} 現在是管理員",
   "room.youAreModerator": "您現在是管理員",
+  "room.signedIn": null,
+  "room.signedInAs": null,
   "room.overRoomLimit": "會議室已滿，請稍後重試",
   "room.peerChangedDisplayName": "{oldDisplayName} 已更名為 {displayName}",
   "room.peersInLobby": "大廳的參與者",

@@ -252,6 +252,8 @@
   "room.moderator": "Модератор",
   "room.peerIsModerator": "{displayName} тепер модератор",
   "room.youAreModerator": "Тепер ви модератор",
+  "room.signedIn": "Виконано вхід в обліковий запис. Показане ім’я може відрізнятися від назви облікового запису.",
+  "room.signedInAs": "Виконано вхід: {accountName}",
   "room.overRoomLimit": "Кімната переповнена, спробуйте знову через деякий час",
   "room.peerChangedDisplayName": "{oldDisplayName} змінив ім'я на {displayName}",
   "room.peersInLobby": "Учасники залу очікувань",

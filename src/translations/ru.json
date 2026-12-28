@@ -252,6 +252,8 @@
   "room.moderator": "Модератор",
   "room.peerIsModerator": "{displayName} теперь модератор",
   "room.youAreModerator": "Теперь вы модератор",
+  "room.signedIn": "Выполнен вход в учётную запись. Отображаемое имя может отличаться от имени учётной записи.",
+  "room.signedInAs": "Выполнен вход: {accountName}",
   "room.overRoomLimit": "Видеоконференция заполнена, повторите попытку через некоторое время.",
   "room.peerChangedDisplayName": "{oldDisplayName} теперь {displayName}",
   "room.peersInLobby": "Участники",

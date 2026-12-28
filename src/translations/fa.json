@@ -291,6 +291,8 @@
 	"room.unlocked": "قفل اتاق باز شد",
 	"room.videoPaused": "پخش این ویدئو متوقف شده است",
 	"room.youAreModerator": null,
+	"room.signedIn": null,
+	"room.signedInAs": null,
 	"room.youAreReady": "همه‌چیز آماده است",
 	"room.youLocked": "اتاق را قفل کردید",
 	"room.youStartedLocalRecording": "ضبط محلی را شروع کردید",

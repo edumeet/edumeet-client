@@ -252,6 +252,8 @@
   "room.moderator": "Moderator",
   "room.peerIsModerator": "{displayName} je sada moderator",
   "room.youAreModerator": "Sada si moderator",
+  "room.signedIn": "Prijavljen korisnik. Prikazano ime može se razlikovati od naziva računa.",
+  "room.signedInAs": "Prijavljen korisnik: {accountName}",
   "room.overRoomLimit": "Soba je popunjena, pokušajte ponovno kasnije.",
   "room.peerChangedDisplayName": "{oldDisplayName} je sada {displayName}",
   "room.peersInLobby": "Sudionici u predvorju",

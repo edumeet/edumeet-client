@@ -252,6 +252,8 @@
   "room.moderator": "Moderator",
   "room.peerIsModerator": "{displayName} ist jetzt Moderator",
   "room.youAreModerator": "Sie sind jetzt Moderator",
+  "room.signedIn": "Angemeldet. Der Anzeigename kann vom Kontonamen abweichen.",
+  "room.signedInAs": "Angemeldet als {accountName}",
   "room.overRoomLimit": "Der Raum ist voll, probieren Sie es später nochmal.",
   "room.peerChangedDisplayName": "{oldDisplayName} heißt jetzt {displayName}",
   "room.peersInLobby": "Teilnehmer im Warteraum",

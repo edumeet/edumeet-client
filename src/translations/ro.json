@@ -252,6 +252,8 @@
   "room.moderator": "Moderator",
   "room.peerIsModerator": "{displayName} este acum moderatorul",
   "room.youAreModerator": "Acum ești moderatorul",
+  "room.signedIn": "Utilizator autentificat. Numele afișat poate fi diferit de numele contului.",
+  "room.signedInAs": "Utilizator autentificat: {accountName}",
   "room.overRoomLimit": "Sala este plină, încearcă mai târziu.",
   "room.peerChangedDisplayName": "{oldDisplayName} e acum {displayName}",
   "room.peersInLobby": "Participanți în hol",

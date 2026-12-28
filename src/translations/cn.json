@@ -252,6 +252,8 @@
   "room.moderator": "主持人",
   "room.peerIsModerator": "{displayName} 现在是主持人",
   "room.youAreModerator": "你现在是主持人",
+  "room.signedIn": null,
+  "room.signedInAs": null,
   "room.overRoomLimit": null,
   "room.peerChangedDisplayName": "{oldDisplayName}现在为{displayName}",
   "room.peersInLobby": "大厅的参与者",

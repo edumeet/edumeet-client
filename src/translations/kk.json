@@ -252,6 +252,8 @@
   "room.moderator": "Модератор",
   "room.peerIsModerator": "{displayName} енді модератор",
   "room.youAreModerator": "Сіз енді модераторсыз",
+  "room.signedIn": null,
+  "room.signedInAs": null,
   "room.overRoomLimit": "Бейнеконференция толды, біраз уақыттан кейін қайталап көріңіз.",
   "room.peerChangedDisplayName": "{oldDisplayName} енді {displayName}",
   "room.peersInLobby": "Қатысушылар",

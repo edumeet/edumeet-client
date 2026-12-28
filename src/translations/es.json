@@ -252,6 +252,8 @@
   "room.moderator": "Moderador",
   "room.peerIsModerator": "{displayName} es ahora el moderador",
   "room.youAreModerator": "Ahora eres el moderador",
+  "room.signedIn": "Sesión iniciada. El nombre mostrado puede ser distinto del nombre de la cuenta.",
+  "room.signedInAs": "Sesión iniciada como {accountName}",
   "room.overRoomLimit": "La sala está llena, vuelve a intentarlo más tarde.",
   "room.peerChangedDisplayName": "{oldDisplayName} es ahora {displayName}",
   "room.peersInLobby": "Participantes en la sala de espera",

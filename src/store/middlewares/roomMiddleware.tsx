@@ -16,6 +16,7 @@ import { initialRoomSession, roomSessionsActions } from '../slices/roomSessionsS
 import { settingsActions } from '../slices/settingsSlice';
 import { peersActions } from '../slices/peersSlice';
 import { lobbyPeersActions } from '../slices/lobbyPeersSlice';
+import { signedInPeersActions } from '../slices/signedInPeersSlice';
 import { drawingActions } from '../slices/drawingSlice';
 import { notificationsActions } from '../slices/notificationsSlice';
 import { isInsertableStreamsSupported } from '../selectors';
@@ -122,6 +123,7 @@ const createRoomMiddleware = ({
 							}));
 
 							dispatch(attendanceKept(attendanceDays));
+							dispatch(signedInPeersActions.clear());
 
 							const fromPrecall = getState().room.state !== 'joined';
 
@@ -330,6 +332,7 @@ const createRoomMiddleware = ({
 
 							dispatch(peersActions.addPeers(peers));
 							dispatch(lobbyPeersActions.setPeers(lobbyPeers ?? []));
+							dispatch(signedInPeersActions.clear());
 							dispatch(roomSessionsActions.addMessages({ sessionId: mainSessionId, messages: chatHistory }));
 							dispatch(roomSessionsActions.addFiles({ sessionId: mainSessionId, files: fileHistory }));
 							dispatch(permissionsActions.setLocked(Boolean(locked)));

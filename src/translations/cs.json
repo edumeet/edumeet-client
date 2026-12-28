@@ -252,6 +252,8 @@
   "room.moderator": "Moderátor",
   "room.peerIsModerator": "{displayName} je nyní moderátorem",
   "room.youAreModerator": "Nyní jste moderátorem",
+  "room.signedIn": "Přihlášený uživatel. Zobrazované jméno se může lišit od názvu účtu.",
+  "room.signedInAs": "Přihlášený uživatel: {accountName}",
   "room.overRoomLimit": "Místnost je plná, zkuste znovu za okamžik.",
   "room.peerChangedDisplayName": "{oldDisplayName} je nyní {displayName}",
   "room.peersInLobby": "Účastníci v Přijímací místnosti",

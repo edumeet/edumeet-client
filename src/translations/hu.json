@@ -257,6 +257,8 @@
   "room.moderator": "Moderátor",
   "room.peerIsModerator": "Mostantól {displayName} a moderátor",
   "room.youAreModerator": "Mostantól te vagy a moderátor",
+  "room.signedIn": "Bejelentkezve. A megjelenített név eltérhet a fióknévtől.",
+  "room.signedInAs": "Bejelentkezve: {accountName}",
   "room.overRoomLimit": "A konferenciaszoba betelt..",
   "room.peerChangedDisplayName": "{oldDisplayName} megváltozott erre {displayName}",
   "room.peersInLobby": "Résztvevők az előszobában",
