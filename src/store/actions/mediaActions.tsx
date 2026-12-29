@@ -229,6 +229,43 @@ export const stopTranscription = (): AppThunk<Promise<void>> => async (
 	}
 };
 
+const releasePreviewMicInBackground = (track: MediaStreamTrack): AppThunk<void> => (
+	dispatch,
+	getState,
+	{ mediaService, deviceService }
+): void => {
+	if (getState().me.browser.os !== 'android') return;
+
+	const onHidden = (): void => {
+		if (document.visibilityState !== 'hidden') return;
+
+		document.removeEventListener('visibilitychange', onHidden);
+
+		if (mediaService.previewMicTrack !== track || getState().signaling.state !== 'new') return;
+
+		dispatch(stopPreviewMic());
+
+		const request = mediaService.previewMicRequest;
+
+		const onShown = async (): Promise<void> => {
+			if (document.visibilityState !== 'visible') return;
+
+			document.removeEventListener('visibilitychange', onShown);
+
+			await deviceService.updateMediaDevices();
+
+			if (mediaService.previewMicRequest !== request || getState().signaling.state !== 'new') return;
+
+			dispatch(updatePreviewMic({ newDeviceId: getState().settings.selectedAudioDevice }));
+		};
+
+		document.addEventListener('visibilitychange', onShown);
+	};
+
+	document.addEventListener('visibilitychange', onHidden);
+	onHidden();
+};
+
 /**
  * This thunk action updates the preview audio track
  * with whatever contraints are set in the store. It may
@@ -325,6 +362,7 @@ export const updatePreviewMic = ({
 
 		mediaService.previewMicTrack = track;
 		dispatch(meActions.setPreviewMicTrackId(track.id));
+		dispatch(releasePreviewMicInBackground(track));
 	} catch (error) {
 		logger.error('updatePreviewMic() [error:%o]', error);
 		showMediaErrorToast(dispatch, error, 'microphone');
