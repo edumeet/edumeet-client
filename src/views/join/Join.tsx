@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { Button, Box, Link, Typography } from '@mui/material';
+import { Button, Box, Typography } from '@mui/material';
 import TextInputField from '../../components/textinputfield/TextInputField';
 import { useAppDispatch, useAppSelector, useNotifier } from '../../store/hooks';
-import { joinLabel, yourNameLabel, imprintLabel, joinConsentLabel, privacyPolicyLabel, meetingTokenLabel, meetingTokenInvalidLabel, meetingTokenRequiredLabel, meetingTokenEarlyLabel, meetingTokenOverLabel } from '../../components/translated/translatedComponents';
+import { joinLabel, yourNameLabel, meetingTokenLabel, meetingTokenInvalidLabel, meetingTokenRequiredLabel, meetingTokenEarlyLabel, meetingTokenOverLabel } from '../../components/translated/translatedComponents';
 import { AccountCircle, Key } from '@mui/icons-material';
 import MediaPreview from '../../components/mediapreview/MediaPreview';
 import AudioInputChooser from '../../components/devicechooser/AudioInputChooser';
@@ -14,12 +14,12 @@ import { botDisplayName, botIdFromUrl, botSessionFromUrl, botTokenFromUrl, botTy
 import { JOIN_ERROR_KEY } from '../../store/middlewares/roomMiddleware';
 import { connect } from '../../store/actions/roomActions';
 import PrecallTitle from '../../components/precalltitle/PrecallTitle';
+import JoinConsent from '../../components/joinconsent/JoinConsent';
 import RoomName from '../../components/roomname/RoomName';
 import { ChooserDiv } from '../../components/devicechooser/DeviceChooser';
 import { meActions } from '../../store/slices/meSlice';
 import AudioOutputChooser from '../../components/devicechooser/AudioOutputChooser';
 import { canSelectAudioOutput, makeDeviceTypeSelector } from '../../store/selectors';
-import edumeetConfig from '../../utils/edumeetConfig';
 import { MAX_DISPLAY_NAME_LENGTH } from '../../utils/types';
 import { MeetingTokenRejection, MeetingTokenWindow, isMeetingClosed, meetingTokenFromUrl, normalizeMeetingToken, takeMeetingTokenRejection } from '../../utils/meetingToken';
 import { intl } from '../../utils/intlManager';
@@ -126,9 +126,6 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 		if (plan.autoJoin) dispatch(connect(roomId));
 	}, []);
 
-	const privacyUrl = (edumeetConfig.privacyUrl ?? '').trim();
-	const imprintUrl = (edumeetConfig.imprintUrl ?? '').trim();
-
 	if (headless) return null;
 
 	return (
@@ -185,24 +182,7 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 			}
 			actions={
 				<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-					{(privacyUrl || imprintUrl) && (
-						<Typography variant="caption" color="text.secondary" sx={{ mb: 1, textAlign: 'right', textWrap: 'balance' }}>
-							{privacyUrl && (
-								<>
-									{joinConsentLabel()}{' '}
-									<Link href={privacyUrl} target="_blank" color="inherit">
-										{privacyPolicyLabel()}
-									</Link>
-								</>
-							)}
-							{privacyUrl && imprintUrl && ' · '}
-							{imprintUrl && (
-								<Link href={imprintUrl} target="_blank" color="inherit" sx={{ whiteSpace: 'nowrap' }}>
-									{imprintLabel()}
-								</Link>
-							)}
-						</Typography>
-					)}
+					<JoinConsent />
 					<Button
 						onClick={handleJoin}
 						variant='contained'

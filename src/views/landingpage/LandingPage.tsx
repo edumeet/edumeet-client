@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Container, Box, Link, Typography, MenuItem, Select, InputLabel, FormControl, Tab, Tabs } from '@mui/material';
+import { Button, Container, Box, Typography, MenuItem, Select, InputLabel, FormControl, Tab, Tabs } from '@mui/material';
 import randomString from 'random-string';
 import TextInputField from '../../components/textinputfield/TextInputField';
-import { enterRoomLabel, myRoomsLabel, copyRoomLabel, copiedRoomLabel, joinLabel, roomNameLabel, imprintLabel, joinConsentLabel, privacyPolicyLabel } from '../../components/translated/translatedComponents';
+import { enterRoomLabel, myRoomsLabel, copyRoomLabel, copiedRoomLabel, joinLabel, roomNameLabel } from '../../components/translated/translatedComponents';
 import GenericDialog from '../../components/genericdialog/GenericDialog';
 import RecoverRecording from '../../components/recoverrecordingdialog/RecoverRecording';
 import StyledBackground from '../../components/StyledBackground';
+import JoinConsent from '../../components/joinconsent/JoinConsent';
 import PrecallTitle from '../../components/precalltitle/PrecallTitle';
 import { QRCode } from 'react-qrcode-logo';
 import edumeetConfig from '../../utils/edumeetConfig';
@@ -26,8 +27,6 @@ const LandingPage = (): React.JSX.Element | null => {
 	const [ activeEntryTab, setActiveEntryTab ] = useState(0);
 	const [ copyFeedback, setCopyFeedback ] = useState(false);
 
-	const privacyUrl = edumeetConfig.privacyUrl ?? '';
-	const imprintUrl = edumeetConfig.imprintUrl ?? '';
 	const qrCodeEnabled = edumeetConfig.qrCodeEnabled;
 	const myRoomsTabEnabled = edumeetConfig.myRoomsTabEnabled;
 
@@ -214,31 +213,16 @@ const LandingPage = (): React.JSX.Element | null => {
 				}
 				actions={
 					<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }} >
-						{privacyUrl.trim() !== '' && (
-							<Typography variant="caption" color="text.secondary" sx={{ mb: 1, textAlign: 'right' }}>
-								{joinConsentLabel()}{' '}
-								<Link href={privacyUrl} target="_blank" color="inherit">
-									{privacyPolicyLabel()}
-								</Link>
-							</Typography>
-						)}
-						<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }} >
-							<Box sx={{ display: 'flex', alignItems: 'center' }}>
-								{imprintUrl.trim() !== '' && (
-									<Link href={imprintUrl} target="_blank" color="inherit" underline="none">
-										<Typography variant="caption" color="text.secondary">{ imprintLabel() }</Typography>
-									</Link>
-								)}
-							</Box>
-							<Button
-								onClick={onClicked}
-								variant='contained'
-								disabled={!roomName}
-								size='small'
-							>
-								{ joinLabel()}
-							</Button>
-						</Box>
+						<JoinConsent />
+						<Button
+							onClick={onClicked}
+							variant='contained'
+							disabled={!roomName}
+							size='small'
+							sx={{ alignSelf: 'flex-end' }}
+						>
+							{ joinLabel()}
+						</Button>
 					</Box>
 				}
 			/>
