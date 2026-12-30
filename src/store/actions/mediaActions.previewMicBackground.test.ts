@@ -12,6 +12,7 @@ import notificationsSlice from '../slices/notificationsSlice';
 import roomSlice from '../slices/roomSlice';
 import signalingSlice, { signalingActions } from '../slices/signalingSlice';
 import { stopPreviewMic, updatePreviewMic } from './mediaActions';
+import { browserInfo } from '../../utils/deviceInfo';
 
 type FakeTrack = EventTarget & {
 	id: string;
@@ -86,6 +87,7 @@ describe('the microphone preview while the page is in the background', () => {
 	});
 	afterEach(() => {
 		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
 		getUserMedia.mockReset();
 	});
 
@@ -95,8 +97,15 @@ describe('the microphone preview while the page is in the background', () => {
 		return mediaService.previewMicTrack as FakeTrack;
 	};
 
-	it('closes the microphone and opens the same one again when the page is shown', async () => {
-		const context = setup();
+	it.each([
+		[ 'an Android phone', 'android', 5 ],
+		[ 'an iPhone', 'ios', 5 ],
+		[ 'an iPad, which sends the user agent of a Mac', 'macos', 5 ],
+	])('closes the microphone and opens the same one again when the page is shown: %s', async (_device, os, maxTouchPoints) => {
+		vi.stubGlobal('navigator', { mediaDevices: { getUserMedia }, maxTouchPoints });
+		vi.spyOn(browserInfo, 'getOSName').mockReturnValue(os);
+
+		const context = setup(os);
 		const first = await startPreview(context);
 
 		setVisibility('hidden');
@@ -150,7 +159,9 @@ describe('the microphone preview while the page is in the background', () => {
 	});
 
 	it('keeps the microphone from the start of joining on, and on other systems', async () => {
-		for (const [ os, join ] of [ [ 'android', signalingActions.connect ], [ 'android', signalingActions.connected ], [ 'ios', null ], [ 'windows', null ] ] as const) {
+		for (const [ os, join ] of [ [ 'android', signalingActions.connect ], [ 'android', signalingActions.connected ], [ 'ios', signalingActions.connect ], [ 'ios', signalingActions.connected ], [ 'macos', null ], [ 'windows', null ] ] as const) {
+			vi.spyOn(browserInfo, 'getOSName').mockReturnValue(os);
+
 			const context = setup(os);
 
 			if (join) context.store.dispatch(join());

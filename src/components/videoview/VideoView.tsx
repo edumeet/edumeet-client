@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { StateConsumer } from '../../store/slices/consumersSlice';
 import { ServiceContext } from '../../store/store';
 import { ResolutionWatcher } from '../../utils/resolutionWatcher';
+import { resumeVideoWhenShown } from '../../utils/resumeVideoWhenShown';
 import type { Consumer as PeerConsumer } from 'ortc-p2p/lib/types';
 import { ProducerSource } from '../../utils/types';
 import { useAppSelector } from '../../store/hooks';
@@ -159,6 +160,8 @@ const VideoView = ({
 			resolutionReporter.close();
 		};
 	}, [ consumer?.id ]);
+
+	useEffect(() => (videoElement.current ? resumeVideoWhenShown(videoElement.current) : undefined), []);
 
 	const onAspectChangeRef = useRef(onAspectChange);
 

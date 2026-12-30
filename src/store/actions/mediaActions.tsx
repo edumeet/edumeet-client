@@ -5,6 +5,7 @@ import { settingsActions } from '../slices/settingsSlice';
 import { AppThunk } from '../store';
 import { roomActions } from '../slices/roomSlice';
 import { Logger } from '../../utils/Logger';
+import { isIpadWithMacUserAgent } from '../../utils/deviceInfo';
 import { nextCamera } from '../../utils/nextCamera';
 import { VideoBackgroundError } from '../../utils/videoBackgroundError';
 import { videoBackgroundFailedLabel } from '../../components/translated/translatedComponents';
@@ -234,7 +235,9 @@ const releasePreviewMicInBackground = (track: MediaStreamTrack): AppThunk<void> 
 	getState,
 	{ mediaService, deviceService }
 ): void => {
-	if (getState().me.browser.os !== 'android') return;
+	const { os } = getState().me.browser;
+
+	if (os !== 'android' && os !== 'ios' && !isIpadWithMacUserAgent()) return;
 
 	const onHidden = (): void => {
 		if (document.visibilityState !== 'hidden') return;
