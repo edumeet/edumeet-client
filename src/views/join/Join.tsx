@@ -126,8 +126,8 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 		if (plan.autoJoin) dispatch(connect(roomId));
 	}, []);
 
-	const privacyUrl = edumeetConfig.privacyUrl ?? '';
-	const imprintUrl = edumeetConfig.imprintUrl ?? '';
+	const privacyUrl = (edumeetConfig.privacyUrl ?? '').trim();
+	const imprintUrl = (edumeetConfig.imprintUrl ?? '').trim();
 
 	if (headless) return null;
 
@@ -185,32 +185,36 @@ const Join = ({ roomId }: JoinProps): React.JSX.Element | null => {
 			}
 			actions={
 				<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-					{privacyUrl.trim() !== '' && (
-						<Typography variant="caption" color="text.secondary" sx={{ mb: 1, textAlign: 'right' }}>
-							{joinConsentLabel()}{' '}
-							<Link href={privacyUrl} target="_blank" color="inherit">
-								{privacyPolicyLabel()}
-							</Link>
-						</Typography>
-					)}
-					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }} >
-						<Box sx={{ display: 'flex', alignItems: 'center' }} >
-							{imprintUrl.trim() !== '' && (
-								<Link href={imprintUrl} target="_blank" color="inherit" underline="none">
-									<Typography variant="caption" color="text.secondary">{ imprintLabel() }</Typography>
+					{(privacyUrl || imprintUrl) && (
+						<Typography variant="caption" color="text.secondary" sx={{ mb: 1, textAlign: 'right', textWrap: 'balance' }}>
+							{privacyUrl && (
+								<>
+									{joinConsentLabel()}{' '}
+									<Link href={privacyUrl} target="_blank" color="inherit">
+										{privacyPolicyLabel()}
+									</Link>
+								</>
+							)}
+							{privacyUrl && imprintUrl && ' · '}
+							{imprintUrl && (
+								<Link href={imprintUrl} target="_blank" color="inherit" sx={{ whiteSpace: 'nowrap' }}>
+									{imprintLabel()}
 								</Link>
 							)}
+						</Typography>
+					)}
+					<Button
+						onClick={handleJoin}
+						variant='contained'
+						disabled={!displayName || joinInProgress || mediaLoading}
+						data-edumeet-control='join'
+						size='small'
+						sx={{ alignSelf: 'flex-end', maxWidth: '100%' }}
+					>
+						<Box component='span' sx={{ display: 'flex', gap: 0.5, minWidth: 0, whiteSpace: 'nowrap' }}>
+							{ joinLabel() }: <RoomName name={roomId} variant='button' />
 						</Box>
-						<Button
-							onClick={handleJoin}
-							variant='contained'
-							disabled={!displayName || joinInProgress || mediaLoading}
-							data-edumeet-control='join'
-							size='small'
-						>
-							<Box component='span'>{ joinLabel() }: <RoomName name={roomId} variant='button' /></Box>
-						</Button>
-					</Box>
+					</Button>
 				</Box>
 			}
 		/>
